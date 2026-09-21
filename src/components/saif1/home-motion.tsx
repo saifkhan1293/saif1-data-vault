@@ -1,4 +1,5 @@
-import { motion, useInView, useReducedMotion } from "motion/react";
+import { motion, useInView } from "motion/react";
+import { useSafeReducedMotion as useReducedMotion } from "@/hooks/use-safe-reduced-motion";
 import { useEffect, useRef, useState } from "react";
 
 export function CountUp({ value, pad = 0 }: { value: number; pad?: number }) {

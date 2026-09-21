@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, CalendarDays, MapPin, Trophy } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
+import { useSafeReducedMotion as useReducedMotion } from "@/hooks/use-safe-reduced-motion";
 import { dataAccess } from "@/lib/data-access";
 import { SampleBadge } from "@/components/saif1/sample-badge";
 import { PageMotion } from "@/components/saif1/page-motion";
