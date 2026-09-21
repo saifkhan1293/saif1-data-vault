@@ -63,6 +63,7 @@ export function CinematicShell() {
   };
 
   return <>
+    {!reduced && <div className="film-grain" aria-hidden="true" />}
     {!reduced && <motion.div className="scroll-progress" style={{ scaleX }} />}
     {!reduced && <div className={`kinetic-cursor${cursor.active ? " is-active" : ""}`} style={{ transform: `translate3d(${cursor.x}px,${cursor.y}px,0)`, opacity: cursor.visible ? 1 : 0 }} />}
     <AnimatePresence>
