@@ -60,7 +60,7 @@ export function CircuitOutline({ index }: { index: number }) {
     "M16 57 C21 32 46 17 69 25 L92 33 C109 39 124 30 136 39 C151 52 140 72 123 77 L96 85 C77 91 68 107 48 100 C25 93 11 78 16 57Z",
     "M18 88 C6 73 14 51 31 46 L60 37 C75 32 78 15 95 17 C117 19 130 33 126 49 L120 68 C115 85 142 86 137 99 C130 113 101 108 86 97 L67 83 C49 70 33 106 18 88Z",
   ];
-  return <svg className="circuit-outline" viewBox="0 0 155 120" aria-hidden="true"><path d={paths[index % paths.length]}/><circle r="3"><animateMotion dur="1.15s" begin="indefinite" fill="freeze" path={paths[index % paths.length]}/></circle></svg>;
+  return <svg className="circuit-outline" viewBox="0 0 155 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path d={paths[index % paths.length]}/><circle r="3.2"><animateMotion dur="1.6s" repeatCount="indefinite" path={paths[index % paths.length]}/></circle></svg>;
 }
 
 export function CarDivider() {
