@@ -1,6 +1,6 @@
 [
-  { "slug":"australia-2026", "year":2026, "round_number":1, "event_name":"Australian Grand Prix", "country":"Australia", "date":"08 Mar 2026", "winner":"Max Verstappen", "sample":true },
-  { "slug":"china-2026", "year":2026, "round_number":2, "event_name":"Chinese Grand Prix", "country":"China", "date":"15 Mar 2026", "winner":"Lando Norris", "sample":true },
-  { "slug":"japan-2026", "year":2026, "round_number":3, "event_name":"Japanese Grand Prix", "country":"Japan", "date":"29 Mar 2026", "winner":"Charles Leclerc", "sample":true },
-  { "slug":"bahrain-2026", "year":2026, "round_number":4, "event_name":"Bahrain Grand Prix", "country":"Bahrain", "date":"12 Apr 2026", "winner":"George Russell", "sample":true }
+  { "slug":"australia-2026", "year":2026, "round_number":1, "event_name":"Australian Grand Prix", "country":"Australia", "date":"08 Mar 2026", "winner":"Max Verstappen", "laps":58, "length":"5.278 km", "corners":14, "sample":true },
+  { "slug":"china-2026", "year":2026, "round_number":2, "event_name":"Chinese Grand Prix", "country":"China", "date":"15 Mar 2026", "winner":"Lando Norris", "laps":56, "length":"5.451 km", "corners":16, "sample":true },
+  { "slug":"japan-2026", "year":2026, "round_number":3, "event_name":"Japanese Grand Prix", "country":"Japan", "date":"29 Mar 2026", "winner":"Charles Leclerc", "laps":53, "length":"5.807 km", "corners":18, "sample":true },
+  { "slug":"bahrain-2026", "year":2026, "round_number":4, "event_name":"Bahrain Grand Prix", "country":"Bahrain", "date":"12 Apr 2026", "winner":"George Russell", "laps":57, "length":"5.412 km", "corners":15, "sample":true }
 ]

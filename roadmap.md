@@ -9,3 +9,7 @@
 - [x] Ask SAIF1 UI preview
 - [x] Sample-data labeling and independent-project disclaimer
 - [x] Desktop and mobile interaction validation
+- [ ] Cinematic session intro and global motion layer
+- [ ] Telemetry hero, countdown, stats, marquee, and car divider
+- [ ] Circuit atlas cards and scroll-led section motion
+- [ ] Desktop/mobile motion and reduced-motion validation
