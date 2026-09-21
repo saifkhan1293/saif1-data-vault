@@ -70,7 +70,7 @@
 .archive-index h2 span:last-child{color:var(--primary)}
 .archive-copy{margin-top:16px;max-width:28ch;color:var(--muted-foreground);font-size:13px}
 @media(min-width:1024px){.archive-section{grid-template-columns:.42fr 1fr}.archive-index{position:sticky;top:96px;align-self:start}}
-.circuit-outline{display:block;width:100%;height:78px;margin-top:20px}
+.circuit-outline{display:block;align-self:stretch;width:100%;height:84px;margin-top:20px;flex:none}
 .circuit-outline path{fill:none;stroke:color-mix(in oklab,var(--foreground) 45%,transparent);stroke-width:2.5;transition:stroke .25s}
 .circuit-outline circle{fill:var(--primary);opacity:0}
 .race-card:hover .circuit-outline path{stroke:var(--primary)}
