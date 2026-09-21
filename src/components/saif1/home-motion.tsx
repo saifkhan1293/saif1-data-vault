@@ -22,7 +22,7 @@ export function CountUp({ value, pad = 0 }: { value: number; pad?: number }) {
 }
 
 export function RaceCountdown() {
-  const target = new Date("2026-03-08T05:00:00Z").getTime();
+  const target = new Date("2026-10-12T05:00:00Z").getTime();
   const [remaining, setRemaining] = useState(0);
   useEffect(() => {
     const update = () => setRemaining(Math.max(0, target - Date.now()));
@@ -33,7 +33,7 @@ export function RaceCountdown() {
   const days = Math.floor(remaining / 86400000);
   const hours = Math.floor((remaining / 3600000) % 24);
   const minutes = Math.floor((remaining / 60000) % 60);
-  return <aside className="countdown-card" aria-label="Countdown to next race"><span>NEXT RACE · AUSTRALIA</span><div><strong>{String(days).padStart(2,"0")}</strong><i>D</i><strong>{String(hours).padStart(2,"0")}</strong><i>H</i><strong>{String(minutes).padStart(2,"0")}</strong><i>M</i></div><small>08 MAR · 05:00 UTC</small></aside>;
+  return <aside className="countdown-card" aria-label="Countdown to next race"><span>NEXT RACE</span><div><strong>{String(days).padStart(2,"0")}</strong><i>D</i><strong>{String(hours).padStart(2,"0")}</strong><i>H</i><strong>{String(minutes).padStart(2,"0")}</strong><i>M</i></div><small>12 OCT · 05:00 UTC</small></aside>;
 }
 
 export function TelemetryBackdrop() {

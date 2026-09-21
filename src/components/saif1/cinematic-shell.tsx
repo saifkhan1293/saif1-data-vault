@@ -1,6 +1,7 @@
 import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from "motion/react";
 import { useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
 
 export function CinematicShell() {
   const reduced = useReducedMotion();
@@ -66,7 +67,7 @@ export function CinematicShell() {
     {!reduced && <div className={`kinetic-cursor${cursor.active ? " is-active" : ""}`} style={{ transform: `translate3d(${cursor.x}px,${cursor.y}px,0)`, opacity: cursor.visible ? 1 : 0 }} />}
     <AnimatePresence>
       {intro !== "done" && <motion.div className="intro-loader" initial={{ y: 0 }} exit={{ y: "-100%" }} transition={{ duration: .36, ease: [0.76, 0, 0.24, 1] }}>
-        <button className="intro-skip" onClick={finishIntro}>SKIP</button>
+        <Button variant="ghost" size="sm" className="intro-skip" onClick={finishIntro}>SKIP</Button>
         <svg className="intro-mark" viewBox="0 0 760 180" role="img" aria-label="SAIF1">
           <text x="380" y="135" textAnchor="middle">SAIF1</text>
         </svg>
