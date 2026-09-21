@@ -13,6 +13,9 @@ export const dataAccess = {
   getDriver: (code: string) => raceJson.drivers.find((driver) => driver.driver === code) ?? raceJson.drivers[0],
   getCitation: (driver: string): Citation => {
     const record = raceJson.lap_exclusions.find((entry) => entry.driver === driver) ?? raceJson.lap_exclusions[0];
+    if (!record) {
+      throw new Error("Sample race data has no lap exclusion records");
+    }
     const policy = record.policies.all_usable_laps;
     return { used: policy.retained_laps, excluded: policy.excluded_laps, reasons: policy.excluded_by_reason, policy: "All usable laps" };
   },
