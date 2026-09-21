@@ -64,10 +64,12 @@ export function CinematicShell() {
     setIntro("done");
   };
 
+  const active = mounted && !reduced;
+
   return <>
-    {!reduced && <div className="film-grain" aria-hidden="true" />}
-    {!reduced && <motion.div className="scroll-progress" style={{ scaleX }} />}
-    {!reduced && <div className={`kinetic-cursor${cursor.active ? " is-active" : ""}`} style={{ transform: `translate3d(${cursor.x}px,${cursor.y}px,0)`, opacity: cursor.visible ? 1 : 0 }} />}
+    {active && <div className="film-grain" aria-hidden="true" />}
+    {active && <motion.div className="scroll-progress" style={{ scaleX }} />}
+    {active && <div className={`kinetic-cursor${cursor.active ? " is-active" : ""}`} style={{ transform: `translate3d(${cursor.x}px,${cursor.y}px,0)`, opacity: cursor.visible ? 1 : 0 }} />}
     <AnimatePresence>
       {intro !== "done" && <motion.div className="intro-loader" initial={{ y: 0 }} exit={{ y: "-100%" }} transition={{ duration: .36, ease: [0.76, 0, 0.24, 1] }}>
         <Button variant="ghost" size="sm" className="intro-skip" onClick={finishIntro}>SKIP</Button>
