@@ -10,33 +10,63 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AskRouteImport } from './routes/ask'
+import { Route as DriverCodeRouteImport } from './routes/driver.$code'
+import { Route as RaceSlugRouteImport } from './routes/race.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AskRoute = AskRouteImport.update({
+  id: '/ask',
+  path: '/ask',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DriverCodeRoute = DriverCodeRouteImport.update({
+  id: '/driver/$code',
+  path: '/driver/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RaceSlugRoute = RaceSlugRouteImport.update({
+  id: '/race/$slug',
+  path: '/race/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/ask': typeof AskRoute
+  '/driver/$code': typeof DriverCodeRoute
+  '/race/$slug': typeof RaceSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/ask': typeof AskRoute
+  '/driver/$code': typeof DriverCodeRoute
+  '/race/$slug': typeof RaceSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/ask': typeof AskRoute
+  '/driver/$code': typeof DriverCodeRoute
+  '/race/$slug': typeof RaceSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/ask' | '/driver/$code' | '/race/$slug'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/ask' | '/driver/$code' | '/race/$slug'
+  id: '__root__' | '/' | '/ask' | '/driver/$code' | '/race/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AskRoute: typeof AskRoute
+  DriverCodeRoute: typeof DriverCodeRoute
+  RaceSlugRoute: typeof RaceSlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +78,35 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/ask': {
+      id: '/ask'
+      path: '/ask'
+      fullPath: '/ask'
+      preLoaderRoute: typeof AskRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/driver/$code': {
+      id: '/driver/$code'
+      path: '/driver/$code'
+      fullPath: '/driver/$code'
+      preLoaderRoute: typeof DriverCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/race/$slug': {
+      id: '/race/$slug'
+      path: '/race/$slug'
+      fullPath: '/race/$slug'
+      preLoaderRoute: typeof RaceSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AskRoute: AskRoute,
+  DriverCodeRoute: DriverCodeRoute,
+  RaceSlugRoute: RaceSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

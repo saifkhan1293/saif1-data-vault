@@ -1,24 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
-
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
-export const Route = createFileRoute("/")({
-  component: Index,
-});
-
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
-}
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowRight, CalendarDays, MapPin, Trophy } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
+import { dataAccess } from "@/lib/data-access";
+import { SampleBadge } from "@/components/saif1/sample-badge";
+import { PageMotion } from "@/components/saif1/page-motion";
+export const Route=createFileRoute("/")({head:()=>({meta:[{title:"SAIF1 — Transparent Race Data Analysis"},{name:"description",content:"Independent Formula 1 race data analysis with inspectable evidence behind every number."},{property:"og:title",content:"SAIF1 — Transparent Race Data Analysis"},{property:"og:description",content:"See the working behind every race statistic."},{property:"og:type",content:"website"},{name:"twitter:card",content:"summary_large_image"}]}),component:Home});
+function Home(){const races=dataAccess.getRaceIndex();const reduced=useReducedMotion();return <PageMotion className="pb-20"><section className="home-hero carbon"><div className="page-width flex min-h-[540px] flex-col justify-end py-16"><SampleBadge/><p className="mt-6 text-sm font-semibold uppercase tracking-[.18em] text-muted-foreground">Race intelligence, with receipts.</p><h1 className="mega-title mt-3">SAIF<span>1</span></h1><p className="mt-4 max-w-xl text-lg leading-8 text-muted-foreground">Real race data analysed transparently. Every number opens to show the laps, exclusions, and policy behind it.</p><div className="mt-8"><Link to="/race/$slug" params={{slug:"australia-2026"}} className="primary-link">Open race analysis <ArrowRight/></Link></div></div></section><section className="page-width py-14"><div className="flex flex-wrap items-end justify-between gap-5"><div><p className="eyebrow">RACE ARCHIVE</p><h2 className="section-heading mt-2">2026 season</h2></div><label className="season-select"><span>SEASON</span><select aria-label="Season"><option>2026</option></select></label></div><motion.div className="race-grid mt-8" initial="hidden" whileInView="show" viewport={{once:true,amount:.15}} variants={{hidden:{},show:{transition:{staggerChildren:reduced?0:.04}}}}>{races.map(r=><motion.div key={r.slug} variants={{hidden:reduced?{}:{opacity:0,y:14},show:{opacity:1,y:0}}} transition={{duration:.26}}><Link to="/race/$slug" params={{slug:r.slug}} className="race-card"><div className="flex items-start justify-between"><span className="round">R{String(r.round_number).padStart(2,"0")}</span><SampleBadge compact/></div><h3>{r.event_name}</h3><p><MapPin/> {r.country}</p><div className="race-meta"><span><CalendarDays/> {r.date}</span><span><Trophy/> {r.winner}</span></div><span className="card-action">View analysis <ArrowRight/></span></Link></motion.div>)}</motion.div></section></PageMotion>}
