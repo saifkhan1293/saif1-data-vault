@@ -8,6 +8,7 @@ export function CinematicShell() {
   const path = useRouterState({ select: (state) => state.location.pathname });
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 180, damping: 28, mass: 0.25 });
+  const [mounted, setMounted] = useState(false);
   const [intro, setIntro] = useState<"checking" | "show" | "done">("checking");
   const [progress, setProgress] = useState(0);
   const [cursor, setCursor] = useState({ x: -40, y: -40, active: false, visible: false });
@@ -15,6 +16,7 @@ export function CinematicShell() {
   const [transitionKey, setTransitionKey] = useState(0);
 
   useEffect(() => {
+    setMounted(true);
     if (reduced || window.sessionStorage.getItem("saif1-intro-seen")) {
       setIntro("done");
       return;
@@ -62,9 +64,12 @@ export function CinematicShell() {
     setIntro("done");
   };
 
+  const active = mounted && !reduced;
+
   return <>
-    {!reduced && <motion.div className="scroll-progress" style={{ scaleX }} />}
-    {!reduced && <div className={`kinetic-cursor${cursor.active ? " is-active" : ""}`} style={{ transform: `translate3d(${cursor.x}px,${cursor.y}px,0)`, opacity: cursor.visible ? 1 : 0 }} />}
+    {active && <div className="film-grain" aria-hidden="true" />}
+    {active && <motion.div className="scroll-progress" style={{ scaleX }} />}
+    {active && <div className={`kinetic-cursor${cursor.active ? " is-active" : ""}`} style={{ transform: `translate3d(${cursor.x}px,${cursor.y}px,0)`, opacity: cursor.visible ? 1 : 0 }} />}
     <AnimatePresence>
       {intro !== "done" && <motion.div className="intro-loader" initial={{ y: 0 }} exit={{ y: "-100%" }} transition={{ duration: .36, ease: [0.76, 0, 0.24, 1] }}>
         <Button variant="ghost" size="sm" className="intro-skip" onClick={finishIntro}>SKIP</Button>

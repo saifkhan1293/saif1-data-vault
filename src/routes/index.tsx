@@ -1,10 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, CalendarDays, MapPin, Trophy } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
+import { useSafeReducedMotion as useReducedMotion } from "@/hooks/use-safe-reduced-motion";
 import { dataAccess } from "@/lib/data-access";
 import { SampleBadge } from "@/components/saif1/sample-badge";
 import { PageMotion } from "@/components/saif1/page-motion";
-import { CarDivider, CircuitOutline, CountUp, RaceCountdown, TelemetryBackdrop } from "@/components/saif1/home-motion";
+import { CarDivider, CircuitOutline, CountUp, Marquee, RaceCountdown, TelemetryBackdrop } from "@/components/saif1/home-motion";
 
 export const Route=createFileRoute("/")({head:()=>({meta:[{title:"SAIF1 — Deterministic Race Analysis"},{name:"description",content:"Independent Formula 1 race data analysis with inspectable evidence behind every number."},{property:"og:title",content:"SAIF1 — Deterministic Race Analysis"},{property:"og:description",content:"Race intelligence with every number traceable to its source."},{property:"og:type",content:"website"},{name:"twitter:card",content:"summary_large_image"}]}),component:Home});
 
@@ -23,7 +24,7 @@ function Home(){
         <div className="hero-bottom"><div className="hero-stats"><span>SESSIONS <b><CountUp value={33}/></b></span><span>SEASON <b><CountUp value={2024}/></b></span><span>DRIVERS <b><CountUp value={24}/></b></span></div><RaceCountdown/></div>
       </div>
     </section>
-    <div className="marquee" aria-label={marquee.join(" · ")}><div>{[...marquee,...marquee].map((item,index)=><span key={`${item}-${index}`}>{item}<i>•</i></span>)}</div></div>
+    <Marquee items={marquee}/>
     <CarDivider/>
     <section className="page-width archive-section py-14">
       <aside className="archive-index"><p>01 · RACES</p><h2><span>RACE</span><span>ARCHIVE</span></h2><p className="archive-copy">Four sample events. Every result opens into its evidence trail.</p></aside>
