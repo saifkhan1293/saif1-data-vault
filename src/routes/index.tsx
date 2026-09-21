@@ -4,5 +4,31 @@ import { motion, useReducedMotion } from "motion/react";
 import { dataAccess } from "@/lib/data-access";
 import { SampleBadge } from "@/components/saif1/sample-badge";
 import { PageMotion } from "@/components/saif1/page-motion";
-export const Route=createFileRoute("/")({head:()=>({meta:[{title:"SAIF1 — Transparent Race Data Analysis"},{name:"description",content:"Independent Formula 1 race data analysis with inspectable evidence behind every number."},{property:"og:title",content:"SAIF1 — Transparent Race Data Analysis"},{property:"og:description",content:"See the working behind every race statistic."},{property:"og:type",content:"website"},{name:"twitter:card",content:"summary_large_image"}]}),component:Home});
-function Home(){const races=dataAccess.getRaceIndex();const reduced=useReducedMotion();return <PageMotion className="pb-20"><section className="home-hero carbon"><div className="page-width flex min-h-[540px] flex-col justify-end py-16"><SampleBadge/><p className="mt-6 text-sm font-semibold uppercase tracking-[.18em] text-muted-foreground">Race intelligence, with receipts.</p><h1 className="mega-title mt-3">SAIF<span>1</span></h1><p className="mt-4 max-w-xl text-lg leading-8 text-muted-foreground">Real race data analysed transparently. Every number opens to show the laps, exclusions, and policy behind it.</p><div className="mt-8"><Link to="/race/$slug" params={{slug:"australia-2026"}} className="primary-link">Open race analysis <ArrowRight/></Link></div></div></section><section className="page-width py-14"><div className="flex flex-wrap items-end justify-between gap-5"><div><p className="eyebrow">RACE ARCHIVE</p><h2 className="section-heading mt-2">2026 season</h2></div><label className="season-select"><span>SEASON</span><select aria-label="Season"><option>2026</option></select></label></div><motion.div className="race-grid mt-8" initial="hidden" whileInView="show" viewport={{once:true,amount:.15}} variants={{hidden:{},show:{transition:{staggerChildren:reduced?0:.04}}}}>{races.map(r=><motion.div key={r.slug} variants={{hidden:reduced?{}:{opacity:0,y:14},show:{opacity:1,y:0}}} transition={{duration:.26}}><Link to="/race/$slug" params={{slug:r.slug}} className="race-card"><div className="flex items-start justify-between"><span className="round">R{String(r.round_number).padStart(2,"0")}</span><SampleBadge compact/></div><h3>{r.event_name}</h3><p><MapPin/> {r.country}</p><div className="race-meta"><span><CalendarDays/> {r.date}</span><span><Trophy/> {r.winner}</span></div><span className="card-action">View analysis <ArrowRight/></span></Link></motion.div>)}</motion.div></section></PageMotion>}
+import { CarDivider, CircuitOutline, CountUp, RaceCountdown, TelemetryBackdrop } from "@/components/saif1/home-motion";
+
+export const Route=createFileRoute("/")({head:()=>({meta:[{title:"SAIF1 — Deterministic Race Analysis"},{name:"description",content:"Independent Formula 1 race data analysis with inspectable evidence behind every number."},{property:"og:title",content:"SAIF1 — Deterministic Race Analysis"},{property:"og:description",content:"Race intelligence with every number traceable to its source."},{property:"og:type",content:"website"},{name:"twitter:card",content:"summary_large_image"}]}),component:Home});
+
+const marquee = ["DETERMINISTIC ANALYSIS","EVERY NUMBER TRACEABLE","33 SESSIONS ANALYSED","NO AI GUESSWORK","REAL TIMING DATA"];
+
+function Home(){
+  const races=dataAccess.getRaceIndex();
+  const reduced=useReducedMotion();
+  return <PageMotion className="pb-20">
+    <section className="kinetic-hero">
+      <TelemetryBackdrop/>
+      <div className="hero-scanlines" aria-hidden="true"/>
+      <div className="page-width hero-stage">
+        <p className="hero-eyebrow">DETERMINISTIC F1 RACE ANALYSIS</p>
+        <div className="stacked-mark" aria-label="SAIF1"><span><motion.i initial={reduced?false:{y:"105%"}} animate={{y:0}} transition={{duration:.7,ease:[.16,1,.3,1]}}>SAIF</motion.i></span><span><motion.i initial={reduced?false:{y:"105%"}} animate={{y:0}} transition={{duration:.7,delay:.06,ease:[.16,1,.3,1]}}>1</motion.i></span></div>
+        <div className="hero-bottom"><div className="hero-stats"><span>SESSIONS <b><CountUp value={33}/></b></span><span>SEASON <b><CountUp value={2026}/></b></span><span>DRIVERS <b><CountUp value={24}/></b></span></div><RaceCountdown/></div>
+      </div>
+    </section>
+    <div className="marquee" aria-label={marquee.join(" · ")}><div>{[...marquee,...marquee].map((item,index)=><span key={`${item}-${index}`}>{item}<i>•</i></span>)}</div></div>
+    <CarDivider/>
+    <section className="page-width archive-section py-14">
+      <aside className="archive-index"><p>01 · RACES</p><h2><span>RACE</span><span>ARCHIVE</span></h2><p className="archive-copy">Four sample events. Every result opens into its evidence trail.</p></aside>
+      <div><div className="flex flex-wrap items-end justify-between gap-5"><div><SampleBadge/><p className="eyebrow mt-4">2026 SEASON · CIRCUIT ATLAS</p></div><label className="season-select"><span>SEASON</span><select aria-label="Season"><option>2026</option></select></label></div>
+      <motion.div className="race-grid mt-8" initial="hidden" whileInView="show" viewport={{once:true,amount:.08}} variants={{hidden:{},show:{transition:{staggerChildren:reduced?0:.08}}}}>{races.map((r,index)=><motion.div key={r.slug} variants={{hidden:reduced?{}:{opacity:0,y:20},show:{opacity:1,y:0}}} transition={{duration:.45,ease:[.16,1,.3,1]}}><Link to="/race/$slug" params={{slug:r.slug}} className="race-card"><div className="flex items-start justify-between"><span className="round">R{String(r.round_number).padStart(2,"0")}</span><SampleBadge compact/></div><CircuitOutline index={index}/><h3>{r.event_name}</h3><p><MapPin/> {r.country}</p><div className="circuit-facts"><span>{r.laps}<small>LAPS</small></span><span>{r.length}<small>LENGTH</small></span><span>{r.corners}<small>CORNERS</small></span></div><div className="race-meta"><span><CalendarDays/> {r.date}</span><span><Trophy/> {r.winner}</span></div><span className="card-action">View analysis <ArrowRight/></span></Link></motion.div>)}</motion.div></div>
+    </section>
+  </PageMotion>;
+}
