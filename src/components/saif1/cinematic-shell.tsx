@@ -8,6 +8,7 @@ export function CinematicShell() {
   const path = useRouterState({ select: (state) => state.location.pathname });
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 180, damping: 28, mass: 0.25 });
+  const [mounted, setMounted] = useState(false);
   const [intro, setIntro] = useState<"checking" | "show" | "done">("checking");
   const [progress, setProgress] = useState(0);
   const [cursor, setCursor] = useState({ x: -40, y: -40, active: false, visible: false });
@@ -15,6 +16,7 @@ export function CinematicShell() {
   const [transitionKey, setTransitionKey] = useState(0);
 
   useEffect(() => {
+    setMounted(true);
     if (reduced || window.sessionStorage.getItem("saif1-intro-seen")) {
       setIntro("done");
       return;
