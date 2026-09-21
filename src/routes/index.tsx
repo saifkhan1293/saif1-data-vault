@@ -23,7 +23,7 @@ function Home(){
         <div className="hero-bottom"><div className="hero-stats"><span>SESSIONS <b><CountUp value={33}/></b></span><span>SEASON <b><CountUp value={2024}/></b></span><span>DRIVERS <b><CountUp value={24}/></b></span></div><RaceCountdown/></div>
       </div>
     </section>
-    <div className="marquee" aria-label={marquee.join(" · ")}><div>{[...marquee,...marquee].map((item,index)=><span key={`${item}-${index}`}>{item}<i>•</i></span>)}</div></div>
+    <Marquee items={marquee}/>
     <CarDivider/>
     <section className="page-width archive-section py-14">
       <aside className="archive-index"><p>01 · RACES</p><h2><span>RACE</span><span>ARCHIVE</span></h2><p className="archive-copy">Four sample events. Every result opens into its evidence trail.</p></aside>

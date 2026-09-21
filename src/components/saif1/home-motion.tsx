@@ -21,6 +21,14 @@ export function CountUp({ value, pad = 0 }: { value: number; pad?: number }) {
   return <span ref={ref}>{String(shown).padStart(pad, "0")}</span>;
 }
 
+export function Marquee({ items }: { items: string[] }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const visible = useInView(ref, { amount: 0 });
+  return <div ref={ref} className="marquee" aria-label={items.join(" · ")}>
+    <div style={{ animationPlayState: visible ? "running" : "paused" }}>{[...items, ...items].map((item, index) => <span key={`${item}-${index}`}>{item}<i>•</i></span>)}</div>
+  </div>;
+}
+
 export function RaceCountdown() {
   const target = new Date("2026-10-12T05:00:00Z").getTime();
   const [remaining, setRemaining] = useState(0);
