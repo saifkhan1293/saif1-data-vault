@@ -4,7 +4,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { dataAccess } from "@/lib/data-access";
 import { SampleBadge } from "@/components/saif1/sample-badge";
 import { PageMotion } from "@/components/saif1/page-motion";
-import { CarDivider, CircuitOutline, CountUp, RaceCountdown, TelemetryBackdrop } from "@/components/saif1/home-motion";
+import { CarDivider, CircuitOutline, CountUp, Marquee, RaceCountdown, TelemetryBackdrop } from "@/components/saif1/home-motion";
 
 export const Route=createFileRoute("/")({head:()=>({meta:[{title:"SAIF1 — Deterministic Race Analysis"},{name:"description",content:"Independent Formula 1 race data analysis with inspectable evidence behind every number."},{property:"og:title",content:"SAIF1 — Deterministic Race Analysis"},{property:"og:description",content:"Race intelligence with every number traceable to its source."},{property:"og:type",content:"website"},{name:"twitter:card",content:"summary_large_image"}]}),component:Home});
 
