@@ -1,6 +1,11 @@
 import { motion, useInView } from "motion/react";
 import { useSafeReducedMotion as useReducedMotion } from "@/hooks/use-safe-reduced-motion";
 import { useEffect, useRef, useState } from "react";
+import {
+  CIRCUIT_OUTLINE_VIEWBOX,
+  circuitOutlinePaths,
+  fallbackCircuitOutlinePath,
+} from "@/data/circuit-outlines";
 
 export function Marquee({ items }: { items: string[] }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -54,42 +59,19 @@ export function TelemetryBackdrop() {
   );
 }
 
-// Stylised approximations of each circuit's recognisable shape, hand-drawn from
-// its well-known layout (not traced from official survey/geo data). Keyed by the
-// leading word of the sample slugs ("australia-2026" -> "australia"). Circuits
-// without a bespoke path fall back to a neutral abstract loop — this list only
-// covers the four sample circuits and will not scale to the real dataset's full
-// circuit list without either more hand-drawn paths or backend-supplied outlines.
-const circuitPaths: Record<string, string> = {
-  // Albert Park: rounded lakeside loop with the tighter Turn 9-10 kink on the east side.
-  australia:
-    "M20 60 C15 35 35 18 65 15 L100 14 C125 13 140 28 138 48 L135 75 C133 95 115 108 92 105 C75 103 68 90 55 92 C35 95 24 82 20 60Z",
-  // Shanghai International Circuit: signature inward spiral through Turns 1-3.
-  china:
-    "M25 70 C15 50 25 28 48 20 C62 15 72 24 68 34 C64 44 50 42 48 32 C46 24 56 20 62 26 L100 22 C125 20 140 35 136 55 L130 85 C126 100 108 108 88 102 C60 94 35 92 25 70Z",
-  // Suzuka: the only figure-eight track on the calendar, crossing over itself.
-  japan:
-    "M78 57 C60 30 25 35 22 60 C20 82 45 95 68 82 C82 74 78 60 78 57 C78 54 90 40 112 45 C132 50 138 72 122 85 C105 98 80 88 78 57Z",
-  // Bahrain International Circuit: long back straight against a twisty desert infield.
-  bahrain:
-    "M18 45 C16 28 30 18 50 18 L115 16 C132 15 142 28 140 45 L138 60 C150 62 152 78 138 82 C120 87 108 75 112 62 C100 58 85 62 80 75 C74 90 55 92 45 80 C38 72 42 62 32 60 C18 58 16 55 18 45Z",
-};
-const fallbackCircuitPath =
-  "M19 70 C8 47 24 22 49 18 L109 21 C127 23 137 39 132 55 L120 82 C113 99 91 104 75 92 L58 79 C45 69 32 80 19 70Z";
-
 export function CircuitOutline({ slug }: { slug: string }) {
   const key = slug.split("-")[0] ?? "";
-  const d = circuitPaths[key] ?? fallbackCircuitPath;
+  const d = circuitOutlinePaths[key] ?? fallbackCircuitOutlinePath;
   return (
     <svg
       className="circuit-outline"
-      viewBox="0 0 155 120"
+      viewBox={CIRCUIT_OUTLINE_VIEWBOX}
       preserveAspectRatio="xMidYMid meet"
       aria-hidden="true"
     >
       <path d={d} />
-      <circle r="3.2">
-        <animateMotion dur="1.6s" repeatCount="indefinite" path={d} />
+      <circle r="8">
+        <animateMotion dur="2.4s" repeatCount="indefinite" path={d} />
       </circle>
     </svg>
   );
