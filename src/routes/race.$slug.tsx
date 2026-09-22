@@ -49,6 +49,13 @@ const compounds: Record<Compound, string> = {
 function RacePage() {
   const race = dataAccess.getRace();
   const reduced = useReducedMotion();
+  // Presentation-only reordering (sorting creates no new value): the backend
+  // does not guarantee representative_race_pace's array order matches pace,
+  // so the fastest row and any rank shown must come from our own sort, not
+  // from array position or an invented gap-to-fastest field.
+  const sortedPace = [...race.race_pace.representative_race_pace].sort(
+    (a, b) => a.median_lap_time_s - b.median_lap_time_s,
+  );
   return (
     <PageMotion className="pb-20">
       <section className="race-hero carbon">
@@ -147,11 +154,7 @@ function RacePage() {
           <div className="grid gap-5 lg:grid-cols-[1.5fr_.8fr]">
             <div className="panel h-[390px] p-5">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  data={race.race_pace.representative_race_pace}
-                  layout="vertical"
-                  margin={{ left: 0, right: 30 }}
-                >
+                <BarChart data={sortedPace} layout="vertical" margin={{ left: 0, right: 30 }}>
                   <CartesianGrid stroke="var(--border)" horizontal={false} />
                   <XAxis
                     type="number"
@@ -186,9 +189,8 @@ function RacePage() {
               </ResponsiveContainer>
             </div>
             <div className="panel divide-y divide-border">
-              {race.race_pace.representative_race_pace.map((p, i) => (
+              {sortedPace.map((p, i) => (
                 <div key={p.driver} className="pace-row">
-                  <span className="rank">{i + 1}</span>
                   <b>{p.driver}</b>
                   <CitationValue
                     label={`${p.driver} median race pace`}
@@ -196,8 +198,8 @@ function RacePage() {
                   >
                     {p.display_lap_time}
                   </CitationValue>
-                  <span className={p.gap_to_fastest_s === 0 ? "fastest" : "gap"}>
-                    {p.display_gap}
+                  <span className={i === 0 ? "fastest" : "gap"}>
+                    {i === 0 ? "FASTEST" : p.display_gap}
                   </span>
                 </div>
               ))}

@@ -557,15 +557,12 @@ button {
 }
 .pace-row {
   display: grid;
-  grid-template-columns: 30px 45px 1fr auto;
+  grid-template-columns: 45px 1fr auto;
   align-items: center;
   padding: 17px;
   font:
     600 12px "JetBrains Mono Variable",
     "JetBrains Mono";
-}
-.rank {
-  color: var(--muted-foreground);
 }
 .fastest {
   color: var(--positive);
