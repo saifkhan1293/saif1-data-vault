@@ -95,29 +95,12 @@ export function CarDivider() {
         transition={{ duration: 0.95, ease: [0.16, 1, 0.3, 1] }}
         aria-hidden="true"
       >
-        <motion.path
-          className="car-trail"
-          d="M20 224 H960"
-          initial={reduced ? false : { pathLength: 0 }}
-          whileInView={{ pathLength: 1 }}
-          viewport={{ once: true }}
-        />
-        <motion.path
+        <path className="car-trail" d="M20 224 H960" />
+        <path
           className="car-body"
           d="M235 206 C260 170 285 135 300 118 C320 100 345 92 370 90 C390 88 400 92 405 100 C460 108 560 108 640 106 C655 106 660 120 675 120 C685 120 690 108 700 106 C730 104 750 98 765 90 C775 85 780 80 785 74"
-          initial={reduced ? false : { pathLength: 0 }}
-          whileInView={{ pathLength: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 1.1 }}
         />
-        <motion.path
-          className="car-detail"
-          d="M400 100 C405 70 445 66 452 96"
-          initial={reduced ? false : { pathLength: 0 }}
-          whileInView={{ pathLength: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.4 }}
-        />
+        <path className="car-detail" d="M400 100 C405 70 445 66 452 96" />
         <path className="car-wing" d="M60 213 L235 206 M60 196 L60 221" />
         <path className="car-wing" d="M785 74 L785 52 M730 48 L905 42 L905 56 L730 62 Z" />
         <g className="car-wheel">
