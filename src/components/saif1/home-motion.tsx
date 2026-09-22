@@ -2,29 +2,6 @@ import { motion, useInView } from "motion/react";
 import { useSafeReducedMotion as useReducedMotion } from "@/hooks/use-safe-reduced-motion";
 import { useEffect, useRef, useState } from "react";
 
-export function CountUp({ value, pad = 0 }: { value: number; pad?: number }) {
-  const reduced = useReducedMotion();
-  const ref = useRef<HTMLSpanElement>(null);
-  const visible = useInView(ref, { once: true });
-  const [shown, setShown] = useState(reduced ? value : 0);
-  useEffect(() => {
-    if (!visible || reduced) {
-      if (reduced) setShown(value);
-      return;
-    }
-    const start = performance.now();
-    let frame = 0;
-    const tick = (now: number) => {
-      const ratio = Math.min(1, (now - start) / 700);
-      setShown(Math.round(value * (1 - Math.pow(1 - ratio, 3))));
-      if (ratio < 1) frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [visible, reduced, value]);
-  return <span ref={ref}>{String(shown).padStart(pad, "0")}</span>;
-}
-
 export function Marquee({ items }: { items: string[] }) {
   const ref = useRef<HTMLDivElement>(null);
   const visible = useInView(ref, { amount: 0 });
@@ -39,34 +16,6 @@ export function Marquee({ items }: { items: string[] }) {
         ))}
       </div>
     </div>
-  );
-}
-
-export function RaceCountdown() {
-  const target = new Date("2026-10-12T05:00:00Z").getTime();
-  const [remaining, setRemaining] = useState(0);
-  useEffect(() => {
-    const update = () => setRemaining(Math.max(0, target - Date.now()));
-    update();
-    const timer = window.setInterval(update, 60000);
-    return () => clearInterval(timer);
-  }, [target]);
-  const days = Math.floor(remaining / 86400000);
-  const hours = Math.floor((remaining / 3600000) % 24);
-  const minutes = Math.floor((remaining / 60000) % 60);
-  return (
-    <aside className="countdown-card" aria-label="Countdown to next race">
-      <span>NEXT RACE</span>
-      <div>
-        <strong>{String(days).padStart(2, "0")}</strong>
-        <i>D</i>
-        <strong>{String(hours).padStart(2, "0")}</strong>
-        <i>H</i>
-        <strong>{String(minutes).padStart(2, "0")}</strong>
-        <i>M</i>
-      </div>
-      <small>12 OCT · 05:00 UTC</small>
-    </aside>
   );
 }
 

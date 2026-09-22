@@ -8,9 +8,7 @@ import { PageMotion } from "@/components/saif1/page-motion";
 import {
   CarDivider,
   CircuitOutline,
-  CountUp,
   Marquee,
-  RaceCountdown,
   TelemetryBackdrop,
 } from "@/components/saif1/home-motion";
 
@@ -35,13 +33,7 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
-const marquee = [
-  "DETERMINISTIC ANALYSIS",
-  "EVERY NUMBER TRACEABLE",
-  "33 SESSIONS ANALYSED",
-  "NO AI GUESSWORK",
-  "REAL TIMING DATA",
-];
+const marquee = ["DETERMINISTIC ANALYSIS", "EVERY NUMBER TRACEABLE", "107 SESSIONS ANALYSED"];
 
 function Home() {
   const races = dataAccess.getRaceIndex();
@@ -50,7 +42,6 @@ function Home() {
     <PageMotion className="pb-20">
       <section className="kinetic-hero">
         <TelemetryBackdrop />
-        <div className="hero-scanlines" aria-hidden="true" />
         <div className="page-width hero-stage">
           <p className="hero-eyebrow">DETERMINISTIC F1 RACE ANALYSIS</p>
           <div className="stacked-mark" aria-label="SAIF1">
@@ -72,29 +63,6 @@ function Home() {
                 1
               </motion.i>
             </span>
-          </div>
-          <div className="hero-bottom">
-            <div className="hero-stats">
-              <span>
-                SESSIONS{" "}
-                <b>
-                  <CountUp value={33} />
-                </b>
-              </span>
-              <span>
-                SEASON{" "}
-                <b>
-                  <CountUp value={2024} />
-                </b>
-              </span>
-              <span>
-                DRIVERS{" "}
-                <b>
-                  <CountUp value={24} />
-                </b>
-              </span>
-            </div>
-            <RaceCountdown />
           </div>
         </div>
       </section>

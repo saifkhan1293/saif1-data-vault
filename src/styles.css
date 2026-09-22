@@ -74,7 +74,7 @@ body {
   margin: 0;
   background: var(--background);
   color: var(--foreground);
-  font-family: "Inter", sans-serif;
+  font-family: "Inter Variable", "Inter", sans-serif;
   letter-spacing: 0;
 }
 button,
@@ -793,146 +793,6 @@ button {
 .answer-banner svg {
   width: 16px;
 }
-/* ---- cinematic motion layer ---- */
-.scroll-progress {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 90;
-  height: 2px;
-  width: 100%;
-  transform-origin: 0 50%;
-  background: linear-gradient(90deg, var(--primary), var(--primary-glow));
-  pointer-events: none;
-}
-.film-grain {
-  position: fixed;
-  inset: 0;
-  z-index: 85;
-  pointer-events: none;
-  opacity: 0.035;
-  background-image:
-    repeating-radial-gradient(
-      circle at 17% 29%,
-      var(--foreground) 0 0.6px,
-      transparent 0.6px 2.4px
-    ),
-    repeating-radial-gradient(circle at 73% 61%, var(--foreground) 0 0.5px, transparent 0.5px 3.1px);
-  animation: grain 1.1s steps(3) infinite;
-}
-@keyframes grain {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-  33% {
-    transform: translate3d(-2px, 1px, 0);
-  }
-  66% {
-    transform: translate3d(1px, -2px, 0);
-  }
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-}
-.kinetic-cursor {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 95;
-  margin: -9px 0 0 -9px;
-  width: 18px;
-  height: 18px;
-  border: 1.5px solid var(--primary-glow);
-  border-radius: 50%;
-  pointer-events: none;
-  transition:
-    opacity 0.2s,
-    width 0.18s,
-    height 0.18s,
-    background 0.18s,
-    margin 0.18s;
-}
-.kinetic-cursor.is-active {
-  width: 30px;
-  height: 30px;
-  margin: -15px 0 0 -15px;
-  background: var(--primary);
-  border-color: var(--primary);
-}
-@media (pointer: coarse) {
-  .kinetic-cursor {
-    display: none;
-  }
-}
-.intro-loader {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  display: grid;
-  place-content: center;
-  gap: 20px;
-  background: oklch(0.08 0 0);
-}
-.intro-skip {
-  position: absolute;
-  top: 22px;
-  right: 22px;
-  font: 700 10px "JetBrains Mono";
-  letter-spacing: 0.12em;
-  color: var(--muted-foreground);
-}
-.intro-mark {
-  width: min(560px, 78vw);
-}
-.intro-mark text {
-  font: 800 130px "Inter";
-  fill: none;
-  stroke: var(--foreground);
-  stroke-width: 1.4;
-  stroke-dasharray: 1400;
-  stroke-dashoffset: 1400;
-  letter-spacing: -0.02em;
-  animation: sign 1.35s ease-out forwards;
-}
-@keyframes sign {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-.intro-meter {
-  position: relative;
-  height: 1px;
-  background: color-mix(in oklab, var(--foreground) 18%, transparent);
-}
-.intro-meter i {
-  position: absolute;
-  inset: 0;
-  display: block;
-  transform-origin: 0 50%;
-  background: var(--primary);
-}
-.intro-counter {
-  justify-self: end;
-  font: 700 11px "JetBrains Mono";
-  color: var(--muted-foreground);
-}
-.route-wipe {
-  position: fixed;
-  inset: 0;
-  z-index: 92;
-  display: grid;
-  place-content: center;
-  transform-origin: 100% 50%;
-  background: oklch(0.08 0 0);
-  pointer-events: none;
-}
-.route-wipe span {
-  font: 800 34px "Inter";
-  color: var(--foreground);
-}
-.route-wipe b {
-  color: var(--primary);
-}
 .kinetic-hero {
   position: relative;
   overflow: hidden;
@@ -977,18 +837,6 @@ button {
     stroke-dashoffset: -2400;
   }
 }
-.hero-scanlines {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    repeating-linear-gradient(
-      0deg,
-      color-mix(in oklab, var(--primary) 9%, transparent) 0 1px,
-      transparent 1px 4px
-    ),
-    radial-gradient(90% 60% at 20% 30%, transparent, oklch(0.1 0 0 / 0.8));
-}
 .hero-stage {
   position: relative;
   z-index: 2;
@@ -1020,65 +868,6 @@ button {
 }
 .stacked-mark span:last-child i {
   color: var(--primary);
-}
-.hero-bottom {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 20px;
-  margin-top: 38px;
-}
-.hero-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 26px;
-}
-.hero-stats span {
-  font: 600 9px "JetBrains Mono";
-  letter-spacing: 0.14em;
-  color: var(--muted-foreground);
-}
-.hero-stats b {
-  display: block;
-  margin-top: 7px;
-  font: 700 26px "JetBrains Mono";
-  color: var(--foreground);
-  font-variant-numeric: tabular-nums;
-}
-.countdown-card {
-  border: 1px solid var(--border);
-  border-radius: 5px;
-  background: color-mix(in oklab, var(--surface) 75%, transparent);
-  padding: 14px 16px;
-  backdrop-filter: blur(8px);
-}
-.countdown-card > span {
-  font: 700 9px "JetBrains Mono";
-  letter-spacing: 0.16em;
-  color: var(--primary);
-}
-.countdown-card div {
-  display: flex;
-  align-items: baseline;
-  gap: 4px;
-  margin-top: 8px;
-}
-.countdown-card strong {
-  font: 700 24px "JetBrains Mono";
-  font-variant-numeric: tabular-nums;
-}
-.countdown-card i {
-  margin-right: 8px;
-  font-style: normal;
-  font: 600 10px "JetBrains Mono";
-  color: var(--muted-foreground);
-}
-.countdown-card small {
-  display: block;
-  margin-top: 6px;
-  font: 500 9px "JetBrains Mono";
-  color: var(--muted-foreground);
 }
 .marquee {
   overflow: hidden;
@@ -1275,29 +1064,14 @@ button {
     min-height: 76vh;
     padding-top: 70px;
   }
-  .hero-stats {
-    gap: 18px;
-  }
-  .route-wipe span {
-    font-size: 24px;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .film-grain,
-  .scroll-progress,
-  .kinetic-cursor,
   .speed-lines {
     display: none;
   }
   .marquee > div,
   .car-wheel,
   .telemetry-backdrop path,
-  .intro-mark text {
-    animation: none !important;
-  }
-  .intro-mark text {
-    stroke-dashoffset: 0;
-  }
 }
 @media (min-width: 768px) {
   .desktop-nav {

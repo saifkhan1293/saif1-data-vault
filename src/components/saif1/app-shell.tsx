@@ -2,14 +2,12 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { CinematicShell } from "@/components/saif1/cinematic-shell";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const path = useRouterState({ select: (state) => state.location.pathname });
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <CinematicShell />
       <header className="site-header">
         <div className="site-header-inner">
           <Link to="/" className="brand" aria-label="SAIF1 home">
