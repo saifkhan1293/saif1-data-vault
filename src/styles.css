@@ -1049,13 +1049,9 @@ button {
 .car-wheel path {
   fill: none;
   stroke: var(--foreground);
-  stroke-width: 2;
+  stroke-width: 7;
   stroke-linejoin: round;
   stroke-linecap: round;
-}
-.car-divider .car-detail,
-.car-divider .car-wing {
-  stroke-width: 1.5;
 }
 .car-divider .car-trail {
   stroke: var(--primary);

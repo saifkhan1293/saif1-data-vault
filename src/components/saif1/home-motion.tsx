@@ -88,30 +88,30 @@ export function CarDivider() {
         viewport={{ once: true }}
       />
       <motion.svg
-        viewBox="0 0 1000 260"
+        viewBox="0 0 480 270"
         initial={reduced ? false : { x: "-38%" }}
         whileInView={{ x: "18%" }}
         viewport={{ once: true, amount: 0.35 }}
         transition={{ duration: 0.95, ease: [0.16, 1, 0.3, 1] }}
         aria-hidden="true"
       >
-        <path className="car-trail" d="M20 224 H960" />
+        <path className="car-trail" d="M20 232 H460" />
         <path
           className="car-body"
-          d="M235 206 C260 170 285 135 300 118 C320 100 345 92 370 90 C390 88 400 92 405 100 C460 108 560 108 640 106 C655 106 660 120 675 120 C685 120 690 108 700 106 C730 104 750 98 765 90 C775 85 780 80 785 74"
+          d="M105 208 C145 198 190 178 225 155 L225 140 C225 132 232 127 240 127 L262 127 C270 127 277 132 277 140 L277 150 C300 151 325 151 342 149"
         />
-        <path className="car-detail" d="M400 100 C405 70 445 66 452 96" />
-        <path className="car-wing" d="M60 213 L235 206 M60 196 L60 221" />
-        <path className="car-wing" d="M785 74 L785 52 M730 48 L905 42 L905 56 L730 62 Z" />
+        <path className="car-detail" d="M228 141 C228 110 274 110 274 141" />
+        <path className="car-wing" d="M45 212 L105 208 L105 219 L45 224 Z" />
+        <path className="car-wing" d="M342 149 L342 124 M305 117 L405 110 L405 124 L305 130 Z" />
         <g className="car-wheel">
-          <circle cx="300" cy="180" r="44" />
-          <circle cx="300" cy="180" r="17" />
-          <path d="M300 160V200M280 180H320M286 166L314 194M314 166L286 194" />
+          <circle cx="115" cy="195" r="40" />
+          <circle cx="115" cy="195" r="5" fill="var(--foreground)" stroke="none" />
+          <path d="M115 178V212M98 195H132" />
         </g>
         <g className="car-wheel">
-          <circle cx="740" cy="180" r="46" />
-          <circle cx="740" cy="180" r="18" />
-          <path d="M740 158V202M716 180H764M724 164L756 196M756 164L724 196" />
+          <circle cx="350" cy="195" r="40" />
+          <circle cx="350" cy="195" r="5" fill="var(--foreground)" stroke="none" />
+          <path d="M350 178V212M333 195H367" />
         </g>
       </motion.svg>
     </section>
