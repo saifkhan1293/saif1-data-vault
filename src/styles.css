@@ -732,7 +732,8 @@ button {
     600 9px "JetBrains Mono Variable",
     "JetBrains Mono";
 }
-.metric .citation-value {
+.metric .citation-value,
+.metric > strong {
   display: flex;
   width: max-content;
   margin-top: 8px;
@@ -743,6 +744,84 @@ button {
 .metric small {
   margin-top: 12px;
   color: var(--sample);
+}
+.stat-tile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+}
+.stat-tile {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  padding: 18px;
+}
+.stat-tile span {
+  font:
+    600 9px "JetBrains Mono Variable",
+    "JetBrains Mono";
+  letter-spacing: 0.08em;
+  color: var(--muted-foreground);
+}
+.stat-tile strong {
+  margin-top: 8px;
+  font:
+    700 26px "JetBrains Mono Variable",
+    "JetBrains Mono";
+  font-variant-numeric: tabular-nums;
+}
+.stat-tile small {
+  margin-top: 6px;
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+.results-table {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+}
+.results-row {
+  display: grid;
+  min-width: 620px;
+  grid-template-columns: 48px 1.6fr 110px 70px 70px 60px;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  padding: 13px 16px;
+  font:
+    500 12px "JetBrains Mono Variable",
+    "JetBrains Mono";
+  font-variant-numeric: tabular-nums;
+}
+.results-row:last-child {
+  border: 0;
+}
+.results-head {
+  background: var(--elevated);
+  color: var(--muted-foreground);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+}
+.results-round {
+  font-size: 18px;
+  color: var(--muted-foreground);
+}
+.results-event {
+  display: flex;
+  flex-direction: column;
+  font-family: "Inter Variable", "Inter", sans-serif;
+}
+.results-event small {
+  color: var(--muted-foreground);
+  font-family: "JetBrains Mono Variable", "JetBrains Mono";
+  font-size: 10px;
+}
+.results-finish {
+  color: var(--foreground);
+  font-weight: 700;
 }
 .panel-title {
   display: flex;
@@ -963,6 +1042,7 @@ button {
   height: clamp(120px, 20vw, 220px);
 }
 .car-divider .car-body,
+.car-divider .car-detail,
 .car-divider .car-wing,
 .car-divider .car-trail,
 .car-wheel circle,
@@ -971,7 +1051,9 @@ button {
   stroke: var(--foreground);
   stroke-width: 2;
   stroke-linejoin: round;
+  stroke-linecap: round;
 }
+.car-divider .car-detail,
 .car-divider .car-wing {
   stroke-width: 1.5;
 }

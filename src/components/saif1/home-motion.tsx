@@ -104,23 +104,31 @@ export function CarDivider() {
         />
         <motion.path
           className="car-body"
-          d="M250 208 C265 185 285 145 300 110 C325 90 350 85 378 82 C398 80 412 84 420 96 C424 104 416 112 406 114 C460 118 560 118 650 116 C705 114 745 106 775 92 C792 82 802 78 815 72"
+          d="M235 206 C260 170 285 135 300 118 C320 100 345 92 370 90 C390 88 400 92 405 100 C460 108 560 108 640 106 C655 106 660 120 675 120 C685 120 690 108 700 106 C730 104 750 98 765 90 C775 85 780 80 785 74"
           initial={reduced ? false : { pathLength: 0 }}
           whileInView={{ pathLength: 1 }}
           viewport={{ once: true }}
           transition={{ duration: 1.1 }}
         />
-        <path className="car-wing" d="M60 217 L250 208 M60 210 L60 224" />
-        <path className="car-wing" d="M815 72 L815 50 M758 46 L922 40 L922 54 L758 60 Z" />
+        <motion.path
+          className="car-detail"
+          d="M400 100 C405 70 445 66 452 96"
+          initial={reduced ? false : { pathLength: 0 }}
+          whileInView={{ pathLength: 1 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6, delay: 0.4 }}
+        />
+        <path className="car-wing" d="M60 213 L235 206 M60 196 L60 221" />
+        <path className="car-wing" d="M785 74 L785 52 M730 48 L905 42 L905 56 L730 62 Z" />
         <g className="car-wheel">
-          <circle cx="290" cy="180" r="44" />
-          <circle cx="290" cy="180" r="17" />
-          <path d="M290 160V200M270 180H310M276 166L304 194M304 166L276 194" />
+          <circle cx="300" cy="180" r="44" />
+          <circle cx="300" cy="180" r="17" />
+          <path d="M300 160V200M280 180H320M286 166L314 194M314 166L286 194" />
         </g>
         <g className="car-wheel">
-          <circle cx="760" cy="180" r="48" />
-          <circle cx="760" cy="180" r="18" />
-          <path d="M760 158V202M736 180H784M744 164L776 196M776 164L744 196" />
+          <circle cx="740" cy="180" r="46" />
+          <circle cx="740" cy="180" r="18" />
+          <path d="M740 158V202M716 180H764M724 164L756 196M756 164L724 196" />
         </g>
       </motion.svg>
     </section>
