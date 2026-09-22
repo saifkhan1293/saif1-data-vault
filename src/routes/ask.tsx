@@ -3,8 +3,11 @@ import { ArrowRight, Bot, Database, SearchCheck, Sparkles, TimerReset } from "lu
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { CitationValue } from "@/components/saif1/citation-value";
-import { dataAccess } from "@/lib/data-access";
+import { useSession, getDriver, getCitation } from "@/lib/data-access";
+import { formatLapTime } from "@/lib/format";
 import { PageMotion } from "@/components/saif1/page-motion";
+import { LoadingState, ErrorState } from "@/components/saif1/query-states";
+
 export const Route = createFileRoute("/ask")({
   head: () => ({
     meta: [
@@ -26,9 +29,30 @@ const examples = [
   "Did Norris benefit from the safety car?",
   "Which tyre compound was fastest?",
 ];
+
+// The example answer below reads a real persisted session (2024 Bahrain GP,
+// round 1) rather than an invented number, so the evidence panel shows a
+// genuine citation. The surrounding question/answer flow is still a static
+// layout preview -- no question is actually answered by anything here.
+const EXAMPLE_YEAR = 2024;
+const EXAMPLE_ROUND = 1;
+const EXAMPLE_SESSION_TYPE = "R" as const;
+const EXAMPLE_DRIVER = "NOR";
+
 function AskPage() {
   const [question, setQuestion] = useState("");
-  const cite = dataAccess.getCitation("NOR");
+  const {
+    data: session,
+    isPending,
+    isError,
+    error,
+  } = useSession(EXAMPLE_YEAR, EXAMPLE_ROUND, EXAMPLE_SESSION_TYPE);
+  const driver = session ? getDriver(session, EXAMPLE_DRIVER) : undefined;
+  const pace = session?.race_pace.representative_race_pace.find((p) => p.driver === EXAMPLE_DRIVER);
+  const cite = session
+    ? getCitation(session, EXAMPLE_DRIVER, "representative_race_pace")
+    : undefined;
+
   return (
     <PageMotion className="page-width py-12 pb-20">
       <div className="max-w-3xl">
@@ -79,25 +103,30 @@ function AskPage() {
           <div className="answer-banner">
             <Bot /> EXAMPLE ANSWER · MOCK-UP ONLY
           </div>
-          <p className="mt-6 text-lg leading-8">
-            Norris gained two positions from the grid and recorded the second-fastest representative
-            pace at{" "}
-            <CitationValue citation={cite} label="Norris representative race pace">
-              1:21.973
-            </CitationValue>
-            ,{" "}
-            <CitationValue citation={cite} label="Norris gap to fastest">
-              0.131s
-            </CitationValue>{" "}
-            behind the fastest sample.
-          </p>
-          <div className="mt-6 panel p-4">
-            <p className="text-sm font-semibold">Evidence checked</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {cite.used} usable laps · {cite.excluded} excluded · {cite.policy.toLowerCase()}{" "}
-              policy
-            </p>
-          </div>
+          {isPending && <LoadingState label="Loading example evidence…" />}
+          {isError && <ErrorState error={error} label="Couldn't load the example session" />}
+          {driver && pace && cite && (
+            <>
+              <p className="mt-6 text-lg leading-8">
+                {driver.full_name} finished P{driver.finish_position} from P{driver.grid_position}{" "}
+                on the grid, with a representative race pace of{" "}
+                <CitationValue
+                  citation={cite}
+                  label={`${driver.full_name} representative race pace`}
+                >
+                  {formatLapTime(pace.median_lap_time_s)}
+                </CitationValue>
+                .
+              </p>
+              <div className="mt-6 panel p-4">
+                <p className="text-sm font-semibold">Evidence checked</p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {cite.used} usable laps · {cite.excluded} excluded · representative race pace
+                  policy
+                </p>
+              </div>
+            </>
+          )}
           <p className="mt-6 flex items-center gap-2 text-xs font-semibold text-sample">
             <Sparkles /> THIS IS A STATIC LAYOUT EXAMPLE, NOT A REAL ANSWER
           </p>

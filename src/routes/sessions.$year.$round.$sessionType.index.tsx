@@ -1,0 +1,452 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import * as Tabs from "@radix-ui/react-tabs";
+import {
+  ArrowDown,
+  ArrowRight,
+  ArrowUp,
+  CircleGauge,
+  Flag,
+  Gauge,
+  ShieldCheck,
+  TimerReset,
+} from "lucide-react";
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { motion } from "motion/react";
+import { useSafeReducedMotion as useReducedMotion } from "@/hooks/use-safe-reduced-motion";
+import { useSession, getCitation, getPositionChange } from "@/lib/data-access";
+import { getTeamColor } from "@/lib/team-colors";
+import { formatLapTime, formatPitTime, formatPositionsGained } from "@/lib/format";
+import type { SessionType } from "@/lib/types";
+import { CitationValue } from "@/components/saif1/citation-value";
+import { PageMotion } from "@/components/saif1/page-motion";
+import { LoadingState, ErrorState } from "@/components/saif1/query-states";
+
+export const Route = createFileRoute("/sessions/$year/$round/$sessionType/")({
+  head: () => ({
+    meta: [
+      { title: "Race Analysis — SAIF1" },
+      {
+        name: "description",
+        content:
+          "Inspect race pace, tyre stints, strategy and data quality with source traces for every number.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: RacePage,
+});
+
+const tyreCompoundClass: Record<string, string> = {
+  SOFT: "bg-tyre-soft",
+  MEDIUM: "bg-tyre-medium",
+  HARD: "bg-tyre-hard",
+  INTERMEDIATE: "bg-tyre-inter",
+  WET: "bg-tyre-wet",
+};
+
+function RacePage() {
+  const { year, round, sessionType } = Route.useParams();
+  const yearNum = Number(year);
+  const roundNum = Number(round);
+  const type = sessionType as SessionType;
+  const reduced = useReducedMotion();
+  const { data: session, isPending, isError, error } = useSession(yearNum, roundNum, type);
+
+  if (isPending) {
+    return (
+      <PageMotion className="page-width py-10">
+        <LoadingState label="Loading session…" />
+      </PageMotion>
+    );
+  }
+  if (isError) {
+    return (
+      <PageMotion className="page-width py-10">
+        <ErrorState error={error} label="Couldn't load this session" />
+      </PageMotion>
+    );
+  }
+
+  // Presentation-only reordering (sorting creates no new value): the API
+  // does not guarantee representative_race_pace's array order matches
+  // pace, so rank/fastest must come from our own sort, never array
+  // position. See the data-layer report for the finding this replaced.
+  const sortedPace = [...session.race_pace.representative_race_pace].sort(
+    (a, b) => a.median_lap_time_s - b.median_lap_time_s,
+  );
+
+  // No session.total_laps in the real API -- flagged as an open contract
+  // ambiguity in the data-layer report. Every driver's race_pace row
+  // carries the same total_laps value for a given session; using the
+  // first row's is a read of existing data, not a computation.
+  const totalLaps = session.race_pace.representative_race_pace[0]?.total_laps;
+
+  return (
+    <PageMotion className="pb-20">
+      <section className="race-hero carbon">
+        <div className="page-width py-10 md:py-14">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="eyebrow">
+              ROUND {String(session.session.round_number).padStart(2, "0")} ·{" "}
+              {session.session.session_type === "S" ? "SPRINT" : "RACE"}
+            </span>
+          </div>
+          <div className="mt-5 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+            <div>
+              <p className="text-sm text-muted-foreground">
+                {session.session.location} · {session.session.country}
+              </p>
+              <h1 className="display-title mt-2">{session.session.event_name}</h1>
+            </div>
+            {totalLaps !== undefined && (
+              <div className="grid grid-cols-2 gap-8">
+                <Stat label="LAPS" value={totalLaps} />
+                <Stat label="SEASON" value={session.session.year} />
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+      <Tabs.Root defaultValue="result" className="page-width mt-8">
+        <Tabs.List className="tab-list" aria-label="Race analysis sections">
+          {(
+            [
+              ["result", "Result"],
+              ["pace", "Race pace"],
+              ["tyres", "Tyres"],
+              ["strategy", "Strategy"],
+              ["quality", "Data quality"],
+            ] as const
+          ).map(([value, label]) => (
+            <Tabs.Trigger key={value} value={value} className="tab-trigger">
+              {label}
+            </Tabs.Trigger>
+          ))}
+        </Tabs.List>
+
+        <Tabs.Content value="result" className="tab-content">
+          <SectionTitle
+            icon={<Flag />}
+            title="Classification"
+            description="Grid position compared with the classified finish."
+          />
+          <div className="data-table">
+            <div className="table-row table-head">
+              <span>POS</span>
+              <span>DRIVER</span>
+              <span>TEAM</span>
+              <span>GRID</span>
+              <span>CHANGE</span>
+              <span>STATUS</span>
+            </div>
+            {session.drivers.map((d) => {
+              const change = getPositionChange(session, d.driver);
+              return (
+                <div className="table-row" key={d.driver}>
+                  <strong className="position">{d.finish_position}</strong>
+                  <Link
+                    to="/sessions/$year/$round/$sessionType/driver/$code"
+                    params={{ year, round, sessionType, code: d.driver }}
+                    className="driver-cell"
+                  >
+                    <i style={{ backgroundColor: getTeamColor(d.team) }} />
+                    <b>{d.driver}</b>
+                    <small>{d.full_name}</small>
+                  </Link>
+                  <span className="muted-cell">{d.team}</span>
+                  <span>{d.grid_position}</span>
+                  {change ? (
+                    <span
+                      className={
+                        change.positions_gained > 0
+                          ? "delta-up"
+                          : change.positions_gained < 0
+                            ? "delta-down"
+                            : "delta-neutral"
+                      }
+                    >
+                      {change.positions_gained > 0 ? (
+                        <ArrowUp />
+                      ) : change.positions_gained < 0 ? (
+                        <ArrowDown />
+                      ) : (
+                        <ArrowRight />
+                      )}
+                      {formatPositionsGained(change.positions_gained)}
+                    </span>
+                  ) : (
+                    <span className="muted-cell">—</span>
+                  )}
+                  <span className="status">{d.status}</span>
+                </div>
+              );
+            })}
+          </div>
+        </Tabs.Content>
+
+        <Tabs.Content value="pace" className="tab-content">
+          <SectionTitle
+            icon={<Gauge />}
+            title="Representative race pace"
+            description="Median lap time from laps retained by the representative-pace policy."
+          />
+          <div className="grid gap-5 lg:grid-cols-[1.5fr_.8fr]">
+            <div className="panel h-[390px] p-5">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={sortedPace} layout="vertical" margin={{ left: 0, right: 30 }}>
+                  <CartesianGrid stroke="var(--border)" horizontal={false} />
+                  <XAxis
+                    type="number"
+                    domain={["dataMin - 0.1", "dataMax + 0.1"]}
+                    tickFormatter={(v: number) => v.toFixed(1)}
+                    tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
+                  />
+                  <YAxis
+                    type="category"
+                    dataKey="driver"
+                    tick={{
+                      fill: "var(--foreground)",
+                      fontFamily: "JetBrains Mono",
+                      fontWeight: 700,
+                    }}
+                    width={45}
+                  />
+                  <Tooltip
+                    contentStyle={{
+                      background: "var(--elevated)",
+                      border: "1px solid var(--border)",
+                      borderRadius: 4,
+                    }}
+                  />
+                  <Bar
+                    dataKey="median_lap_time_s"
+                    fill="var(--chart-neutral)"
+                    radius={[0, 3, 3, 0]}
+                    isAnimationActive={!reduced}
+                    animationDuration={320}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+            <div className="panel divide-y divide-border">
+              {sortedPace.map((p, i) => {
+                const cite = getCitation(session, p.driver, "representative_race_pace");
+                return (
+                  <div key={p.driver} className="pace-row">
+                    <b>{p.driver}</b>
+                    {cite ? (
+                      <CitationValue label={`${p.driver} median race pace`} citation={cite}>
+                        {formatLapTime(p.median_lap_time_s)}
+                      </CitationValue>
+                    ) : (
+                      <span>{formatLapTime(p.median_lap_time_s)}</span>
+                    )}
+                    <span className={i === 0 ? "fastest" : "gap"}>{i === 0 ? "FASTEST" : ""}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </Tabs.Content>
+
+        <Tabs.Content value="tyres" className="tab-content">
+          <SectionTitle
+            icon={<CircleGauge />}
+            title="Stint timeline"
+            description="Each bar is one supplied tyre stint; widths follow the provided lap boundaries."
+          />
+          {totalLaps === undefined ? (
+            <p className="text-sm text-muted-foreground">
+              No total-laps value available for this session yet.
+            </p>
+          ) : (
+            <div className="timeline-scroll">
+              <div className="timeline min-w-[820px]">
+                <LapScale total={totalLaps} />
+                {session.drivers.map((d) => (
+                  <div className="timeline-row" key={d.driver}>
+                    <b>{d.driver}</b>
+                    <div className="track">
+                      {session.stints
+                        .filter((s) => s.driver === d.driver)
+                        .map((s) => (
+                          // Stint boundaries are raw supplied facts, not a
+                          // lap-quality-filtered value -- no citation chip,
+                          // same rule already applied to grid/finish/status.
+                          <span
+                            key={s.stint_number}
+                            className={`stint ${tyreCompoundClass[s.compound] ?? ""}`}
+                            style={{
+                              left: `${((s.start_lap - 1) / totalLaps) * 100}%`,
+                              width: `${(s.stint_length / totalLaps) * 100}%`,
+                            }}
+                          >
+                            {s.compound} · {s.stint_length}L
+                          </span>
+                        ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+          <CompoundLegend />
+        </Tabs.Content>
+
+        <Tabs.Content value="strategy" className="tab-content">
+          <SectionTitle
+            icon={<TimerReset />}
+            title="Pit stop timeline"
+            description="Stops plotted against supplied caution periods."
+          />
+          {totalLaps === undefined ? (
+            <p className="text-sm text-muted-foreground">
+              No total-laps value available for this session yet.
+            </p>
+          ) : (
+            <div className="timeline-scroll">
+              <div className="timeline min-w-[820px]">
+                <LapScale total={totalLaps} />
+                {session.drivers.map((d) => (
+                  <div className="timeline-row" key={d.driver}>
+                    <b>{d.driver}</b>
+                    <div className="track strategy-track">
+                      {session.track_conditions.map((c, i) => (
+                        <span
+                          key={`${c.condition}-${i}`}
+                          className="caution"
+                          style={{
+                            left: `${((c.start_lap - 1) / totalLaps) * 100}%`,
+                            width: `${((c.end_lap - c.start_lap + 1) / totalLaps) * 100}%`,
+                          }}
+                          title={c.condition}
+                        />
+                      ))}
+                      {session.pit_stops
+                        .filter((p) => p.driver === d.driver)
+                        .map((p) => (
+                          <span
+                            key={p.in_lap}
+                            className="pit-marker"
+                            style={{ left: `${((p.in_lap - 1) / totalLaps) * 100}%` }}
+                          >
+                            <i />L{p.in_lap} · {formatPitTime(p.pit_lane_time_s)}
+                          </span>
+                        ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+          <div className="mt-5 flex flex-wrap gap-5 text-xs text-muted-foreground">
+            <span>
+              <i className="legend-box bg-caution" /> Safety car / VSC / red or yellow flag
+            </span>
+            <span>
+              <i className="legend-line" /> Pit entry
+            </span>
+          </div>
+        </Tabs.Content>
+
+        <Tabs.Content value="quality" className="tab-content">
+          <SectionTitle
+            icon={<ShieldCheck />}
+            title="Data quality"
+            description="Exactly which recorded laps were retained, and why others were removed."
+          />
+          <div className="grid gap-4 md:grid-cols-2">
+            {session.lap_exclusions.map((x) => {
+              const cite = getCitation(session, x.driver, "all_usable_laps");
+              if (!cite) return null;
+              return (
+                <div className="panel quality-card" key={x.driver}>
+                  <div className="flex items-center justify-between">
+                    <b className="text-xl">{x.driver}</b>
+                    <CitationValue label={`${x.driver} retained laps`} citation={cite}>
+                      {cite.used} / {x.laps_recorded}
+                    </CitationValue>
+                  </div>
+                  <div className="quality-bar">
+                    <motion.span
+                      initial={reduced ? false : { scaleX: 0 }}
+                      animate={{ scaleX: 1 }}
+                      style={{ width: `${(cite.used / x.laps_recorded) * 100}%` }}
+                    />
+                  </div>
+                  <div className="reason-grid">
+                    {Object.entries(cite.reasons)
+                      .filter(([, v]) => v > 0)
+                      .map(([k, v]) => (
+                        <span key={k}>
+                          {k.replaceAll("_", " ")} <b>{v}</b>
+                        </span>
+                      ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </Tabs.Content>
+      </Tabs.Root>
+    </PageMotion>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: number }) {
+  return (
+    <div>
+      <span className="eyebrow">{label}</span>
+      <strong className="hero-stat">{value}</strong>
+    </div>
+  );
+}
+function SectionTitle({
+  icon,
+  title,
+  description,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  description: string;
+}) {
+  return (
+    <div className="section-title">
+      <span>{icon}</span>
+      <div>
+        <h2>{title}</h2>
+        <p>{description}</p>
+      </div>
+    </div>
+  );
+}
+function LapScale({ total }: { total: number }) {
+  const ticks = [1, 10, 20, 30, 40, 50, total].filter(
+    (n, i, arr) => arr.indexOf(n) === i && n <= total,
+  );
+  return (
+    <div className="timeline-row scale">
+      <span>LAP</span>
+      <div>
+        {ticks.map((n) => (
+          <i key={n} style={{ left: `${((n - 1) / (total - 1)) * 100}%` }}>
+            {n}
+          </i>
+        ))}
+      </div>
+    </div>
+  );
+}
+function CompoundLegend() {
+  return (
+    <div className="mt-5 flex flex-wrap gap-5">
+      {Object.entries(tyreCompoundClass).map(([k, v]) => (
+        <span className="compound-key" key={k}>
+          <i className={v} />
+          {k}
+        </span>
+      ))}
+    </div>
+  );
+}

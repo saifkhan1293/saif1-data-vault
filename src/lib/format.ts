@@ -1,0 +1,32 @@
+/**
+ * Presentation-only formatting of raw values the API supplies (seconds as
+ * numbers). Formatting is allowed; deriving new numbers is not -- these
+ * functions only ever reshape a value that was already given, never
+ * compute one that wasn't.
+ */
+
+/** 84.976 -> "1:24.976". Values under 60s render as "SS.sss". */
+export function formatLapTime(seconds: number): string {
+  if (seconds < 60) return seconds.toFixed(3);
+  const minutes = Math.floor(seconds / 60);
+  const rest = seconds - minutes * 60;
+  return `${minutes}:${rest.toFixed(3).padStart(6, "0")}`;
+}
+
+/**
+ * Pit lane time: usually under a minute, but a red-flag suspension can push
+ * this past 1800s (docs/api_contract.md). Render minutes:seconds past 60s
+ * rather than a three-digit seconds count that reads as a typo.
+ */
+export function formatPitTime(seconds: number): string {
+  if (seconds < 60) return `${seconds.toFixed(3)}s`;
+  const minutes = Math.floor(seconds / 60);
+  const rest = seconds - minutes * 60;
+  return `${minutes}:${rest.toFixed(3).padStart(6, "0")}`;
+}
+
+/** A positions_gained value per the contract's own presentation rule: negative is a loss, never shown as "-6". */
+export function formatPositionsGained(positionsGained: number): string {
+  if (positionsGained === 0) return "0";
+  return String(Math.abs(positionsGained));
+}

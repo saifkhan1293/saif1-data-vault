@@ -1,0 +1,49 @@
+import type {
+  ApiErrorBody,
+  HealthResponse,
+  SeasonSessionsResponse,
+  SeasonsResponse,
+  SessionFile,
+  SessionType,
+} from "./types";
+
+const BASE_URL = import.meta.env.VITE_API_URL;
+
+export class ApiError extends Error {
+  status: number;
+  detail: ApiErrorBody["detail"];
+  constructor(status: number, detail: ApiErrorBody["detail"]) {
+    super(typeof detail === "string" ? detail : "Request failed");
+    this.name = "ApiError";
+    this.status = status;
+    this.detail = detail;
+  }
+}
+
+async function getJson<T>(path: string): Promise<T> {
+  if (!BASE_URL) {
+    throw new Error(
+      "VITE_API_URL is not set. Copy .env.example to .env and point it at the SAIF1 API.",
+    );
+  }
+  const response = await fetch(`${BASE_URL}${path}`);
+  if (!response.ok) {
+    let detail: ApiErrorBody["detail"] = `HTTP ${response.status}`;
+    try {
+      const body = (await response.json()) as ApiErrorBody;
+      detail = body.detail;
+    } catch {
+      // Body wasn't JSON; keep the HTTP-status fallback.
+    }
+    throw new ApiError(response.status, detail);
+  }
+  return response.json() as Promise<T>;
+}
+
+export const api = {
+  getHealth: () => getJson<HealthResponse>("/health"),
+  getSeasons: () => getJson<SeasonsResponse>("/seasons"),
+  getSeasonSessions: (year: number) => getJson<SeasonSessionsResponse>(`/seasons/${year}/sessions`),
+  getSession: (year: number, roundNumber: number, sessionType: SessionType) =>
+    getJson<SessionFile>(`/sessions/${year}/${roundNumber}/${sessionType}`),
+};

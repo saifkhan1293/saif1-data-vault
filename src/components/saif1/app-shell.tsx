@@ -18,13 +18,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Link to="/" className={path === "/" ? "nav-link active" : "nav-link"}>
               Races
             </Link>
-            <Link
-              to="/race/$slug"
-              params={{ slug: "australia-2026" }}
-              className={path.startsWith("/race") ? "nav-link active" : "nav-link"}
-            >
-              Analysis
-            </Link>
             <Link to="/ask" className={path === "/ask" ? "nav-link active" : "nav-link"}>
               Ask SAIF1
             </Link>
@@ -48,14 +41,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <nav className="mobile-nav" aria-label="Mobile navigation">
             <Link to="/" onClick={() => setOpen(false)} className="nav-link">
               Races
-            </Link>
-            <Link
-              to="/race/$slug"
-              params={{ slug: "australia-2026" }}
-              onClick={() => setOpen(false)}
-              className="nav-link"
-            >
-              Analysis
             </Link>
             <Link to="/ask" onClick={() => setOpen(false)} className="nav-link">
               Ask SAIF1

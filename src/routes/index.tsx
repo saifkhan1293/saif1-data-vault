@@ -1,11 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, CalendarDays, MapPin, Trophy } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { motion } from "motion/react";
+import { useState } from "react";
 import { useSafeReducedMotion as useReducedMotion } from "@/hooks/use-safe-reduced-motion";
-import { dataAccess } from "@/lib/data-access";
-import { SampleBadge } from "@/components/saif1/sample-badge";
+import { useSeasons, useSeasonSessions } from "@/lib/data-access";
 import { PageMotion } from "@/components/saif1/page-motion";
 import { CircuitOutline, Marquee, TelemetryBackdrop } from "@/components/saif1/home-motion";
+import { LoadingState, ErrorState } from "@/components/saif1/query-states";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -31,8 +32,17 @@ export const Route = createFileRoute("/")({
 const marquee = ["DETERMINISTIC ANALYSIS", "EVERY NUMBER TRACEABLE", "107 SESSIONS ANALYSED"];
 
 function Home() {
-  const races = dataAccess.getRaceIndex();
   const reduced = useReducedMotion();
+  const seasons = useSeasons();
+  const [year, setYear] = useState<number | undefined>(undefined);
+  const activeYear = year ?? seasons.data?.seasons.at(-1);
+  const sessions = useSeasonSessions(activeYear);
+
+  // Sprint weekends list a round twice (its R and its S). One card per
+  // round for the archive grid; race-vs-sprint distinction belongs on the
+  // session page itself, not this listing.
+  const races = sessions.data?.sessions.filter((s) => s.session_type === "R") ?? [];
+
   return (
     <PageMotion className="pb-20">
       <section className="kinetic-hero">
@@ -69,78 +79,79 @@ function Home() {
             <span>RACE</span>
             <span>ARCHIVE</span>
           </h2>
-          <p className="archive-copy">
-            Four sample events. Every result opens into its evidence trail.
-          </p>
+          <p className="archive-copy">Every persisted session opens into its evidence trail.</p>
         </aside>
         <div>
           <div className="flex flex-wrap items-end justify-between gap-5">
-            <div>
-              <SampleBadge />
-              <p className="eyebrow mt-4">2026 SEASON · CIRCUIT ATLAS</p>
-            </div>
-            <label className="season-select" title="Only 2026 sample data exists yet">
+            <p className="eyebrow">CIRCUIT ATLAS</p>
+            <label className="season-select">
               <span>SEASON</span>
-              <select aria-label="Season" disabled>
-                <option>2026</option>
+              <select
+                aria-label="Season"
+                value={activeYear ?? ""}
+                disabled={!seasons.data}
+                onChange={(e) => setYear(Number(e.target.value))}
+              >
+                {seasons.data?.seasons.map((y) => (
+                  <option key={y} value={y}>
+                    {y}
+                  </option>
+                ))}
               </select>
             </label>
           </div>
-          <motion.div
-            className="race-grid mt-8"
-            initial="hidden"
-            whileInView="show"
-            viewport={{ once: true, amount: 0.08 }}
-            variants={{ hidden: {}, show: { transition: { staggerChildren: reduced ? 0 : 0.08 } } }}
-          >
-            {races.map((r, index) => (
-              <motion.div
-                key={r.slug}
-                variants={{
-                  hidden: reduced ? {} : { opacity: 0, y: 20 },
-                  show: { opacity: 1, y: 0 },
-                }}
-                transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-              >
-                <Link to="/race/$slug" params={{ slug: r.slug }} className="race-card">
-                  <div className="flex items-start justify-between">
-                    <span className="round">R{String(r.round_number).padStart(2, "0")}</span>
-                    <SampleBadge compact />
-                  </div>
-                  <CircuitOutline slug={r.slug} />
-                  <h3>{r.event_name}</h3>
-                  <p>
-                    <MapPin /> {r.country}
-                  </p>
-                  <div className="circuit-facts">
-                    <span>
-                      {r.laps}
-                      <small>LAPS</small>
+
+          {seasons.isPending && <LoadingState label="Loading seasons…" />}
+          {seasons.isError && <ErrorState error={seasons.error} label="Couldn't load seasons" />}
+          {sessions.isPending && activeYear !== undefined && (
+            <LoadingState label={`Loading ${activeYear} sessions…`} />
+          )}
+          {sessions.isError && (
+            <ErrorState error={sessions.error} label={`Couldn't load ${activeYear} sessions`} />
+          )}
+
+          {races.length > 0 && (
+            <motion.div
+              className="race-grid mt-8"
+              initial="hidden"
+              whileInView="show"
+              viewport={{ once: true, amount: 0.08 }}
+              variants={{
+                hidden: {},
+                show: { transition: { staggerChildren: reduced ? 0 : 0.08 } },
+              }}
+            >
+              {races.map((r) => (
+                <motion.div
+                  key={`${r.year}-${r.round_number}`}
+                  variants={{
+                    hidden: reduced ? {} : { opacity: 0, y: 20 },
+                    show: { opacity: 1, y: 0 },
+                  }}
+                  transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  <Link
+                    to="/sessions/$year/$round/$sessionType"
+                    params={{
+                      year: String(r.year),
+                      round: String(r.round_number),
+                      sessionType: "R",
+                    }}
+                    className="race-card"
+                  >
+                    <div className="flex items-start justify-between">
+                      <span className="round">R{String(r.round_number).padStart(2, "0")}</span>
+                    </div>
+                    <CircuitOutline eventName={r.event_name} />
+                    <h3>{r.event_name}</h3>
+                    <span className="card-action">
+                      View analysis <ArrowRight />
                     </span>
-                    <span>
-                      {r.length}
-                      <small>LENGTH</small>
-                    </span>
-                    <span>
-                      {r.corners}
-                      <small>CORNERS</small>
-                    </span>
-                  </div>
-                  <div className="race-meta">
-                    <span>
-                      <CalendarDays /> {r.date}
-                    </span>
-                    <span>
-                      <Trophy /> {r.winner}
-                    </span>
-                  </div>
-                  <span className="card-action">
-                    View analysis <ArrowRight />
-                  </span>
-                </Link>
-              </motion.div>
-            ))}
-          </motion.div>
+                  </Link>
+                </motion.div>
+              ))}
+            </motion.div>
+          )}
         </div>
       </section>
     </PageMotion>

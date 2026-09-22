@@ -11,8 +11,9 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AskRouteImport } from './routes/ask'
-import { Route as DriverCodeRouteImport } from './routes/driver.$code'
-import { Route as RaceSlugRouteImport } from './routes/race.$slug'
+import { Route as SessionsYearRoundSessionTypeRouteImport } from './routes/sessions.$year.$round.$sessionType'
+import { Route as SessionsYearRoundSessionTypeIndexRouteImport } from './routes/sessions.$year.$round.$sessionType.index'
+import { Route as SessionsYearRoundSessionTypeDriverCodeRouteImport } from './routes/sessions.$year.$round.$sessionType.driver.$code'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -24,49 +25,73 @@ const AskRoute = AskRouteImport.update({
   path: '/ask',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DriverCodeRoute = DriverCodeRouteImport.update({
-  id: '/driver/$code',
-  path: '/driver/$code',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RaceSlugRoute = RaceSlugRouteImport.update({
-  id: '/race/$slug',
-  path: '/race/$slug',
-  getParentRoute: () => rootRouteImport,
-} as any)
+const SessionsYearRoundSessionTypeRoute =
+  SessionsYearRoundSessionTypeRouteImport.update({
+    id: '/sessions/$year/$round/$sessionType',
+    path: '/sessions/$year/$round/$sessionType',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const SessionsYearRoundSessionTypeIndexRoute =
+  SessionsYearRoundSessionTypeIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => SessionsYearRoundSessionTypeRoute,
+  } as any)
+const SessionsYearRoundSessionTypeDriverCodeRoute =
+  SessionsYearRoundSessionTypeDriverCodeRouteImport.update({
+    id: '/driver/$code',
+    path: '/driver/$code',
+    getParentRoute: () => SessionsYearRoundSessionTypeRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/ask': typeof AskRoute
-  '/driver/$code': typeof DriverCodeRoute
-  '/race/$slug': typeof RaceSlugRoute
+  '/sessions/$year/$round/$sessionType': typeof SessionsYearRoundSessionTypeRouteWithChildren
+  '/sessions/$year/$round/$sessionType/': typeof SessionsYearRoundSessionTypeIndexRoute
+  '/sessions/$year/$round/$sessionType/driver/$code': typeof SessionsYearRoundSessionTypeDriverCodeRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/ask': typeof AskRoute
-  '/driver/$code': typeof DriverCodeRoute
-  '/race/$slug': typeof RaceSlugRoute
+  '/sessions/$year/$round/$sessionType': typeof SessionsYearRoundSessionTypeIndexRoute
+  '/sessions/$year/$round/$sessionType/driver/$code': typeof SessionsYearRoundSessionTypeDriverCodeRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/ask': typeof AskRoute
-  '/driver/$code': typeof DriverCodeRoute
-  '/race/$slug': typeof RaceSlugRoute
+  '/sessions/$year/$round/$sessionType': typeof SessionsYearRoundSessionTypeRouteWithChildren
+  '/sessions/$year/$round/$sessionType/': typeof SessionsYearRoundSessionTypeIndexRoute
+  '/sessions/$year/$round/$sessionType/driver/$code': typeof SessionsYearRoundSessionTypeDriverCodeRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/ask' | '/driver/$code' | '/race/$slug'
+  fullPaths:
+    | '/'
+    | '/ask'
+    | '/sessions/$year/$round/$sessionType'
+    | '/sessions/$year/$round/$sessionType/'
+    | '/sessions/$year/$round/$sessionType/driver/$code'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/ask' | '/driver/$code' | '/race/$slug'
-  id: '__root__' | '/' | '/ask' | '/driver/$code' | '/race/$slug'
+  to:
+    | '/'
+    | '/ask'
+    | '/sessions/$year/$round/$sessionType'
+    | '/sessions/$year/$round/$sessionType/driver/$code'
+  id:
+    | '__root__'
+    | '/'
+    | '/ask'
+    | '/sessions/$year/$round/$sessionType'
+    | '/sessions/$year/$round/$sessionType/'
+    | '/sessions/$year/$round/$sessionType/driver/$code'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AskRoute: typeof AskRoute
-  DriverCodeRoute: typeof DriverCodeRoute
-  RaceSlugRoute: typeof RaceSlugRoute
+  SessionsYearRoundSessionTypeRoute: typeof SessionsYearRoundSessionTypeRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -85,28 +110,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AskRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/driver/$code': {
-      id: '/driver/$code'
-      path: '/driver/$code'
-      fullPath: '/driver/$code'
-      preLoaderRoute: typeof DriverCodeRouteImport
+    '/sessions/$year/$round/$sessionType': {
+      id: '/sessions/$year/$round/$sessionType'
+      path: '/sessions/$year/$round/$sessionType'
+      fullPath: '/sessions/$year/$round/$sessionType'
+      preLoaderRoute: typeof SessionsYearRoundSessionTypeRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/race/$slug': {
-      id: '/race/$slug'
-      path: '/race/$slug'
-      fullPath: '/race/$slug'
-      preLoaderRoute: typeof RaceSlugRouteImport
-      parentRoute: typeof rootRouteImport
+    '/sessions/$year/$round/$sessionType/': {
+      id: '/sessions/$year/$round/$sessionType/'
+      path: '/'
+      fullPath: '/sessions/$year/$round/$sessionType/'
+      preLoaderRoute: typeof SessionsYearRoundSessionTypeIndexRouteImport
+      parentRoute: typeof SessionsYearRoundSessionTypeRoute
+    }
+    '/sessions/$year/$round/$sessionType/driver/$code': {
+      id: '/sessions/$year/$round/$sessionType/driver/$code'
+      path: '/driver/$code'
+      fullPath: '/sessions/$year/$round/$sessionType/driver/$code'
+      preLoaderRoute: typeof SessionsYearRoundSessionTypeDriverCodeRouteImport
+      parentRoute: typeof SessionsYearRoundSessionTypeRoute
     }
   }
 }
 
+interface SessionsYearRoundSessionTypeRouteChildren {
+  SessionsYearRoundSessionTypeIndexRoute: typeof SessionsYearRoundSessionTypeIndexRoute
+  SessionsYearRoundSessionTypeDriverCodeRoute: typeof SessionsYearRoundSessionTypeDriverCodeRoute
+}
+
+const SessionsYearRoundSessionTypeRouteChildren: SessionsYearRoundSessionTypeRouteChildren =
+  {
+    SessionsYearRoundSessionTypeIndexRoute:
+      SessionsYearRoundSessionTypeIndexRoute,
+    SessionsYearRoundSessionTypeDriverCodeRoute:
+      SessionsYearRoundSessionTypeDriverCodeRoute,
+  }
+
+const SessionsYearRoundSessionTypeRouteWithChildren =
+  SessionsYearRoundSessionTypeRoute._addFileChildren(
+    SessionsYearRoundSessionTypeRouteChildren,
+  )
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AskRoute: AskRoute,
-  DriverCodeRoute: DriverCodeRoute,
-  RaceSlugRoute: RaceSlugRoute,
+  SessionsYearRoundSessionTypeRoute:
+    SessionsYearRoundSessionTypeRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

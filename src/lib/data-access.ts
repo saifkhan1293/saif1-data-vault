@@ -1,56 +1,97 @@
-import raceJson from "@/mockData/2026-australian-gp.json";
-import raceIndexJson from "@/mockData/race-index.json";
-import seasonSummaryJson from "@/mockData/season-summary.json";
+import { useQuery } from "@tanstack/react-query";
+import { api } from "./api";
+import type {
+  Driver,
+  ExclusionReason,
+  LapQualityPolicy,
+  PositionChange,
+  SessionFile,
+  SessionType,
+} from "./types";
 
-export type ExclusionReasons = Record<
-  | "deleted"
-  | "pit_in"
-  | "pit_out"
-  | "inaccurate"
-  | "red_flag"
-  | "safety_car"
-  | "virtual_safety_car"
-  | "yellow_flag",
-  number
->;
+// ---- queries ----
+// Sample-only until the backend ships a season-standings endpoint (per
+// advisor ruling: real work, not yet built, do not sum per-session points
+// here to fill the gap in the meantime). When it lands, this must carry
+// the endpoint's coverage fields (sessions covered, last round included)
+// and the UI must label by coverage -- "after round 14", never "current
+// standings" -- since 2026 ingestion is partial and will drift further
+// behind. Same discipline as the gap definition and pace-policy framing.
+export {
+  getSeasonSummary,
+  getSampleRoundName,
+  getSampleRoundCountry,
+} from "./sample-season-summary";
+
+export function useSeasons() {
+  return useQuery({ queryKey: ["seasons"], queryFn: api.getSeasons });
+}
+
+export function useSeasonSessions(year: number | undefined) {
+  return useQuery({
+    queryKey: ["season-sessions", year],
+    queryFn: () => api.getSeasonSessions(year as number),
+    enabled: year !== undefined,
+  });
+}
+
+export function useSession(
+  year: number | undefined,
+  roundNumber: number | undefined,
+  sessionType: SessionType | undefined,
+) {
+  return useQuery({
+    queryKey: ["session", year, roundNumber, sessionType],
+    queryFn: () =>
+      api.getSession(year as number, roundNumber as number, sessionType as SessionType),
+    enabled: year !== undefined && roundNumber !== undefined && sessionType !== undefined,
+  });
+}
+
+// ---- pure lookups over an already-fetched session ----
+// None of these fall back to another driver's or another index's record.
+// Missing data returns undefined; the caller decides how to show "missing",
+// it is never silently swapped for someone else's numbers.
+
+export function getDriver(session: SessionFile, code: string): Driver | undefined {
+  return session.drivers.find((d) => d.driver === code);
+}
+
+export function getPositionChange(session: SessionFile, code: string): PositionChange | undefined {
+  return session.position_changes.find((p) => p.driver === code);
+}
+
 export type Citation = {
   used: number;
   excluded: number;
-  reasons: ExclusionReasons;
-  policy: string;
+  reasons: Record<ExclusionReason, number>;
+  policy: LapQualityPolicy;
+  policyDescription: string | undefined;
 };
-export type Compound = "SOFT" | "MEDIUM" | "HARD" | "INTERMEDIATE" | "WET";
-export type RaceSession = typeof raceJson;
-export type Driver = RaceSession["drivers"][number];
-export type SeasonSummary = (typeof seasonSummaryJson)[number];
 
-export const dataAccess = {
-  getRaceIndex: () => raceIndexJson,
-  getRace: (_slug = "australia-2026"): RaceSession => raceJson,
-  getDriver: (code: string) =>
-    raceJson.drivers.find((driver) => driver.driver === code) ?? raceJson.drivers[0],
-  // Sample-only until the backend ships a season-standings endpoint (per
-  // advisor ruling: real work, not yet built, do not sum per-session points
-  // here to fill the gap in the meantime). When it lands, this must carry
-  // the endpoint's coverage fields (sessions covered, last round included)
-  // and the UI must label by coverage -- "after round 14", never "current
-  // standings" -- since 2026 ingestion is partial and will drift further
-  // behind. Same discipline as the gap definition and pace-policy framing.
-  getSeasonSummary: (driver: string): SeasonSummary | undefined =>
-    seasonSummaryJson.find((entry) => entry.driver === driver),
-  getCitation: (driver: string): Citation => {
-    const record =
-      raceJson.lap_exclusions.find((entry) => entry.driver === driver) ??
-      raceJson.lap_exclusions[0];
-    if (!record) {
-      throw new Error("Sample race data has no lap exclusion records");
-    }
-    const policy = record.policies.all_usable_laps;
-    return {
-      used: policy.retained_laps,
-      excluded: policy.excluded_laps,
-      reasons: policy.excluded_by_reason,
-      policy: "All usable laps",
-    };
-  },
-};
+/**
+ * A citation for one driver's lap-filtering evidence, under one specific
+ * policy. There is no default policy: the caller must name the policy the
+ * displayed number actually derives from (e.g. a representative-pace value
+ * cites the representative_race_pace policy, not all_usable_laps).
+ */
+export function getCitation(
+  session: SessionFile,
+  code: string,
+  policy: LapQualityPolicy,
+): Citation | undefined {
+  const record = session.lap_exclusions.find((entry) => entry.driver === code);
+  if (!record) return undefined;
+  const breakdown = record.policies[policy];
+  if (!breakdown) return undefined;
+  const reasons = Object.fromEntries(
+    Object.entries(breakdown.excluded_by_reason).map(([reason, detail]) => [reason, detail.count]),
+  ) as Record<ExclusionReason, number>;
+  return {
+    used: breakdown.retained_laps,
+    excluded: breakdown.excluded_laps,
+    reasons,
+    policy,
+    policyDescription: session.quality_policy_definitions[policy],
+  };
+}

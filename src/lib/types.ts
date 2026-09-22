@@ -1,0 +1,314 @@
+/**
+ * Real SAIF1 API types, generated from docs/api_contract.md and
+ * src/fixtures/sample-session.json (2024 Bahrain GP, Round 1, Race).
+ *
+ * All 19 top-level session-file keys are typed here, per the advisor's
+ * scoping ruling: type everything so the contract is fully expressed in
+ * code, but wire only what the current pages display. Unwired keys are
+ * marked below — they are the roadmap for later rounds, not a gap to
+ * close now.
+ *
+ * WIRED (a real page reads this today): session, drivers, race_pace,
+ * stints, tyre_degradation, pit_stops, position_changes, lap_exclusions,
+ * track_conditions, quality_policy_definitions.
+ *
+ * TYPED, NOT WIRED (no current page reads this): schema_version,
+ * provenance, compound_performance, position_progression, gap_progression,
+ * session_status, fastest_lap, race_control_messages,
+ * unrecognized_compound_laps.
+ */
+
+export type SessionType = "R" | "S";
+
+// ---- schema_version, provenance (typed, not wired) ----
+
+export type Provenance = {
+  data_source: string;
+  fastf1_version: string;
+  saif1_methodology_version: string;
+  generated_at: string;
+  /** e.g. "2024-01-R" */
+  session_identifier: string;
+  lap1_times_source: "ergast" | "unavailable" | "not_applicable" | "unknown";
+};
+
+// ---- session ----
+
+export type SessionMeta = {
+  year: number;
+  event_name: string;
+  round_number: number;
+  session_type: SessionType;
+  location: string;
+  country: string;
+  /** "YYYY-MM-DD" */
+  event_date: string;
+  /** ISO datetime */
+  session_date: string;
+  // No total_laps here -- see the ambiguity noted in the data-layer report.
+};
+
+// ---- drivers ----
+
+export type Driver = {
+  driver: string;
+  driver_number: string;
+  full_name: string;
+  team: string;
+  grid_position: number;
+  finish_position: number;
+  status: string;
+  points: number;
+  laps_completed: number;
+  /** Winner's total time; every other driver's gap behind the winner. Null if neither is known. */
+  finish_time_s: number | null;
+};
+
+// ---- race_pace ----
+
+export type PaceRow = {
+  driver: string;
+  policy: LapQualityPolicy;
+  mean_lap_time_s: number;
+  median_lap_time_s: number;
+  best_lap_time_s: number;
+  usable_laps: number;
+  total_laps: number;
+};
+
+export type RacePace = {
+  representative_race_pace: PaceRow[];
+  green_flag_pace: PaceRow[];
+};
+
+// ---- stints ----
+
+export type Stint = {
+  driver: string;
+  stint_number: number;
+  compound: string;
+  start_lap: number;
+  end_lap: number;
+  stint_length: number;
+  lap_times_s: number[];
+};
+
+// ---- tyre_degradation ----
+
+export type TyreDegradation = {
+  driver: string;
+  stint_number: number;
+  compound: string;
+  /** Null when there are too few usable laps to fit a slope. */
+  slope_s_per_lap: number | null;
+  usable_laps: number;
+};
+
+// ---- compound_performance (typed, not wired) ----
+
+export type CompoundPerformance = {
+  compound: string;
+  median_lap_time_s: number;
+  usable_laps: number;
+};
+
+// ---- pit_stops ----
+
+export type PitStop = {
+  driver: string;
+  in_lap: number;
+  compound_before: string;
+  compound_after: string;
+  /** Pit entry to exit. Under a red flag this includes the suspension (can exceed 1800s). */
+  pit_lane_time_s: number;
+  tyre_life_in_lap: number;
+  fresh_before: boolean;
+  tyre_life_out_lap: number;
+  fresh_after: boolean;
+};
+
+// ---- position_changes ----
+
+export type PositionChange = {
+  driver: string;
+  start_position: number;
+  finish_position: number;
+  /** Negative = places lost. Do not Math.abs() and re-sign this client-side. */
+  positions_gained: number;
+  status: string;
+};
+
+// ---- position_progression (typed, not wired) ----
+
+export type PositionProgression = {
+  driver: string;
+  first_lap: number;
+  /** Lap-indexed from first_lap; element i is lap first_lap + i. Can contain null. */
+  positions: (number | null)[];
+};
+
+// ---- gap_progression (typed, not wired) ----
+// The gap-measurement definition (docs/api_contract.md) MUST be shown
+// verbatim next to any rendering of gap_ahead_s / gap_leader_s.
+
+export type GapProgression = {
+  driver: string;
+  first_lap: number;
+  gap_ahead_s: (number | null)[];
+  gap_leader_s: (number | null)[];
+};
+
+// ---- session_status (typed, not wired) ----
+
+export type SessionStatusEntry = {
+  time_s: number;
+  status: string;
+};
+
+// ---- fastest_lap (typed, not wired) ----
+
+export type FastestLap = {
+  driver: string;
+  lap_number: number;
+  lap_time_s: number;
+};
+
+// ---- race_control_messages (typed, not wired) ----
+
+export type RaceControlMessage = {
+  /** ISO datetime */
+  time: string;
+  lap: number;
+  category: string;
+  message: string;
+  flag: string | null;
+  scope: string | null;
+  sector: number | null;
+  status: string | null;
+  racing_number: string | null;
+  drivers: string[];
+};
+
+// ---- lap_exclusions ----
+
+export const LAP_QUALITY_POLICIES = [
+  "all_usable_laps",
+  "representative_race_pace",
+  "green_flag_pace",
+] as const;
+export type LapQualityPolicy = (typeof LAP_QUALITY_POLICIES)[number];
+
+export const EXCLUSION_REASONS = [
+  "deleted",
+  "pit_in",
+  "pit_out",
+  "inaccurate",
+  "red_flag",
+  "safety_car",
+  "virtual_safety_car",
+  "yellow_flag",
+] as const;
+export type ExclusionReason = (typeof EXCLUSION_REASONS)[number];
+
+/** Real shape: a reason maps to a {count, lap_numbers} object, not a bare number. */
+export type ReasonDetail = {
+  count: number;
+  lap_numbers: number[];
+};
+
+export type ExcludedByReason = Record<ExclusionReason, ReasonDetail>;
+
+export type PolicyBreakdown = {
+  retained_laps: number;
+  excluded_laps: number;
+  excluded_by_reason: ExcludedByReason;
+};
+
+export type ExcludedLapDetail = {
+  lap_number: number;
+  reasons: ExclusionReason[];
+  primary_reason: ExclusionReason;
+};
+
+export type LapExclusion = {
+  driver: string;
+  laps_recorded: number;
+  excluded_laps_detail: ExcludedLapDetail[];
+  policies: Record<LapQualityPolicy, PolicyBreakdown>;
+};
+
+// ---- track_conditions ----
+
+export type TrackCondition = {
+  condition: string;
+  code: string;
+  start_lap: number;
+  end_lap: number;
+};
+
+// ---- unrecognized_compound_laps (typed, not wired) ----
+// Shape of by_driver's values is inferred (this fixture's instance is empty,
+// {}), not confirmed against a non-empty real example -- flagged in the report.
+
+export type UnrecognizedCompoundLaps = {
+  count: number;
+  by_driver: Record<string, number>;
+};
+
+// ---- quality_policy_definitions ----
+
+export type QualityPolicyDefinitions = Record<LapQualityPolicy, string>;
+
+// ---- the full session file ----
+
+export type SessionFile = {
+  schema_version: string;
+  provenance: Provenance;
+  session: SessionMeta;
+  drivers: Driver[];
+  race_pace: RacePace;
+  stints: Stint[];
+  tyre_degradation: TyreDegradation[];
+  compound_performance: CompoundPerformance[];
+  pit_stops: PitStop[];
+  position_changes: PositionChange[];
+  position_progression: PositionProgression[];
+  gap_progression: GapProgression[];
+  session_status: SessionStatusEntry[];
+  fastest_lap: FastestLap;
+  race_control_messages: RaceControlMessage[];
+  lap_exclusions: LapExclusion[];
+  track_conditions: TrackCondition[];
+  unrecognized_compound_laps: UnrecognizedCompoundLaps;
+  quality_policy_definitions: QualityPolicyDefinitions;
+};
+
+// ---- /seasons/{year}/sessions ----
+
+export type SeasonSessionEntry = {
+  year: number;
+  round_number: number;
+  event_name: string;
+  session_type: SessionType;
+  // PROPOSED, not live yet: event_date, session_date, location, country,
+  // winner, schema_version, podium. Do not read these from the API today --
+  // see the data-layer report.
+};
+
+export type SeasonSessionsResponse = {
+  year: number;
+  sessions: SeasonSessionEntry[];
+};
+
+export type SeasonsResponse = {
+  seasons: number[];
+};
+
+export type HealthResponse = {
+  status: string;
+  sessions: number;
+};
+
+export type ApiErrorBody = {
+  detail: string | { type: string; loc: (string | number)[]; msg: string; input: unknown }[];
+};

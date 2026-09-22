@@ -827,6 +827,39 @@ button {
   color: var(--foreground);
   font-weight: 700;
 }
+.query-state {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  padding: 32px 24px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+.query-state svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  color: var(--muted-foreground);
+}
+.query-state-error {
+  border-color: color-mix(in oklab, var(--negative) 45%, var(--border));
+}
+.query-state-error svg {
+  color: var(--negative);
+}
+.query-state-title {
+  margin: 0;
+  color: var(--foreground);
+  font-weight: 600;
+}
+.query-state-detail {
+  margin: 4px 0 0;
+  font-family: "JetBrains Mono Variable", "JetBrains Mono", monospace;
+  font-size: 12px;
+}
 .panel-title {
   display: flex;
   align-items: center;
