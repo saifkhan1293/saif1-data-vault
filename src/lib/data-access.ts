@@ -29,6 +29,13 @@ export const dataAccess = {
   getRace: (_slug = "australia-2026"): RaceSession => raceJson,
   getDriver: (code: string) =>
     raceJson.drivers.find((driver) => driver.driver === code) ?? raceJson.drivers[0],
+  // Sample-only until the backend ships a season-standings endpoint (per
+  // advisor ruling: real work, not yet built, do not sum per-session points
+  // here to fill the gap in the meantime). When it lands, this must carry
+  // the endpoint's coverage fields (sessions covered, last round included)
+  // and the UI must label by coverage -- "after round 14", never "current
+  // standings" -- since 2026 ingestion is partial and will drift further
+  // behind. Same discipline as the gap definition and pace-policy framing.
   getSeasonSummary: (driver: string): SeasonSummary | undefined =>
     seasonSummaryJson.find((entry) => entry.driver === driver),
   getCitation: (driver: string): Citation => {
