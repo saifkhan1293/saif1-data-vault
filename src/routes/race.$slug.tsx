@@ -4,9 +4,7 @@ import {
   ArrowDown,
   ArrowRight,
   ArrowUp,
-  ChevronsUp,
   CircleGauge,
-  Database,
   Flag,
   Gauge,
   ShieldCheck,
@@ -109,47 +107,32 @@ function RacePage() {
             </div>
             {race.drivers.map((d) => (
               <div className="table-row" key={d.driver}>
-                <CitationValue
-                  label={`${d.driver} finishing position`}
-                  citation={dataAccess.getCitation(d.driver)}
-                >
-                  <strong className="position">{d.finish_position}</strong>
-                </CitationValue>
+                <strong className="position">{d.finish_position}</strong>
                 <Link to="/driver/$code" params={{ code: d.driver }} className="driver-cell">
                   <i style={{ backgroundColor: d.team_color }} />
                   <b>{d.driver}</b>
                   <small>{d.full_name}</small>
                 </Link>
                 <span className="muted-cell">{d.team}</span>
-                <CitationValue
-                  label={`${d.driver} grid position`}
-                  citation={dataAccess.getCitation(d.driver)}
+                <span>{d.grid_position}</span>
+                <span
+                  className={
+                    d.position_delta > 0
+                      ? "delta-up"
+                      : d.position_delta < 0
+                        ? "delta-down"
+                        : "delta-neutral"
+                  }
                 >
-                  {d.grid_position}
-                </CitationValue>
-                <CitationValue
-                  label={`${d.driver} position change`}
-                  citation={dataAccess.getCitation(d.driver)}
-                >
-                  <span
-                    className={
-                      d.position_delta > 0
-                        ? "delta-up"
-                        : d.position_delta < 0
-                          ? "delta-down"
-                          : "delta-neutral"
-                    }
-                  >
-                    {d.position_delta > 0 ? (
-                      <ArrowUp />
-                    ) : d.position_delta < 0 ? (
-                      <ArrowDown />
-                    ) : (
-                      <ArrowRight />
-                    )}
-                    {Math.abs(d.position_delta)}
-                  </span>
-                </CitationValue>
+                  {d.position_delta > 0 ? (
+                    <ArrowUp />
+                  ) : d.position_delta < 0 ? (
+                    <ArrowDown />
+                  ) : (
+                    <ArrowRight />
+                  )}
+                  {Math.abs(d.position_delta)}
+                </span>
                 <span className="status">{d.status}</span>
               </div>
             ))}
@@ -172,7 +155,7 @@ function RacePage() {
                   <CartesianGrid stroke="var(--border)" horizontal={false} />
                   <XAxis
                     type="number"
-                    domain={[81.5, 82.6]}
+                    domain={["dataMin - 0.1", "dataMax + 0.1"]}
                     tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
                   />
                   <YAxis
@@ -213,7 +196,9 @@ function RacePage() {
                   >
                     {p.display_lap_time}
                   </CitationValue>
-                  <span className={i === 0 ? "fastest" : "gap"}>{p.display_gap}</span>
+                  <span className={p.gap_to_fastest_s === 0 ? "fastest" : "gap"}>
+                    {p.display_gap}
+                  </span>
                 </div>
               ))}
             </div>
@@ -276,8 +261,8 @@ function RacePage() {
                         key={c.condition}
                         className="caution"
                         style={{
-                          left: `${((c.start_lap - 1) / 58) * 100}%`,
-                          width: `${((c.end_lap - c.start_lap + 1) / 58) * 100}%`,
+                          left: `${((c.start_lap - 1) / race.session.total_laps) * 100}%`,
+                          width: `${((c.end_lap - c.start_lap + 1) / race.session.total_laps) * 100}%`,
                         }}
                         title={c.condition}
                       />
@@ -292,7 +277,9 @@ function RacePage() {
                         >
                           <span
                             className="pit-marker"
-                            style={{ left: `${((p.in_lap - 1) / 58) * 100}%` }}
+                            style={{
+                              left: `${((p.in_lap - 1) / race.session.total_laps) * 100}%`,
+                            }}
                           >
                             <i />L{p.in_lap} · {p.display_pit_time}
                           </span>

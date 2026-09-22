@@ -91,10 +91,11 @@ function AskPage() {
             </CitationValue>{" "}
             behind the fastest sample.
           </p>
-          <div className="mt-6 border-l-2 border-primary pl-4">
+          <div className="mt-6 panel p-4">
             <p className="text-sm font-semibold">Evidence checked</p>
             <p className="mt-1 text-sm text-muted-foreground">
-              47 usable laps · 11 excluded · all usable laps policy
+              {cite.used} usable laps · {cite.excluded} excluded · {cite.policy.toLowerCase()}{" "}
+              policy
             </p>
           </div>
           <p className="mt-6 flex items-center gap-2 text-xs font-semibold text-sample">
