@@ -1,5 +1,6 @@
 import raceJson from "@/mockData/2026-australian-gp.json";
 import raceIndexJson from "@/mockData/race-index.json";
+import seasonSummaryJson from "@/mockData/season-summary.json";
 
 export type ExclusionReasons = Record<
   | "deleted"
@@ -21,12 +22,15 @@ export type Citation = {
 export type Compound = "SOFT" | "MEDIUM" | "HARD" | "INTERMEDIATE" | "WET";
 export type RaceSession = typeof raceJson;
 export type Driver = RaceSession["drivers"][number];
+export type SeasonSummary = (typeof seasonSummaryJson)[number];
 
 export const dataAccess = {
   getRaceIndex: () => raceIndexJson,
   getRace: (_slug = "australia-2026"): RaceSession => raceJson,
   getDriver: (code: string) =>
     raceJson.drivers.find((driver) => driver.driver === code) ?? raceJson.drivers[0],
+  getSeasonSummary: (driver: string): SeasonSummary | undefined =>
+    seasonSummaryJson.find((entry) => entry.driver === driver),
   getCitation: (driver: string): Citation => {
     const record =
       raceJson.lap_exclusions.find((entry) => entry.driver === driver) ??

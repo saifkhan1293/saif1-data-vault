@@ -1,0 +1,87 @@
+[
+  {
+    "driver": "VER",
+    "standing": 1,
+    "points": 79,
+    "podiums": 4,
+    "races_completed": 4,
+    "best_finish_position": 1,
+    "best_finish_round": 1,
+    "best_quali_position": 1,
+    "best_quali_round": 1,
+    "results": [
+      { "round_number": 1, "quali_position": 1, "finish_position": 1, "points": 25 },
+      { "round_number": 2, "quali_position": 2, "finish_position": 2, "points": 18 },
+      { "round_number": 3, "quali_position": 2, "finish_position": 2, "points": 18 },
+      { "round_number": 4, "quali_position": 2, "finish_position": 2, "points": 18 }
+    ]
+  },
+  {
+    "driver": "NOR",
+    "standing": 2,
+    "points": 73,
+    "podiums": 4,
+    "races_completed": 4,
+    "best_finish_position": 1,
+    "best_finish_round": 2,
+    "best_quali_position": 1,
+    "best_quali_round": 2,
+    "results": [
+      { "round_number": 1, "quali_position": 4, "finish_position": 2, "points": 18 },
+      { "round_number": 2, "quali_position": 1, "finish_position": 1, "points": 25 },
+      { "round_number": 3, "quali_position": 3, "finish_position": 3, "points": 15 },
+      { "round_number": 4, "quali_position": 3, "finish_position": 3, "points": 15 }
+    ]
+  },
+  {
+    "driver": "LEC",
+    "standing": 3,
+    "points": 64,
+    "podiums": 2,
+    "races_completed": 4,
+    "best_finish_position": 1,
+    "best_finish_round": 3,
+    "best_quali_position": 1,
+    "best_quali_round": 3,
+    "results": [
+      { "round_number": 1, "quali_position": 2, "finish_position": 3, "points": 15 },
+      { "round_number": 2, "quali_position": 4, "finish_position": 4, "points": 12 },
+      { "round_number": 3, "quali_position": 1, "finish_position": 1, "points": 25 },
+      { "round_number": 4, "quali_position": 4, "finish_position": 4, "points": 12 }
+    ]
+  },
+  {
+    "driver": "RUS",
+    "standing": 4,
+    "points": 57,
+    "podiums": 1,
+    "races_completed": 4,
+    "best_finish_position": 1,
+    "best_finish_round": 4,
+    "best_quali_position": 1,
+    "best_quali_round": 4,
+    "results": [
+      { "round_number": 1, "quali_position": 6, "finish_position": 4, "points": 12 },
+      { "round_number": 2, "quali_position": 5, "finish_position": 5, "points": 10 },
+      { "round_number": 3, "quali_position": 5, "finish_position": 5, "points": 10 },
+      { "round_number": 4, "quali_position": 1, "finish_position": 1, "points": 25 }
+    ]
+  },
+  {
+    "driver": "PIA",
+    "standing": 5,
+    "points": 47,
+    "podiums": 1,
+    "races_completed": 4,
+    "best_finish_position": 3,
+    "best_finish_round": 2,
+    "best_quali_position": 3,
+    "best_quali_round": 1,
+    "results": [
+      { "round_number": 1, "quali_position": 3, "finish_position": 5, "points": 10 },
+      { "round_number": 2, "quali_position": 3, "finish_position": 3, "points": 15 },
+      { "round_number": 3, "quali_position": 4, "finish_position": 4, "points": 12 },
+      { "round_number": 4, "quali_position": 5, "finish_position": 5, "points": 10 }
+    ]
+  }
+]

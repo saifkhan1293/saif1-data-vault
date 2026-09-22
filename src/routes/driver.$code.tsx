@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Gauge, TimerReset } from "lucide-react";
+import { ArrowLeft, Gauge, TimerReset, Trophy } from "lucide-react";
 import { dataAccess } from "@/lib/data-access";
 import { CitationValue } from "@/components/saif1/citation-value";
 import { SampleBadge } from "@/components/saif1/sample-badge";
@@ -30,6 +30,8 @@ function DriverPage() {
   const stints = race.stints.filter((x) => x.driver === driver.driver);
   const deg = race.tyre_degradation.filter((x) => x.driver === driver.driver);
   const pits = race.pit_stops.filter((x) => x.driver === driver.driver);
+  const season = dataAccess.getSeasonSummary(driver.driver);
+  const raceIndex = dataAccess.getRaceIndex();
   return (
     <PageMotion className="page-width py-10 pb-20">
       <Link to="/race/$slug" params={{ slug: "australia-2026" }} className="back-link">
@@ -49,11 +51,65 @@ function DriverPage() {
         <strong className="driver-code">{driver.driver}</strong>
       </div>
       <div className="metric-grid mt-8">
-        <Metric label="FINISH" value={String(driver.finish_position)} cite={cite} />
-        <Metric label="GRID" value={String(driver.grid_position)} cite={cite} />
+        <Metric label="FINISH" value={String(driver.finish_position)} />
+        <Metric label="GRID" value={String(driver.grid_position)} />
         <Metric label="MEDIAN PACE" value={pace?.display_lap_time ?? "—"} cite={cite} />
         <Metric label="LAPS USED" value={String(cite.used)} cite={cite} />
       </div>
+      {season && (
+        <section className="mt-10">
+          <div className="flex items-center gap-3">
+            <SampleBadge compact />
+            <span className="eyebrow">2026 SEASON · SAMPLE</span>
+          </div>
+          <h2 className="panel-title mt-3">
+            <Trophy /> Season stats
+          </h2>
+          <div className="stat-tile-grid mt-4">
+            <StatTile label="Standing" value={`P${season.standing}`} />
+            <StatTile label="Points" value={String(season.points)} sub="Season total" />
+            <StatTile
+              label="Best finish"
+              value={`P${season.best_finish_position}`}
+              sub={roundName(raceIndex, season.best_finish_round)}
+            />
+            <StatTile
+              label="Best quali"
+              value={`P${season.best_quali_position}`}
+              sub={roundName(raceIndex, season.best_quali_round)}
+            />
+            <StatTile label="Races" value={String(season.races_completed)} sub="Completed" />
+            <StatTile label="Podiums" value={String(season.podiums)} sub="2026 season" />
+          </div>
+          <p className="mt-3 text-[11px] text-sample">SAMPLE DATA · not the real 2026 standings</p>
+          <div className="results-table mt-6">
+            <div className="results-row results-head">
+              <span>RD</span>
+              <span>GRAND PRIX</span>
+              <span>DATE</span>
+              <span>QUALI</span>
+              <span>FINISH</span>
+              <span>PTS</span>
+            </div>
+            {season.results.map((r) => {
+              const meta = raceIndex.find((x) => x.round_number === r.round_number);
+              return (
+                <div className="results-row" key={r.round_number}>
+                  <span className="results-round">{r.round_number}</span>
+                  <span className="results-event">
+                    <b>{meta?.event_name ?? `Round ${r.round_number}`}</b>
+                    <small>{meta?.country}</small>
+                  </span>
+                  <span className="muted-cell">{meta?.date ?? "—"}</span>
+                  <span>P{r.quali_position}</span>
+                  <span className="results-finish">P{r.finish_position}</span>
+                  <span>{r.points}</span>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
       <div className="mt-10 grid gap-5 lg:grid-cols-2">
         <section className="panel p-6">
           <h2 className="panel-title">
@@ -127,15 +183,34 @@ function Metric({
 }: {
   label: string;
   value: string;
-  cite: ReturnType<typeof dataAccess.getCitation>;
+  cite?: ReturnType<typeof dataAccess.getCitation>;
 }) {
+  const content = cite ? (
+    <CitationValue label={label} citation={cite}>
+      {value}
+    </CitationValue>
+  ) : (
+    <strong>{value}</strong>
+  );
   return (
     <div className="metric">
       <span>{label}</span>
-      <CitationValue label={label} citation={cite}>
-        {value}
-      </CitationValue>
+      {content}
       <small>SAMPLE DATA</small>
     </div>
+  );
+}
+function StatTile({ label, value, sub }: { label: string; value: string; sub?: string }) {
+  return (
+    <div className="stat-tile">
+      <span>{label.toUpperCase()}</span>
+      <strong>{value}</strong>
+      {sub && <small>{sub}</small>}
+    </div>
+  );
+}
+function roundName(raceIndex: ReturnType<typeof dataAccess.getRaceIndex>, roundNumber: number) {
+  return (
+    raceIndex.find((r) => r.round_number === roundNumber)?.event_name ?? `Round ${roundNumber}`
   );
 }
