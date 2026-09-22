@@ -79,9 +79,9 @@ function Home() {
               <SampleBadge />
               <p className="eyebrow mt-4">2026 SEASON · CIRCUIT ATLAS</p>
             </div>
-            <label className="season-select">
+            <label className="season-select" title="Only 2026 sample data exists yet">
               <span>SEASON</span>
-              <select aria-label="Season">
+              <select aria-label="Season" disabled>
                 <option>2026</option>
               </select>
             </label>

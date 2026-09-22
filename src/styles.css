@@ -284,6 +284,13 @@ button {
     600 13px "JetBrains Mono Variable",
     "JetBrains Mono";
 }
+.season-select:has(select:disabled) {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.season-select select:disabled {
+  cursor: not-allowed;
+}
 .race-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
