@@ -5,12 +5,7 @@ import { useSafeReducedMotion as useReducedMotion } from "@/hooks/use-safe-reduc
 import { dataAccess } from "@/lib/data-access";
 import { SampleBadge } from "@/components/saif1/sample-badge";
 import { PageMotion } from "@/components/saif1/page-motion";
-import {
-  CarDivider,
-  CircuitOutline,
-  Marquee,
-  TelemetryBackdrop,
-} from "@/components/saif1/home-motion";
+import { CircuitOutline, Marquee, TelemetryBackdrop } from "@/components/saif1/home-motion";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -67,7 +62,6 @@ function Home() {
         </div>
       </section>
       <Marquee items={marquee} />
-      <CarDivider />
       <section className="page-width archive-section py-14">
         <aside className="archive-index">
           <p>01 · RACES</p>
