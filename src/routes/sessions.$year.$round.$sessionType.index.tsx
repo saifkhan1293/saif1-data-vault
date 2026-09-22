@@ -76,10 +76,15 @@ function RacePage() {
     (a, b) => a.median_lap_time_s - b.median_lap_time_s,
   );
 
-  // No session.total_laps in the real API -- flagged as an open contract
-  // ambiguity in the data-layer report. Every driver's race_pace row
-  // carries the same total_laps value for a given session; using the
-  // first row's is a read of existing data, not a computation.
+  // PROVISIONAL. No session.total_laps in the real API. Advisor ruling:
+  // this read is inference, not fact -- race_pace[0].total_laps is
+  // specifically the WINNER's lap count, which equals race distance only
+  // because the winner completes the full distance. Correct today,
+  // fragile by construction (breaks the day a session has no finisher,
+  // or the array is empty). The derivation belongs in Python; a
+  // session-level lap count has been requested from the backend. Replace
+  // this read the moment that field exists -- do not let it become
+  // permanent because it happens to work.
   const totalLaps = session.race_pace.representative_race_pace[0]?.total_laps;
 
   return (

@@ -61,6 +61,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
             year = int(m.group(1))
             if year != SESSION_META["year"]:
                 return self._json(404, {"detail": f"No persisted sessions for season {year}"})
+            winner_row = next(
+                (d for d in FIXTURE["drivers"] if d["finish_position"] == 1), None
+            )
             return self._json(
                 200,
                 {
@@ -71,6 +74,19 @@ class Handler(http.server.BaseHTTPRequestHandler):
                             "round_number": SESSION_META["round_number"],
                             "event_name": SESSION_META["event_name"],
                             "session_type": SESSION_META["session_type"],
+                            "event_date": SESSION_META["event_date"],
+                            "session_date": SESSION_META["session_date"],
+                            "location": SESSION_META["location"],
+                            "country": SESSION_META["country"],
+                            "schema_version": FIXTURE["schema_version"],
+                            "winner": (
+                                {
+                                    "driver": winner_row["driver"],
+                                    "full_name": winner_row["full_name"],
+                                }
+                                if winner_row
+                                else None
+                            ),
                         }
                     ],
                 },

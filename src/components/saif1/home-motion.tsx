@@ -59,21 +59,18 @@ export function TelemetryBackdrop() {
   );
 }
 
-// The live /seasons/{year}/sessions endpoint gives event_name only (no
-// slug, no country -- those are PROPOSED, not live yet). Matching by a
-// keyword in the event name is the only signal available until then; a
-// name this doesn't recognise falls back to the generic shape, which is
-// expected for the ~103 sessions this 4-circuit set doesn't cover.
-const EVENT_NAME_KEYWORDS: Record<string, string> = {
-  australian: "australia",
-  chinese: "china",
-  japanese: "japan",
-  bahrain: "bahrain",
+// country is confirmed live on /seasons/{year}/sessions. Only 4 of ~107
+// real circuits have a traced path (see src/data/circuit-outlines.ts); a
+// country this doesn't recognise falls back to the generic shape.
+const COUNTRY_CIRCUIT_KEYS: Record<string, string> = {
+  Australia: "australia",
+  China: "china",
+  Japan: "japan",
+  Bahrain: "bahrain",
 };
 
-export function CircuitOutline({ eventName }: { eventName: string }) {
-  const lower = eventName.toLowerCase();
-  const circuitKey = Object.entries(EVENT_NAME_KEYWORDS).find(([k]) => lower.includes(k))?.[1];
+export function CircuitOutline({ country }: { country: string }) {
+  const circuitKey = COUNTRY_CIRCUIT_KEYS[country];
   const d = (circuitKey && circuitOutlinePaths[circuitKey]) || fallbackCircuitOutlinePath;
   return (
     <svg

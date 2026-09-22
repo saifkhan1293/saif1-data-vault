@@ -247,12 +247,15 @@ export type TrackCondition = {
 };
 
 // ---- unrecognized_compound_laps (typed, not wired) ----
-// Shape of by_driver's values is inferred (this fixture's instance is empty,
-// {}), not confirmed against a non-empty real example -- flagged in the report.
+// by_driver maps a driver code to the LIST of lap numbers, not a count --
+// confirmed against a populated real example (2023 Canada, round 8):
+// {"TSU": [36, 37, ... 70]}, 35 entries. The single fixture this file was
+// first built from had an empty {} here, which gave no way to catch this;
+// advisor-caught, not self-caught.
 
 export type UnrecognizedCompoundLaps = {
   count: number;
-  by_driver: Record<string, number>;
+  by_driver: Record<string, number[]>;
 };
 
 // ---- quality_policy_definitions ----
@@ -284,15 +287,29 @@ export type SessionFile = {
 };
 
 // ---- /seasons/{year}/sessions ----
+// docs/api_contract.md marks event_date/session_date/location/country/
+// winner/schema_version as PROPOSED, not live -- that doc is stale, not
+// the API (advisor-verified by calling it directly). All of these are
+// live today. podium and points are NOT live and NOT approved -- do not
+// read or display them.
+
+export type SessionWinner = {
+  driver: string;
+  full_name: string;
+};
 
 export type SeasonSessionEntry = {
   year: number;
   round_number: number;
   event_name: string;
   session_type: SessionType;
-  // PROPOSED, not live yet: event_date, session_date, location, country,
-  // winner, schema_version, podium. Do not read these from the API today --
-  // see the data-layer report.
+  event_date: string;
+  session_date: string;
+  location: string;
+  country: string;
+  schema_version: string;
+  /** Nullable by design -- no session in the current 107 has a null winner, but nothing guarantees that holds. */
+  winner: SessionWinner | null;
 };
 
 export type SeasonSessionsResponse = {

@@ -1,9 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, CalendarDays, MapPin, Trophy } from "lucide-react";
 import { motion } from "motion/react";
 import { useState } from "react";
 import { useSafeReducedMotion as useReducedMotion } from "@/hooks/use-safe-reduced-motion";
 import { useSeasons, useSeasonSessions } from "@/lib/data-access";
+import { formatEventDate } from "@/lib/format";
 import { PageMotion } from "@/components/saif1/page-motion";
 import { CircuitOutline, Marquee, TelemetryBackdrop } from "@/components/saif1/home-motion";
 import { LoadingState, ErrorState } from "@/components/saif1/query-states";
@@ -142,8 +143,21 @@ function Home() {
                     <div className="flex items-start justify-between">
                       <span className="round">R{String(r.round_number).padStart(2, "0")}</span>
                     </div>
-                    <CircuitOutline eventName={r.event_name} />
+                    <CircuitOutline country={r.country} />
                     <h3>{r.event_name}</h3>
+                    <p>
+                      <MapPin /> {r.country}
+                    </p>
+                    <div className="race-meta">
+                      <span>
+                        <CalendarDays /> {formatEventDate(r.event_date)}
+                      </span>
+                      {r.winner && (
+                        <span>
+                          <Trophy /> {r.winner.full_name}
+                        </span>
+                      )}
+                    </div>
                     <span className="card-action">
                       View analysis <ArrowRight />
                     </span>

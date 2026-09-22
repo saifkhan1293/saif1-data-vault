@@ -30,3 +30,9 @@ export function formatPositionsGained(positionsGained: number): string {
   if (positionsGained === 0) return "0";
   return String(Math.abs(positionsGained));
 }
+
+/** "2024-03-02" -> "02 Mar 2024". */
+export function formatEventDate(isoDate: string): string {
+  const date = new Date(`${isoDate}T00:00:00Z`);
+  return date.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+}
