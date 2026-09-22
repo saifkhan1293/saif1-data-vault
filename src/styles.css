@@ -851,22 +851,22 @@ button {
   letter-spacing: 0.24em;
   color: var(--muted-foreground);
 }
-.stacked-mark {
-  display: grid;
+.hero-mark {
+  display: flex;
   margin-top: 18px;
 }
-.stacked-mark span {
+.hero-mark span {
   display: block;
   overflow: hidden;
   line-height: 0.84;
 }
-.stacked-mark i {
+.hero-mark i {
   display: block;
-  font: 800 clamp(78px, 17.5vw, 230px)/0.84 "Inter Variable", "Inter";
+  font: 800 clamp(56px, 13vw, 190px)/0.84 "Inter Variable", "Inter";
   font-style: normal;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.03em;
 }
-.stacked-mark span:last-child i {
+.hero-mark span:last-child i {
   color: var(--primary);
 }
 .marquee {
@@ -909,6 +909,7 @@ button {
   height: clamp(120px, 20vw, 220px);
 }
 .car-divider .car-body,
+.car-divider .car-wing,
 .car-divider .car-trail,
 .car-wheel circle,
 .car-wheel path {
@@ -916,6 +917,9 @@ button {
   stroke: var(--foreground);
   stroke-width: 2;
   stroke-linejoin: round;
+}
+.car-divider .car-wing {
+  stroke-width: 1.5;
 }
 .car-divider .car-trail {
   stroke: var(--primary);

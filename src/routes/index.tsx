@@ -44,7 +44,7 @@ function Home() {
         <TelemetryBackdrop />
         <div className="page-width hero-stage">
           <p className="hero-eyebrow">DETERMINISTIC F1 RACE ANALYSIS</p>
-          <div className="stacked-mark" aria-label="SAIF1">
+          <div className="hero-mark" aria-label="SAIF1">
             <span>
               <motion.i
                 initial={reduced ? false : { y: "105%" }}
@@ -113,7 +113,7 @@ function Home() {
                     <span className="round">R{String(r.round_number).padStart(2, "0")}</span>
                     <SampleBadge compact />
                   </div>
-                  <CircuitOutline index={index} />
+                  <CircuitOutline slug={r.slug} />
                   <h3>{r.event_name}</h3>
                   <p>
                     <MapPin /> {r.country}
