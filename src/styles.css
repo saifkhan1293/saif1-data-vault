@@ -6,8 +6,8 @@
   --radius-sm: 3px;
   --radius-md: 4px;
   --radius-lg: 6px;
-  --font-sans: "Inter", sans-serif;
-  --font-mono: "JetBrains Mono", monospace;
+  --font-sans: "Inter Variable", "Inter", sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--surface);
@@ -143,7 +143,7 @@ button {
   border-color: var(--primary);
 }
 .live-mark {
-  font: 600 10px/1 "JetBrains Mono";
+  font: 600 10px/1 "JetBrains Mono Variable", "JetBrains Mono";
   color: var(--muted-foreground);
 }
 .live-mark i {
@@ -217,11 +217,11 @@ button {
   padding: 5px 8px;
   border-radius: 3px;
   color: var(--sample);
-  font: 700 9px/1 "JetBrains Mono";
+  font: 700 9px/1 "JetBrains Mono Variable", "JetBrains Mono";
   letter-spacing: 0.08em;
 }
 .eyebrow {
-  font: 600 10px/1.4 "JetBrains Mono";
+  font: 600 10px/1.4 "JetBrains Mono Variable", "JetBrains Mono";
   letter-spacing: 0.12em;
   color: var(--muted-foreground);
 }
@@ -258,13 +258,13 @@ button {
   border-radius: 4px;
   background: var(--surface);
   padding: 8px 12px;
-  font: 600 10px/1 "JetBrains Mono";
+  font: 600 10px/1 "JetBrains Mono Variable", "JetBrains Mono";
   color: var(--muted-foreground);
 }
 .season-select select {
   background: transparent;
   color: var(--foreground);
-  font: 600 13px "JetBrains Mono";
+  font: 600 13px "JetBrains Mono Variable", "JetBrains Mono";
 }
 .race-grid {
   display: grid;
@@ -288,7 +288,7 @@ button {
   transform: translateY(-3px);
 }
 .round {
-  font: 700 20px "JetBrains Mono";
+  font: 700 20px "JetBrains Mono Variable", "JetBrains Mono";
   color: var(--muted-foreground);
 }
 .race-card h3 {
@@ -313,7 +313,7 @@ button {
   margin-top: auto;
   padding-top: 28px;
   color: var(--muted-foreground);
-  font: 500 11px "JetBrains Mono";
+  font: 500 11px "JetBrains Mono Variable", "JetBrains Mono";
 }
 .race-meta span {
   display: flex;
@@ -332,7 +332,7 @@ button {
 .hero-stat {
   display: block;
   margin-top: 7px;
-  font: 700 30px "JetBrains Mono";
+  font: 700 30px "JetBrains Mono Variable", "JetBrains Mono";
 }
 .tab-list {
   display: flex;
@@ -406,7 +406,7 @@ button {
   border-bottom: 1px solid var(--border);
   background: var(--surface);
   padding: 13px 16px;
-  font: 500 12px "JetBrains Mono";
+  font: 500 12px "JetBrains Mono Variable", "JetBrains Mono";
 }
 .table-row:last-child {
   border: 0;
@@ -511,19 +511,19 @@ button {
 .source-summary span {
   display: block;
   color: var(--muted-foreground);
-  font: 600 9px "JetBrains Mono";
+  font: 600 9px "JetBrains Mono Variable", "JetBrains Mono";
 }
 .source-summary strong {
   display: block;
   margin-top: 5px;
-  font: 700 22px "JetBrains Mono";
+  font: 700 22px "JetBrains Mono Variable", "JetBrains Mono";
 }
 .pace-row {
   display: grid;
   grid-template-columns: 30px 45px 1fr auto;
   align-items: center;
   padding: 17px;
-  font: 600 12px "JetBrains Mono";
+  font: 600 12px "JetBrains Mono Variable", "JetBrains Mono";
 }
 .rank {
   color: var(--muted-foreground);
@@ -550,7 +550,7 @@ button {
   align-items: center;
   min-height: 52px;
   border-bottom: 1px solid var(--border);
-  font: 700 12px "JetBrains Mono";
+  font: 700 12px "JetBrains Mono Variable", "JetBrains Mono";
 }
 .timeline-row:last-child {
   border: 0;
@@ -591,7 +591,7 @@ button {
   align-items: center;
   gap: 7px;
   color: var(--muted-foreground);
-  font: 600 9px "JetBrains Mono";
+  font: 600 9px "JetBrains Mono Variable", "JetBrains Mono";
 }
 .compound-key i,
 .legend-box {
@@ -659,7 +659,7 @@ button {
 }
 .reason-grid b {
   color: var(--foreground);
-  font-family: "JetBrains Mono";
+  font-family: "JetBrains Mono Variable", "JetBrains Mono";
 }
 .back-link {
   display: inline-flex;
@@ -673,7 +673,7 @@ button {
 }
 .driver-code {
   color: var(--primary);
-  font: 800 60px/1 "JetBrains Mono";
+  font: 800 60px/1 "JetBrains Mono Variable", "JetBrains Mono";
 }
 .metric-grid {
   display: grid;
@@ -690,13 +690,13 @@ button {
 .metric > small {
   display: block;
   color: var(--muted-foreground);
-  font: 600 9px "JetBrains Mono";
+  font: 600 9px "JetBrains Mono Variable", "JetBrains Mono";
 }
 .metric .citation-value {
   display: flex;
   width: max-content;
   margin-top: 8px;
-  font: 700 24px "JetBrains Mono";
+  font: 700 24px "JetBrains Mono Variable", "JetBrains Mono";
 }
 .metric small {
   margin-top: 12px;
@@ -724,7 +724,7 @@ button {
 }
 .detail-row .citation-value {
   color: var(--foreground);
-  font-family: "JetBrains Mono";
+  font-family: "JetBrains Mono Variable", "JetBrains Mono";
 }
 .stint-card {
   display: grid;
@@ -733,11 +733,11 @@ button {
   padding: 15px;
 }
 .stint-card > span {
-  font: 600 9px "JetBrains Mono";
+  font: 600 9px "JetBrains Mono Variable", "JetBrains Mono";
   color: var(--muted-foreground);
 }
 .stint-card .citation-value {
-  font: 500 12px "JetBrains Mono";
+  font: 500 12px "JetBrains Mono Variable", "JetBrains Mono";
 }
 .ask-box {
   display: grid;
@@ -788,7 +788,7 @@ button {
   border-bottom: 1px solid var(--border);
   padding-bottom: 15px;
   color: var(--sample);
-  font: 700 10px "JetBrains Mono";
+  font: 700 10px "JetBrains Mono Variable", "JetBrains Mono";
 }
 .answer-banner svg {
   width: 16px;
@@ -847,7 +847,7 @@ button {
   padding: 96px 0 34px;
 }
 .hero-eyebrow {
-  font: 700 10px "JetBrains Mono";
+  font: 700 10px "JetBrains Mono Variable", "JetBrains Mono";
   letter-spacing: 0.24em;
   color: var(--muted-foreground);
 }
@@ -862,7 +862,7 @@ button {
 }
 .stacked-mark i {
   display: block;
-  font: 800 clamp(78px, 17.5vw, 230px)/0.84 "Inter";
+  font: 800 clamp(78px, 17.5vw, 230px)/0.84 "Inter Variable", "Inter";
   font-style: normal;
   letter-spacing: -0.045em;
 }
@@ -883,7 +883,7 @@ button {
 .marquee span {
   display: flex;
   align-items: center;
-  font: 700 10px "JetBrains Mono";
+  font: 700 10px "JetBrains Mono Variable", "JetBrains Mono";
   letter-spacing: 0.16em;
   color: var(--muted-foreground);
   white-space: nowrap;
@@ -949,14 +949,14 @@ button {
   gap: 34px;
 }
 .archive-index p:first-child {
-  font: 700 10px "JetBrains Mono";
+  font: 700 10px "JetBrains Mono Variable", "JetBrains Mono";
   letter-spacing: 0.2em;
   color: var(--primary);
 }
 .archive-index h2 {
   display: grid;
   margin-top: 12px;
-  font: 800 clamp(34px, 5vw, 58px)/0.94 "Inter";
+  font: 800 clamp(34px, 5vw, 58px)/0.94 "Inter Variable", "Inter";
   letter-spacing: -0.03em;
 }
 .archive-index h2 span:last-child {
@@ -1008,12 +1008,12 @@ button {
   margin-top: 16px;
 }
 .circuit-facts span {
-  font: 700 14px "JetBrains Mono";
+  font: 700 14px "JetBrains Mono Variable", "JetBrains Mono";
 }
 .circuit-facts small {
   display: block;
   margin-top: 4px;
-  font: 600 8px "JetBrains Mono";
+  font: 600 8px "JetBrains Mono Variable", "JetBrains Mono";
   letter-spacing: 0.1em;
   color: var(--muted-foreground);
 }
@@ -1071,7 +1071,9 @@ button {
   }
   .marquee > div,
   .car-wheel,
-  .telemetry-backdrop path,
+  .telemetry-backdrop path {
+    animation: none !important;
+  }
 }
 @media (min-width: 768px) {
   .desktop-nav {
