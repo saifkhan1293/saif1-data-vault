@@ -69,9 +69,10 @@ export type Driver = {
 export type PaceRow = {
   driver: string;
   policy: LapQualityPolicy;
-  mean_lap_time_s: number;
-  median_lap_time_s: number;
-  best_lap_time_s: number;
+  /** Null when usable_laps is 0 -- confirmed against a real case (Monaco 2024, drivers retired lap 1). */
+  mean_lap_time_s: number | null;
+  median_lap_time_s: number | null;
+  best_lap_time_s: number | null;
   usable_laps: number;
   total_laps: number;
 };
@@ -118,13 +119,19 @@ export type PitStop = {
   driver: string;
   in_lap: number;
   compound_before: string;
-  compound_after: string;
+  /**
+   * Null, along with pit_lane_time_s/tyre_life_out_lap/fresh_after, when
+   * the car retired in the pits -- confirmed real case (2024 Britain,
+   * RUS's second stop: pitted lap 33, status "Retired", never exited).
+   * There is no "after" state to report because there was no exit.
+   */
+  compound_after: string | null;
   /** Pit entry to exit. Under a red flag this includes the suspension (can exceed 1800s). */
-  pit_lane_time_s: number;
+  pit_lane_time_s: number | null;
   tyre_life_in_lap: number;
   fresh_before: boolean;
-  tyre_life_out_lap: number;
-  fresh_after: boolean;
+  tyre_life_out_lap: number | null;
+  fresh_after: boolean | null;
 };
 
 // ---- position_changes ----

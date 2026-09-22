@@ -5,8 +5,14 @@
  * compute one that wasn't.
  */
 
-/** 84.976 -> "1:24.976". Values under 60s render as "SS.sss". */
-export function formatLapTime(seconds: number): string {
+/**
+ * 84.976 -> "1:24.976". Values under 60s render as "SS.sss". Null when
+ * usable_laps is 0 (confirmed real case: a driver retired on lap 1 has no
+ * lap to derive a pace statistic from) -- rendered as "no value", per the
+ * same rule the contract states for a null gap, never as "0:00.000".
+ */
+export function formatLapTime(seconds: number | null): string {
+  if (seconds === null) return "—";
   if (seconds < 60) return seconds.toFixed(3);
   const minutes = Math.floor(seconds / 60);
   const rest = seconds - minutes * 60;
@@ -16,9 +22,12 @@ export function formatLapTime(seconds: number): string {
 /**
  * Pit lane time: usually under a minute, but a red-flag suspension can push
  * this past 1800s (docs/api_contract.md). Render minutes:seconds past 60s
- * rather than a three-digit seconds count that reads as a typo.
+ * rather than a three-digit seconds count that reads as a typo. Null when
+ * the car retired in the pits and never exited (confirmed real case:
+ * 2024 Britain, RUS's second stop) -- there is no exit time to report.
  */
-export function formatPitTime(seconds: number): string {
+export function formatPitTime(seconds: number | null): string {
+  if (seconds === null) return "—";
   if (seconds < 60) return `${seconds.toFixed(3)}s`;
   const minutes = Math.floor(seconds / 60);
   const rest = seconds - minutes * 60;

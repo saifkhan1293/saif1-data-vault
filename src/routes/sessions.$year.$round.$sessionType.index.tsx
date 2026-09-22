@@ -72,9 +72,16 @@ function RacePage() {
   // does not guarantee representative_race_pace's array order matches
   // pace, so rank/fastest must come from our own sort, never array
   // position. See the data-layer report for the finding this replaced.
-  const sortedPace = [...session.race_pace.representative_race_pace].sort(
-    (a, b) => a.median_lap_time_s - b.median_lap_time_s,
-  );
+  // median_lap_time_s is null when usable_laps is 0 (a driver with no
+  // completed lap to derive pace from, e.g. retired lap 1) -- those sort
+  // last, since there is no time to rank them by.
+  const sortedPace = [...session.race_pace.representative_race_pace].sort((a, b) => {
+    if (a.median_lap_time_s === null && b.median_lap_time_s === null) return 0;
+    if (a.median_lap_time_s === null) return 1;
+    if (b.median_lap_time_s === null) return -1;
+    return a.median_lap_time_s - b.median_lap_time_s;
+  });
+  const chartablePace = sortedPace.filter((p) => p.median_lap_time_s !== null);
 
   // PROVISIONAL. No session.total_laps in the real API. Advisor ruling:
   // this read is inference, not fact -- race_pace[0].total_laps is
@@ -199,7 +206,7 @@ function RacePage() {
           <div className="grid gap-5 lg:grid-cols-[1.5fr_.8fr]">
             <div className="panel h-[390px] p-5">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={sortedPace} layout="vertical" margin={{ left: 0, right: 30 }}>
+                <BarChart data={chartablePace} layout="vertical" margin={{ left: 0, right: 30 }}>
                   <CartesianGrid stroke="var(--border)" horizontal={false} />
                   <XAxis
                     type="number"
@@ -247,7 +254,9 @@ function RacePage() {
                     ) : (
                       <span>{formatLapTime(p.median_lap_time_s)}</span>
                     )}
-                    <span className={i === 0 ? "fastest" : "gap"}>{i === 0 ? "FASTEST" : ""}</span>
+                    <span className={i === 0 && p.median_lap_time_s !== null ? "fastest" : "gap"}>
+                      {i === 0 && p.median_lap_time_s !== null ? "FASTEST" : ""}
+                    </span>
                   </div>
                 );
               })}

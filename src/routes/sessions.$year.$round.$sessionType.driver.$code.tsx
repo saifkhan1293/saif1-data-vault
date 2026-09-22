@@ -175,7 +175,7 @@ function DriverPage() {
           {pits.map((p) => (
             <div className="detail-row" key={p.in_lap}>
               <span>
-                Lap {p.in_lap} · {p.compound_before} → {p.compound_after}
+                Lap {p.in_lap} · {p.compound_before} → {p.compound_after ?? "retired in the pits"}
               </span>
               <span>{formatPitTime(p.pit_lane_time_s)}</span>
             </div>
