@@ -1,71 +1,430 @@
 {
   "sample": true,
-  "session": { "year": 2026, "event_name": "Australian Grand Prix", "round_number": 1, "session_type": "Race", "location": "Melbourne", "country": "Australia", "date": "08 Mar 2026", "winner": "Max Verstappen", "total_laps": 58 },
+  "session": {
+    "year": 2026,
+    "event_name": "Australian Grand Prix",
+    "round_number": 1,
+    "session_type": "Race",
+    "location": "Melbourne",
+    "country": "Australia",
+    "date": "08 Mar 2026",
+    "winner": "Max Verstappen",
+    "total_laps": 58
+  },
   "drivers": [
-    { "driver":"VER", "driver_number":"1", "full_name":"Max Verstappen", "team":"Red Bull Racing", "team_color":"#3671C6", "grid_position":1, "finish_position":1, "position_delta":0, "status":"Finished" },
-    { "driver":"NOR", "driver_number":"4", "full_name":"Lando Norris", "team":"McLaren", "team_color":"#FF8000", "grid_position":4, "finish_position":2, "position_delta":2, "status":"Finished" },
-    { "driver":"LEC", "driver_number":"16", "full_name":"Charles Leclerc", "team":"Ferrari", "team_color":"#DC0000", "grid_position":2, "finish_position":3, "position_delta":-1, "status":"Finished" },
-    { "driver":"RUS", "driver_number":"63", "full_name":"George Russell", "team":"Mercedes", "team_color":"#27F4D2", "grid_position":6, "finish_position":4, "position_delta":2, "status":"Finished" },
-    { "driver":"PIA", "driver_number":"81", "full_name":"Oscar Piastri", "team":"McLaren", "team_color":"#FF8000", "grid_position":3, "finish_position":5, "position_delta":-2, "status":"Finished" }
+    {
+      "driver": "VER",
+      "driver_number": "1",
+      "full_name": "Max Verstappen",
+      "team": "Red Bull Racing",
+      "team_color": "#3671C6",
+      "grid_position": 1,
+      "finish_position": 1,
+      "position_delta": 0,
+      "status": "Finished"
+    },
+    {
+      "driver": "NOR",
+      "driver_number": "4",
+      "full_name": "Lando Norris",
+      "team": "McLaren",
+      "team_color": "#FF8000",
+      "grid_position": 4,
+      "finish_position": 2,
+      "position_delta": 2,
+      "status": "Finished"
+    },
+    {
+      "driver": "LEC",
+      "driver_number": "16",
+      "full_name": "Charles Leclerc",
+      "team": "Ferrari",
+      "team_color": "#DC0000",
+      "grid_position": 2,
+      "finish_position": 3,
+      "position_delta": -1,
+      "status": "Finished"
+    },
+    {
+      "driver": "RUS",
+      "driver_number": "63",
+      "full_name": "George Russell",
+      "team": "Mercedes",
+      "team_color": "#27F4D2",
+      "grid_position": 6,
+      "finish_position": 4,
+      "position_delta": 2,
+      "status": "Finished"
+    },
+    {
+      "driver": "PIA",
+      "driver_number": "81",
+      "full_name": "Oscar Piastri",
+      "team": "McLaren",
+      "team_color": "#FF8000",
+      "grid_position": 3,
+      "finish_position": 5,
+      "position_delta": -2,
+      "status": "Finished"
+    }
   ],
   "race_pace": {
     "representative_race_pace": [
-      { "driver":"VER", "policy":"all_usable_laps", "median_lap_time_s":81.842, "display_lap_time":"1:21.842", "gap_to_fastest_s":0, "display_gap":"FASTEST", "usable_laps":48 },
-      { "driver":"NOR", "policy":"all_usable_laps", "median_lap_time_s":81.973, "display_lap_time":"1:21.973", "gap_to_fastest_s":0.131, "display_gap":"+0.131", "usable_laps":47 },
-      { "driver":"LEC", "policy":"all_usable_laps", "median_lap_time_s":82.106, "display_lap_time":"1:22.106", "gap_to_fastest_s":0.264, "display_gap":"+0.264", "usable_laps":46 },
-      { "driver":"RUS", "policy":"all_usable_laps", "median_lap_time_s":82.244, "display_lap_time":"1:22.244", "gap_to_fastest_s":0.402, "display_gap":"+0.402", "usable_laps":47 },
-      { "driver":"PIA", "policy":"all_usable_laps", "median_lap_time_s":82.391, "display_lap_time":"1:22.391", "gap_to_fastest_s":0.549, "display_gap":"+0.549", "usable_laps":45 }
+      {
+        "driver": "VER",
+        "policy": "all_usable_laps",
+        "median_lap_time_s": 81.842,
+        "display_lap_time": "1:21.842",
+        "gap_to_fastest_s": 0,
+        "display_gap": "FASTEST",
+        "usable_laps": 48
+      },
+      {
+        "driver": "NOR",
+        "policy": "all_usable_laps",
+        "median_lap_time_s": 81.973,
+        "display_lap_time": "1:21.973",
+        "gap_to_fastest_s": 0.131,
+        "display_gap": "+0.131",
+        "usable_laps": 47
+      },
+      {
+        "driver": "LEC",
+        "policy": "all_usable_laps",
+        "median_lap_time_s": 82.106,
+        "display_lap_time": "1:22.106",
+        "gap_to_fastest_s": 0.264,
+        "display_gap": "+0.264",
+        "usable_laps": 46
+      },
+      {
+        "driver": "RUS",
+        "policy": "all_usable_laps",
+        "median_lap_time_s": 82.244,
+        "display_lap_time": "1:22.244",
+        "gap_to_fastest_s": 0.402,
+        "display_gap": "+0.402",
+        "usable_laps": 47
+      },
+      {
+        "driver": "PIA",
+        "policy": "all_usable_laps",
+        "median_lap_time_s": 82.391,
+        "display_lap_time": "1:22.391",
+        "gap_to_fastest_s": 0.549,
+        "display_gap": "+0.549",
+        "usable_laps": 45
+      }
     ],
     "green_flag_pace": [
-      { "driver":"VER", "policy":"green_flag_only", "median_lap_time_s":81.711, "display_lap_time":"1:21.711", "gap_to_fastest_s":0, "display_gap":"FASTEST", "usable_laps":39 },
-      { "driver":"NOR", "policy":"green_flag_only", "median_lap_time_s":81.866, "display_lap_time":"1:21.866", "gap_to_fastest_s":0.155, "display_gap":"+0.155", "usable_laps":38 }
+      {
+        "driver": "VER",
+        "policy": "green_flag_only",
+        "median_lap_time_s": 81.711,
+        "display_lap_time": "1:21.711",
+        "gap_to_fastest_s": 0,
+        "display_gap": "FASTEST",
+        "usable_laps": 39
+      },
+      {
+        "driver": "NOR",
+        "policy": "green_flag_only",
+        "median_lap_time_s": 81.866,
+        "display_lap_time": "1:21.866",
+        "gap_to_fastest_s": 0.155,
+        "display_gap": "+0.155",
+        "usable_laps": 38
+      }
     ]
   },
   "stints": [
-    { "driver":"VER", "stint_number":1, "compound":"MEDIUM", "start_lap":1, "end_lap":23, "stint_length":23, "lap_times_s":[84.1,82.9,82.5] },
-    { "driver":"VER", "stint_number":2, "compound":"HARD", "start_lap":24, "end_lap":58, "stint_length":35, "lap_times_s":[82.4,82.1,81.9] },
-    { "driver":"NOR", "stint_number":1, "compound":"MEDIUM", "start_lap":1, "end_lap":21, "stint_length":21, "lap_times_s":[84.4,83.1,82.8] },
-    { "driver":"NOR", "stint_number":2, "compound":"HARD", "start_lap":22, "end_lap":58, "stint_length":37, "lap_times_s":[82.6,82.2,82.0] },
-    { "driver":"LEC", "stint_number":1, "compound":"SOFT", "start_lap":1, "end_lap":16, "stint_length":16, "lap_times_s":[83.8,82.7,82.4] },
-    { "driver":"LEC", "stint_number":2, "compound":"HARD", "start_lap":17, "end_lap":58, "stint_length":42, "lap_times_s":[82.8,82.3,82.1] },
-    { "driver":"RUS", "stint_number":1, "compound":"HARD", "start_lap":1, "end_lap":34, "stint_length":34, "lap_times_s":[84.6,83.0,82.6] },
-    { "driver":"RUS", "stint_number":2, "compound":"MEDIUM", "start_lap":35, "end_lap":58, "stint_length":24, "lap_times_s":[82.4,82.2,82.1] },
-    { "driver":"PIA", "stint_number":1, "compound":"MEDIUM", "start_lap":1, "end_lap":22, "stint_length":22, "lap_times_s":[84.2,83.0,82.7] },
-    { "driver":"PIA", "stint_number":2, "compound":"HARD", "start_lap":23, "end_lap":58, "stint_length":36, "lap_times_s":[82.8,82.4,82.2] }
+    {
+      "driver": "VER",
+      "stint_number": 1,
+      "compound": "MEDIUM",
+      "start_lap": 1,
+      "end_lap": 23,
+      "stint_length": 23,
+      "lap_times_s": [84.1, 82.9, 82.5]
+    },
+    {
+      "driver": "VER",
+      "stint_number": 2,
+      "compound": "HARD",
+      "start_lap": 24,
+      "end_lap": 58,
+      "stint_length": 35,
+      "lap_times_s": [82.4, 82.1, 81.9]
+    },
+    {
+      "driver": "NOR",
+      "stint_number": 1,
+      "compound": "MEDIUM",
+      "start_lap": 1,
+      "end_lap": 21,
+      "stint_length": 21,
+      "lap_times_s": [84.4, 83.1, 82.8]
+    },
+    {
+      "driver": "NOR",
+      "stint_number": 2,
+      "compound": "HARD",
+      "start_lap": 22,
+      "end_lap": 58,
+      "stint_length": 37,
+      "lap_times_s": [82.6, 82.2, 82.0]
+    },
+    {
+      "driver": "LEC",
+      "stint_number": 1,
+      "compound": "SOFT",
+      "start_lap": 1,
+      "end_lap": 16,
+      "stint_length": 16,
+      "lap_times_s": [83.8, 82.7, 82.4]
+    },
+    {
+      "driver": "LEC",
+      "stint_number": 2,
+      "compound": "HARD",
+      "start_lap": 17,
+      "end_lap": 58,
+      "stint_length": 42,
+      "lap_times_s": [82.8, 82.3, 82.1]
+    },
+    {
+      "driver": "RUS",
+      "stint_number": 1,
+      "compound": "HARD",
+      "start_lap": 1,
+      "end_lap": 34,
+      "stint_length": 34,
+      "lap_times_s": [84.6, 83.0, 82.6]
+    },
+    {
+      "driver": "RUS",
+      "stint_number": 2,
+      "compound": "MEDIUM",
+      "start_lap": 35,
+      "end_lap": 58,
+      "stint_length": 24,
+      "lap_times_s": [82.4, 82.2, 82.1]
+    },
+    {
+      "driver": "PIA",
+      "stint_number": 1,
+      "compound": "MEDIUM",
+      "start_lap": 1,
+      "end_lap": 22,
+      "stint_length": 22,
+      "lap_times_s": [84.2, 83.0, 82.7]
+    },
+    {
+      "driver": "PIA",
+      "stint_number": 2,
+      "compound": "HARD",
+      "start_lap": 23,
+      "end_lap": 58,
+      "stint_length": 36,
+      "lap_times_s": [82.8, 82.4, 82.2]
+    }
   ],
   "tyre_degradation": [
-    { "driver":"VER", "stint_number":1, "slope_s_per_lap":0.041, "display_slope":"+0.041 s/lap", "usable_laps":18 },
-    { "driver":"VER", "stint_number":2, "slope_s_per_lap":0.028, "display_slope":"+0.028 s/lap", "usable_laps":30 },
-    { "driver":"NOR", "stint_number":1, "slope_s_per_lap":0.045, "display_slope":"+0.045 s/lap", "usable_laps":17 }
+    {
+      "driver": "VER",
+      "stint_number": 1,
+      "slope_s_per_lap": 0.041,
+      "display_slope": "+0.041 s/lap",
+      "usable_laps": 18
+    },
+    {
+      "driver": "VER",
+      "stint_number": 2,
+      "slope_s_per_lap": 0.028,
+      "display_slope": "+0.028 s/lap",
+      "usable_laps": 30
+    },
+    {
+      "driver": "NOR",
+      "stint_number": 1,
+      "slope_s_per_lap": 0.045,
+      "display_slope": "+0.045 s/lap",
+      "usable_laps": 17
+    }
   ],
   "compound_performance": [
-    { "compound":"SOFT", "median_lap_time_s":82.106, "display_lap_time":"1:22.106", "usable_laps":12 },
-    { "compound":"MEDIUM", "median_lap_time_s":82.244, "display_lap_time":"1:22.244", "usable_laps":64 },
-    { "compound":"HARD", "median_lap_time_s":82.319, "display_lap_time":"1:22.319", "usable_laps":98 }
+    {
+      "compound": "SOFT",
+      "median_lap_time_s": 82.106,
+      "display_lap_time": "1:22.106",
+      "usable_laps": 12
+    },
+    {
+      "compound": "MEDIUM",
+      "median_lap_time_s": 82.244,
+      "display_lap_time": "1:22.244",
+      "usable_laps": 64
+    },
+    {
+      "compound": "HARD",
+      "median_lap_time_s": 82.319,
+      "display_lap_time": "1:22.319",
+      "usable_laps": 98
+    }
   ],
   "pit_stops": [
-    { "driver":"VER", "in_lap":23, "compound_before":"MEDIUM", "compound_after":"HARD", "pit_lane_time_s":22.482, "display_pit_time":"22.482s" },
-    { "driver":"NOR", "in_lap":21, "compound_before":"MEDIUM", "compound_after":"HARD", "pit_lane_time_s":22.711, "display_pit_time":"22.711s" },
-    { "driver":"LEC", "in_lap":16, "compound_before":"SOFT", "compound_after":"HARD", "pit_lane_time_s":23.104, "display_pit_time":"23.104s" },
-    { "driver":"RUS", "in_lap":34, "compound_before":"HARD", "compound_after":"MEDIUM", "pit_lane_time_s":22.936, "display_pit_time":"22.936s" },
-    { "driver":"PIA", "in_lap":22, "compound_before":"MEDIUM", "compound_after":"HARD", "pit_lane_time_s":22.663, "display_pit_time":"22.663s" }
+    {
+      "driver": "VER",
+      "in_lap": 23,
+      "compound_before": "MEDIUM",
+      "compound_after": "HARD",
+      "pit_lane_time_s": 22.482,
+      "display_pit_time": "22.482s"
+    },
+    {
+      "driver": "NOR",
+      "in_lap": 21,
+      "compound_before": "MEDIUM",
+      "compound_after": "HARD",
+      "pit_lane_time_s": 22.711,
+      "display_pit_time": "22.711s"
+    },
+    {
+      "driver": "LEC",
+      "in_lap": 16,
+      "compound_before": "SOFT",
+      "compound_after": "HARD",
+      "pit_lane_time_s": 23.104,
+      "display_pit_time": "23.104s"
+    },
+    {
+      "driver": "RUS",
+      "in_lap": 34,
+      "compound_before": "HARD",
+      "compound_after": "MEDIUM",
+      "pit_lane_time_s": 22.936,
+      "display_pit_time": "22.936s"
+    },
+    {
+      "driver": "PIA",
+      "in_lap": 22,
+      "compound_before": "MEDIUM",
+      "compound_after": "HARD",
+      "pit_lane_time_s": 22.663,
+      "display_pit_time": "22.663s"
+    }
   ],
   "position_changes": [
-    { "driver":"VER", "start_position":1, "finish_position":1, "change":0 },
-    { "driver":"NOR", "start_position":4, "finish_position":2, "change":2 },
-    { "driver":"LEC", "start_position":2, "finish_position":3, "change":-1 },
-    { "driver":"RUS", "start_position":6, "finish_position":4, "change":2 },
-    { "driver":"PIA", "start_position":3, "finish_position":5, "change":-2 }
+    { "driver": "VER", "start_position": 1, "finish_position": 1, "change": 0 },
+    { "driver": "NOR", "start_position": 4, "finish_position": 2, "change": 2 },
+    { "driver": "LEC", "start_position": 2, "finish_position": 3, "change": -1 },
+    { "driver": "RUS", "start_position": 6, "finish_position": 4, "change": 2 },
+    { "driver": "PIA", "start_position": 3, "finish_position": 5, "change": -2 }
   ],
   "lap_exclusions": [
-    { "driver":"VER", "laps_recorded":58, "policies": { "all_usable_laps": { "retained_laps":48, "excluded_laps":10, "excluded_by_reason": { "deleted":1, "pit_in":1, "pit_out":1, "inaccurate":0, "red_flag":0, "safety_car":5, "virtual_safety_car":2, "yellow_flag":0 } } } },
-    { "driver":"NOR", "laps_recorded":58, "policies": { "all_usable_laps": { "retained_laps":47, "excluded_laps":11, "excluded_by_reason": { "deleted":2, "pit_in":1, "pit_out":1, "inaccurate":0, "red_flag":0, "safety_car":5, "virtual_safety_car":2, "yellow_flag":0 } } } },
-    { "driver":"LEC", "laps_recorded":58, "policies": { "all_usable_laps": { "retained_laps":46, "excluded_laps":12, "excluded_by_reason": { "deleted":2, "pit_in":1, "pit_out":1, "inaccurate":1, "red_flag":0, "safety_car":5, "virtual_safety_car":2, "yellow_flag":0 } } } },
-    { "driver":"RUS", "laps_recorded":58, "policies": { "all_usable_laps": { "retained_laps":47, "excluded_laps":11, "excluded_by_reason": { "deleted":1, "pit_in":1, "pit_out":1, "inaccurate":1, "red_flag":0, "safety_car":5, "virtual_safety_car":2, "yellow_flag":0 } } } },
-    { "driver":"PIA", "laps_recorded":58, "policies": { "all_usable_laps": { "retained_laps":45, "excluded_laps":13, "excluded_by_reason": { "deleted":3, "pit_in":1, "pit_out":1, "inaccurate":1, "red_flag":0, "safety_car":5, "virtual_safety_car":2, "yellow_flag":0 } } } }
+    {
+      "driver": "VER",
+      "laps_recorded": 58,
+      "policies": {
+        "all_usable_laps": {
+          "retained_laps": 48,
+          "excluded_laps": 10,
+          "excluded_by_reason": {
+            "deleted": 1,
+            "pit_in": 1,
+            "pit_out": 1,
+            "inaccurate": 0,
+            "red_flag": 0,
+            "safety_car": 5,
+            "virtual_safety_car": 2,
+            "yellow_flag": 0
+          }
+        }
+      }
+    },
+    {
+      "driver": "NOR",
+      "laps_recorded": 58,
+      "policies": {
+        "all_usable_laps": {
+          "retained_laps": 47,
+          "excluded_laps": 11,
+          "excluded_by_reason": {
+            "deleted": 2,
+            "pit_in": 1,
+            "pit_out": 1,
+            "inaccurate": 0,
+            "red_flag": 0,
+            "safety_car": 5,
+            "virtual_safety_car": 2,
+            "yellow_flag": 0
+          }
+        }
+      }
+    },
+    {
+      "driver": "LEC",
+      "laps_recorded": 58,
+      "policies": {
+        "all_usable_laps": {
+          "retained_laps": 46,
+          "excluded_laps": 12,
+          "excluded_by_reason": {
+            "deleted": 2,
+            "pit_in": 1,
+            "pit_out": 1,
+            "inaccurate": 1,
+            "red_flag": 0,
+            "safety_car": 5,
+            "virtual_safety_car": 2,
+            "yellow_flag": 0
+          }
+        }
+      }
+    },
+    {
+      "driver": "RUS",
+      "laps_recorded": 58,
+      "policies": {
+        "all_usable_laps": {
+          "retained_laps": 47,
+          "excluded_laps": 11,
+          "excluded_by_reason": {
+            "deleted": 1,
+            "pit_in": 1,
+            "pit_out": 1,
+            "inaccurate": 1,
+            "red_flag": 0,
+            "safety_car": 5,
+            "virtual_safety_car": 2,
+            "yellow_flag": 0
+          }
+        }
+      }
+    },
+    {
+      "driver": "PIA",
+      "laps_recorded": 58,
+      "policies": {
+        "all_usable_laps": {
+          "retained_laps": 45,
+          "excluded_laps": 13,
+          "excluded_by_reason": {
+            "deleted": 3,
+            "pit_in": 1,
+            "pit_out": 1,
+            "inaccurate": 1,
+            "red_flag": 0,
+            "safety_car": 5,
+            "virtual_safety_car": 2,
+            "yellow_flag": 0
+          }
+        }
+      }
+    }
   ],
   "track_conditions": [
-    { "condition":"safety_car", "start_lap":8, "end_lap":12 },
-    { "condition":"virtual_safety_car", "start_lap":41, "end_lap":43 }
+    { "condition": "safety_car", "start_lap": 8, "end_lap": 12 },
+    { "condition": "virtual_safety_car", "start_lap": 41, "end_lap": 43 }
   ]
 }
