@@ -34,8 +34,14 @@ export function formatPitTime(seconds: number | null): string {
   return `${minutes}:${rest.toFixed(3).padStart(6, "0")}`;
 }
 
-/** A positions_gained value per the contract's own presentation rule: negative is a loss, never shown as "-6". */
-export function formatPositionsGained(positionsGained: number): string {
+/** A grid/finish/start position. Null in a small number of real occurrences (cause not documented) -- render "—", never 0 or blank. */
+export function formatPosition(position: number | null): string {
+  return position === null ? "—" : String(position);
+}
+
+/** A positions_gained value per the contract's own presentation rule: negative is a loss, never shown as "-6". Null in 2/2176 real occurrences -- render "—", not "0". */
+export function formatPositionsGained(positionsGained: number | null): string {
+  if (positionsGained === null) return "—";
   if (positionsGained === 0) return "0";
   return String(Math.abs(positionsGained));
 }

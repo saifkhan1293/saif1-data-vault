@@ -55,12 +55,14 @@ export type Driver = {
   driver_number: string;
   full_name: string;
   team: string;
-  grid_position: number;
-  finish_position: number;
+  /** Null in 2/2176 real occurrences -- advisor-measured across all 107 sessions. Cause not documented; render "—". */
+  grid_position: number | null;
+  /** Null in 2/2176 real occurrences -- same rarity class as grid_position. Render "—". */
+  finish_position: number | null;
   status: string;
   points: number;
   laps_completed: number;
-  /** Winner's total time; every other driver's gap behind the winner. Null if neither is known. */
+  /** Winner's total time; every other driver's gap behind the winner. Null for anyone not classified on the lead lap -- 279/2176 (12.8%), the second most common null in the dataset. */
   finish_time_s: number | null;
 };
 
@@ -100,7 +102,7 @@ export type TyreDegradation = {
   driver: string;
   stint_number: number;
   compound: string;
-  /** Null when there are too few usable laps to fit a slope. */
+  /** Null when there are too few usable laps to fit a slope -- 677/4979 (13.6%), the single most common null in the dataset. Render "Too few laps", not "—". */
   slope_s_per_lap: number | null;
   usable_laps: number;
 };
@@ -128,7 +130,8 @@ export type PitStop = {
   compound_after: string | null;
   /** Pit entry to exit. Under a red flag this includes the suspension (can exceed 1800s). */
   pit_lane_time_s: number | null;
-  tyre_life_in_lap: number;
+  /** Null in 3/3226 real occurrences -- rare, cause not documented. Render "—". */
+  tyre_life_in_lap: number | null;
   fresh_before: boolean;
   tyre_life_out_lap: number | null;
   fresh_after: boolean | null;
@@ -138,10 +141,11 @@ export type PitStop = {
 
 export type PositionChange = {
   driver: string;
-  start_position: number;
-  finish_position: number;
-  /** Negative = places lost. Do not Math.abs() and re-sign this client-side. */
-  positions_gained: number;
+  /** Null in 2/2176 real occurrences -- rare, cause not documented. Render "—". */
+  start_position: number | null;
+  finish_position: number | null;
+  /** Negative = places lost. Do not Math.abs() and re-sign this client-side. Null in 2/2176 occurrences -- render "—", not "0". */
+  positions_gained: number | null;
   status: string;
 };
 

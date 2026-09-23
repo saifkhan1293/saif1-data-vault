@@ -15,7 +15,7 @@ import { motion } from "motion/react";
 import { useSafeReducedMotion as useReducedMotion } from "@/hooks/use-safe-reduced-motion";
 import { useSession, getCitation, getPositionChange } from "@/lib/data-access";
 import { getTeamColor } from "@/lib/team-colors";
-import { formatLapTime, formatPitTime, formatPositionsGained } from "@/lib/format";
+import { formatLapTime, formatPitTime, formatPositionsGained, formatPosition } from "@/lib/format";
 import type { SessionType } from "@/lib/types";
 import { CitationValue } from "@/components/saif1/citation-value";
 import { PageMotion } from "@/components/saif1/page-motion";
@@ -156,7 +156,7 @@ function RacePage() {
               const change = getPositionChange(session, d.driver);
               return (
                 <div className="table-row" key={d.driver}>
-                  <strong className="position">{d.finish_position}</strong>
+                  <strong className="position">{formatPosition(d.finish_position)}</strong>
                   <Link
                     to="/sessions/$year/$round/$sessionType/driver/$code"
                     params={{ year, round, sessionType, code: d.driver }}
@@ -167,8 +167,8 @@ function RacePage() {
                     <small>{d.full_name}</small>
                   </Link>
                   <span className="muted-cell">{d.team}</span>
-                  <span>{d.grid_position}</span>
-                  {change ? (
+                  <span>{formatPosition(d.grid_position)}</span>
+                  {change && change.positions_gained !== null ? (
                     <span
                       className={
                         change.positions_gained > 0

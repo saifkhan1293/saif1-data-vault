@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { CitationValue } from "@/components/saif1/citation-value";
 import { useSession, getDriver, getCitation } from "@/lib/data-access";
-import { formatLapTime } from "@/lib/format";
+import { formatLapTime, formatPosition } from "@/lib/format";
 import { PageMotion } from "@/components/saif1/page-motion";
 import { LoadingState, ErrorState } from "@/components/saif1/query-states";
 
@@ -108,8 +108,9 @@ function AskPage() {
           {driver && pace && cite && (
             <>
               <p className="mt-6 text-lg leading-8">
-                {driver.full_name} finished P{driver.finish_position} from P{driver.grid_position}{" "}
-                on the grid, with a representative race pace of{" "}
+                {driver.full_name} finished P{formatPosition(driver.finish_position)} from P
+                {formatPosition(driver.grid_position)} on the grid, with a representative race pace
+                of{" "}
                 <CitationValue
                   citation={cite}
                   label={`${driver.full_name} representative race pace`}

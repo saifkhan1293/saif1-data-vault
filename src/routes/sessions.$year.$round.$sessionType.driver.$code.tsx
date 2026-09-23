@@ -7,7 +7,7 @@ import {
   getSeasonSummary,
   getSampleRoundName,
 } from "@/lib/data-access";
-import { formatLapTime, formatPitTime } from "@/lib/format";
+import { formatLapTime, formatPitTime, formatPosition } from "@/lib/format";
 import type { SessionType } from "@/lib/types";
 import { CitationValue } from "@/components/saif1/citation-value";
 import { SampleBadge } from "@/components/saif1/sample-badge";
@@ -88,8 +88,8 @@ function DriverPage() {
         <strong className="driver-code">{driver.driver}</strong>
       </div>
       <div className="metric-grid mt-8">
-        <Metric label="FINISH" value={String(driver.finish_position)} />
-        <Metric label="GRID" value={String(driver.grid_position)} />
+        <Metric label="FINISH" value={formatPosition(driver.finish_position)} />
+        <Metric label="GRID" value={formatPosition(driver.grid_position)} />
         {pace && paceCite && (
           <Metric
             label="MEDIAN PACE"
@@ -175,7 +175,7 @@ function DriverPage() {
           {pits.map((p) => (
             <div className="detail-row" key={p.in_lap}>
               <span>
-                Lap {p.in_lap} · {p.compound_before} → {p.compound_after ?? "retired in the pits"}
+                Lap {p.in_lap} · {p.compound_before} → {p.compound_after ?? "no out-lap recorded"}
               </span>
               <span>{formatPitTime(p.pit_lane_time_s)}</span>
             </div>
