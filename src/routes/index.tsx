@@ -143,7 +143,7 @@ function Home() {
                     <div className="flex items-start justify-between">
                       <span className="round">R{String(r.round_number).padStart(2, "0")}</span>
                     </div>
-                    <CircuitOutline country={r.country} />
+                    <CircuitOutline location={r.location} />
                     <h3>{r.event_name}</h3>
                     <p>
                       <MapPin /> {r.country}

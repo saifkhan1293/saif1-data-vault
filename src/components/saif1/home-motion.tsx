@@ -1,11 +1,7 @@
 import { motion, useInView } from "motion/react";
 import { useSafeReducedMotion as useReducedMotion } from "@/hooks/use-safe-reduced-motion";
 import { useEffect, useRef, useState } from "react";
-import {
-  CIRCUIT_OUTLINE_VIEWBOX,
-  circuitOutlinePaths,
-  fallbackCircuitOutlinePath,
-} from "@/data/circuit-outlines";
+import { CIRCUIT_OUTLINE_VIEWBOX, circuitOutlinePaths } from "@/data/circuit-outlines";
 
 export function Marquee({ items }: { items: string[] }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -59,19 +55,17 @@ export function TelemetryBackdrop() {
   );
 }
 
-// country is confirmed live on /seasons/{year}/sessions. Only 4 of ~107
-// real circuits have a traced path (see src/data/circuit-outlines.ts); a
-// country this doesn't recognise falls back to the generic shape.
-const COUNTRY_CIRCUIT_KEYS: Record<string, string> = {
-  Australia: "australia",
-  China: "china",
-  Japan: "japan",
-  Bahrain: "bahrain",
-};
-
-export function CircuitOutline({ country }: { country: string }) {
-  const circuitKey = COUNTRY_CIRCUIT_KEYS[country];
-  const d = (circuitKey && circuitOutlinePaths[circuitKey]) || fallbackCircuitOutlinePath;
+/**
+ * Keyed on `location` (the API's stable circuit identifier -- event_name
+ * carries sponsor text and changes between seasons, location doesn't; per
+ * the advisor's ruling). Only 4 of ~25 real circuits have a traced path
+ * (see src/data/circuit-outlines.ts). A location with no match renders
+ * nothing: a missing outline is an absence a reader accepts, a wrong one
+ * is a false claim about which track a race was held on.
+ */
+export function CircuitOutline({ location }: { location: string }) {
+  const d = circuitOutlinePaths[location.toLowerCase()];
+  if (!d) return null;
   return (
     <svg
       className="circuit-outline"
