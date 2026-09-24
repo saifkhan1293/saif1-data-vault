@@ -37,7 +37,7 @@ function Home() {
   const seasons = useSeasons();
   const [year, setYear] = useState<number | undefined>(undefined);
   const activeYear = year ?? seasons.data?.seasons.at(-1);
-  const sessions = useSeasonSessions(activeYear);
+  const sessions = useSeasonSessions(activeYear, true);
 
   // Sprint weekends list a round twice (its R and its S). One card per
   // round for the archive grid; race-vs-sprint distinction belongs on the
@@ -119,7 +119,7 @@ function Home() {
               viewport={{ once: true, amount: 0.08 }}
               variants={{
                 hidden: {},
-                show: { transition: { staggerChildren: reduced ? 0 : 0.08 } },
+                show: { transition: { staggerChildren: reduced ? 0 : 0.025 } },
               }}
             >
               {races.map((r) => (

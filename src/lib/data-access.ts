@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { api } from "./api";
 import type {
   Driver,
@@ -15,11 +15,17 @@ export function useSeasons() {
   return useQuery({ queryKey: ["seasons"], queryFn: api.getSeasons });
 }
 
-export function useSeasonSessions(year: number | undefined) {
+/**
+ * keepPrevious is only for a season picker that swaps the list in place. Do
+ * not use it where the result is looked up against the current year (the
+ * race page): the previous year's entry could match the wrong round.
+ */
+export function useSeasonSessions(year: number | undefined, keepPrevious = false) {
   return useQuery({
     queryKey: ["season-sessions", year],
     queryFn: () => api.getSeasonSessions(year as number),
     enabled: year !== undefined,
+    ...(keepPrevious ? { placeholderData: keepPreviousData } : {}),
   });
 }
 
