@@ -5,6 +5,7 @@ import type {
   ExclusionReason,
   LapQualityPolicy,
   PositionChange,
+  SeasonSessionEntry,
   SessionFile,
   SessionType,
 } from "./types";
@@ -59,6 +60,22 @@ export function getDriver(session: SessionFile, code: string): Driver | undefine
 
 export function getPositionChange(session: SessionFile, code: string): PositionChange | undefined {
   return session.position_changes.find((p) => p.driver === code);
+}
+
+/**
+ * The season-sessions list entry for one round/session_type. This is the
+ * only source for session_lap_count -- it does not exist on the session
+ * file itself (see the comment on PaceRow.total_laps for why race_pace[0]
+ * is not a substitute).
+ */
+export function getSeasonSessionEntry(
+  seasonSessions: { sessions: SeasonSessionEntry[] } | undefined,
+  roundNumber: number,
+  sessionType: SessionType,
+): SeasonSessionEntry | undefined {
+  return seasonSessions?.sessions.find(
+    (s) => s.round_number === roundNumber && s.session_type === sessionType,
+  );
 }
 
 export type Citation = {

@@ -69,6 +69,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
             for d in entries:
                 s = d["session"]
                 winner_row = next((x for x in d["drivers"] if x["finish_position"] == 1), None)
+                laps_completed = [
+                    x["laps_completed"] for x in d["drivers"] if x.get("laps_completed") is not None
+                ]
                 sessions_out.append(
                     {
                         "year": s["year"],
@@ -85,6 +88,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                             if winner_row
                             else None
                         ),
+                        "session_lap_count": max(laps_completed) if laps_completed else None,
                     }
                 )
             return self._json(200, {"year": year, "sessions": sessions_out})

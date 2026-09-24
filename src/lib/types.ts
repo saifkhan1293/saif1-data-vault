@@ -76,6 +76,7 @@ export type PaceRow = {
   median_lap_time_s: number | null;
   best_lap_time_s: number | null;
   usable_laps: number;
+  /** This driver's own lap count in this policy -- NOT a session-level total. Do not read index [0] of this array as "the session's lap count": it depends on race_pace being non-empty and on array order (see Ordering guarantees) happening to put the winner first. Use SeasonSessionEntry.session_lap_count instead. */
   total_laps: number;
 };
 
@@ -298,11 +299,10 @@ export type SessionFile = {
 };
 
 // ---- /seasons/{year}/sessions ----
-// docs/api_contract.md marks event_date/session_date/location/country/
-// winner/schema_version as PROPOSED, not live -- that doc is stale, not
-// the API (advisor-verified by calling it directly). All of these are
-// live today. podium and points are NOT live and NOT approved -- do not
-// read or display them.
+// Confirmed against docs/api_contract.md re-copied 2026-09-24, byte-identical
+// to the backend's own copy. event_date/session_date/location/country/
+// winner/schema_version are LIVE. session_lap_count is new and LIVE. Do NOT
+// add podium or points -- not live, not approved.
 
 export type SessionWinner = {
   driver: string;
@@ -319,8 +319,10 @@ export type SeasonSessionEntry = {
   location: string;
   country: string;
   schema_version: string;
-  /** Nullable by design -- no session in the current 107 has a null winner, but nothing guarantees that holds. */
+  /** {driver} with finish_position == 1, server-computed. Null means no row is classified 1st (e.g. an abandoned race) -- no session in the current 107 has one, but the field stays nullable by contract. */
   winner: SessionWinner | null;
+  /** max(drivers[*].laps_completed), server-computed. Null if no driver has a laps_completed value. The only correct source for a session's lap count -- do not read race_pace[0].total_laps for this (see the comment on that field). */
+  session_lap_count: number | null;
 };
 
 export type SeasonSessionsResponse = {

@@ -13,7 +13,13 @@ import {
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { motion } from "motion/react";
 import { useSafeReducedMotion as useReducedMotion } from "@/hooks/use-safe-reduced-motion";
-import { useSession, getCitation, getPositionChange } from "@/lib/data-access";
+import {
+  useSession,
+  useSeasonSessions,
+  getCitation,
+  getPositionChange,
+  getSeasonSessionEntry,
+} from "@/lib/data-access";
 import { getTeamColor } from "@/lib/team-colors";
 import { formatLapTime, formatPitTime, formatPositionsGained, formatPosition } from "@/lib/format";
 import type { SessionType } from "@/lib/types";
@@ -52,6 +58,7 @@ function RacePage() {
   const type = sessionType as SessionType;
   const reduced = useReducedMotion();
   const { data: session, isPending, isError, error } = useSession(yearNum, roundNum, type);
+  const { data: seasonSessions } = useSeasonSessions(yearNum);
 
   if (isPending) {
     return (
@@ -83,16 +90,13 @@ function RacePage() {
   });
   const chartablePace = sortedPace.filter((p) => p.median_lap_time_s !== null);
 
-  // PROVISIONAL. No session.total_laps in the real API. Advisor ruling:
-  // this read is inference, not fact -- race_pace[0].total_laps is
-  // specifically the WINNER's lap count, which equals race distance only
-  // because the winner completes the full distance. Correct today,
-  // fragile by construction (breaks the day a session has no finisher,
-  // or the array is empty). The derivation belongs in Python; a
-  // session-level lap count has been requested from the backend. Replace
-  // this read the moment that field exists -- do not let it become
-  // permanent because it happens to work.
-  const totalLaps = session.race_pace.representative_race_pace[0]?.total_laps;
+  // session_lap_count is server-computed (max(drivers[*].laps_completed))
+  // and lives only on /seasons/{year}/sessions, not on the session file --
+  // this replaces the earlier provisional race_pace[0].total_laps read,
+  // which depended on array order happening to put the winner first.
+  // Nullable by contract; undefined while seasonSessions is still loading.
+  const seasonEntry = getSeasonSessionEntry(seasonSessions, roundNum, type);
+  const totalLaps = seasonEntry?.session_lap_count ?? undefined;
 
   return (
     <PageMotion className="pb-20">
