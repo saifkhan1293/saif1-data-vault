@@ -278,11 +278,20 @@ button {
   color: var(--muted-foreground);
 }
 .season-select select {
-  background: transparent;
+  /* Not transparent: on Windows Chrome, a transparent <select> lets the OS
+     paint its own light widget chrome behind the text whenever the control
+     isn't focused, making light-on-dark text invisible until you hover or
+     focus it. An opaque background matching the parent avoids that. */
+  background: var(--surface);
   color: var(--foreground);
+  color-scheme: dark;
   font:
     600 13px "JetBrains Mono Variable",
     "JetBrains Mono";
+}
+.season-select select option {
+  background: var(--surface);
+  color: var(--foreground);
 }
 .season-select:has(select:disabled) {
   cursor: not-allowed;
