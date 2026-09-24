@@ -29,6 +29,10 @@ export const Route = createFileRoute("/sessions/$year/$round/$sessionType/driver
   component: DriverPage,
 });
 
+// Hidden until the real /seasons/{year}/standings endpoint lands: the sample
+// block is fixed at 2026 and sat beside real 2024/2025 race data.
+const SHOW_SAMPLE_SEASON_STATS = false;
+
 function DriverPage() {
   const { year, round, sessionType, code } = Route.useParams();
   const yearNum = Number(year);
@@ -82,7 +86,8 @@ function DriverPage() {
           <span className="eyebrow">DRIVER REPORT</span>
           <h1 className="display-title mt-4">{driver.full_name}</h1>
           <p className="mt-2 text-muted-foreground">
-            {driver.team} · #{driver.driver_number} · {session.session.event_name}
+            {driver.team} · #{driver.driver_number} · {session.session.year}{" "}
+            {session.session.event_name}
           </p>
         </div>
         <strong className="driver-code">{driver.driver}</strong>
@@ -101,7 +106,7 @@ function DriverPage() {
           <Metric label="LAPS USED" value={String(excludedCite.used)} cite={excludedCite} />
         )}
       </div>
-      {season && (
+      {SHOW_SAMPLE_SEASON_STATS && season && (
         <section className="mt-10">
           <div className="flex items-center gap-3">
             <SampleBadge compact />

@@ -104,8 +104,8 @@ function RacePage() {
         <div className="page-width py-10 md:py-14">
           <div className="flex flex-wrap items-center gap-3">
             <span className="eyebrow">
-              ROUND {String(session.session.round_number).padStart(2, "0")} ·{" "}
-              {session.session.session_type === "S" ? "SPRINT" : "RACE"}
+              {session.session.year} · ROUND {String(session.session.round_number).padStart(2, "0")}{" "}
+              · {session.session.session_type === "S" ? "SPRINT" : "RACE"}
             </span>
           </div>
           <div className="mt-5 flex flex-col justify-between gap-6 md:flex-row md:items-end">
