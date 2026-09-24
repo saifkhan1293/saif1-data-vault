@@ -113,10 +113,10 @@ function Home() {
 
           {races.length > 0 && (
             <motion.div
+              key={sessions.data?.year}
               className="race-grid mt-8"
               initial="hidden"
-              whileInView="show"
-              viewport={{ once: true, amount: 0.08 }}
+              animate="show"
               variants={{
                 hidden: {},
                 show: { transition: { staggerChildren: reduced ? 0 : 0.025 } },
