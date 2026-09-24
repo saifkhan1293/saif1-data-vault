@@ -2,6 +2,7 @@ import type {
   ApiErrorBody,
   HealthResponse,
   SeasonSessionsResponse,
+  SeasonStandingsResponse,
   SeasonsResponse,
   SessionFile,
   SessionType,
@@ -44,6 +45,8 @@ export const api = {
   getHealth: () => getJson<HealthResponse>("/health"),
   getSeasons: () => getJson<SeasonsResponse>("/seasons"),
   getSeasonSessions: (year: number) => getJson<SeasonSessionsResponse>(`/seasons/${year}/sessions`),
+  getSeasonStandings: (year: number) =>
+    getJson<SeasonStandingsResponse>(`/seasons/${year}/standings`),
   getSession: (year: number, roundNumber: number, sessionType: SessionType) =>
     getJson<SessionFile>(`/sessions/${year}/${roundNumber}/${sessionType}`),
 };

@@ -342,3 +342,56 @@ export type HealthResponse = {
 export type ApiErrorBody = {
   detail: string | { type: string; loc: (string | number)[]; msg: string; input: unknown }[];
 };
+
+// ---- /seasons/{year}/standings ----
+// Confirmed against docs/api_contract.md (re-copied 2026-09-25) and the live
+// response. Every stat carries its own session_types in `rules`; render what
+// the API says, never recompute. Coverage must always be shown, as "after
+// round N" (last_round_included) -- never "current standings".
+
+export type StandingsCoverage = {
+  races_counted: number;
+  sprints_counted: number;
+  sessions_counted: number;
+  first_round_included: number;
+  last_round_included: number;
+  last_session_date: string;
+  race_rounds_included: number[];
+  /** Rounds below the last with no Race stored. Normally empty; non-empty means an ingestion hole. */
+  rounds_before_last_with_no_race_persisted: number[];
+  note: string;
+};
+
+export type StandingsRule = {
+  session_types: SessionType[];
+  definition: string;
+};
+
+export type StandingsRuleKey =
+  "points" | "wins" | "podiums" | "best_finish" | "races_started" | "races_finished" | "standing";
+
+export type StandingsDriver = {
+  standing: number;
+  driver: string;
+  full_name: string;
+  /** Most recent team. */
+  team: string;
+  /** Every team in order of appearance. */
+  teams: string[];
+  points: number;
+  points_race: number;
+  points_sprint: number;
+  wins: number;
+  podiums: number;
+  /** Null if the driver never finished a race. */
+  best_finish: number | null;
+  races_started: number;
+  races_finished: number;
+};
+
+export type SeasonStandingsResponse = {
+  year: number;
+  coverage: StandingsCoverage;
+  rules: Record<StandingsRuleKey, StandingsRule>;
+  drivers: StandingsDriver[];
+};

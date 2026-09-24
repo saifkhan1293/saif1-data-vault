@@ -11,19 +11,6 @@ import type {
 } from "./types";
 
 // ---- queries ----
-// Sample-only until the backend ships a season-standings endpoint (per
-// advisor ruling: real work, not yet built, do not sum per-session points
-// here to fill the gap in the meantime). When it lands, this must carry
-// the endpoint's coverage fields (sessions covered, last round included)
-// and the UI must label by coverage -- "after round 14", never "current
-// standings" -- since 2026 ingestion is partial and will drift further
-// behind. Same discipline as the gap definition and pace-policy framing.
-export {
-  getSeasonSummary,
-  getSampleRoundName,
-  getSampleRoundCountry,
-} from "./sample-season-summary";
-
 export function useSeasons() {
   return useQuery({ queryKey: ["seasons"], queryFn: api.getSeasons });
 }
@@ -32,6 +19,14 @@ export function useSeasonSessions(year: number | undefined) {
   return useQuery({
     queryKey: ["season-sessions", year],
     queryFn: () => api.getSeasonSessions(year as number),
+    enabled: year !== undefined,
+  });
+}
+
+export function useSeasonStandings(year: number | undefined) {
+  return useQuery({
+    queryKey: ["season-standings", year],
+    queryFn: () => api.getSeasonStandings(year as number),
     enabled: year !== undefined,
   });
 }

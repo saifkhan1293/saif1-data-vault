@@ -1,16 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Gauge, TimerReset, Trophy } from "lucide-react";
-import {
-  useSession,
-  getDriver,
-  getCitation,
-  getSeasonSummary,
-  getSampleRoundName,
-} from "@/lib/data-access";
+import { useSession, useSeasonStandings, getDriver, getCitation } from "@/lib/data-access";
 import { formatLapTime, formatPitTime, formatPosition } from "@/lib/format";
-import type { SessionType } from "@/lib/types";
+import type { SessionType, StandingsRule } from "@/lib/types";
 import { CitationValue } from "@/components/saif1/citation-value";
-import { SampleBadge } from "@/components/saif1/sample-badge";
 import { PageMotion } from "@/components/saif1/page-motion";
 import { LoadingState, ErrorState, NotFoundState } from "@/components/saif1/query-states";
 
@@ -29,16 +22,13 @@ export const Route = createFileRoute("/sessions/$year/$round/$sessionType/driver
   component: DriverPage,
 });
 
-// Hidden until the real /seasons/{year}/standings endpoint lands: the sample
-// block is fixed at 2026 and sat beside real 2024/2025 race data.
-const SHOW_SAMPLE_SEASON_STATS = false;
-
 function DriverPage() {
   const { year, round, sessionType, code } = Route.useParams();
   const yearNum = Number(year);
   const roundNum = Number(round);
   const type = sessionType as SessionType;
   const { data: session, isPending, isError, error } = useSession(yearNum, roundNum, type);
+  const standings = useSeasonStandings(yearNum);
 
   if (isPending) {
     return (
@@ -70,7 +60,9 @@ function DriverPage() {
   const degradation = session.tyre_degradation.filter((x) => x.driver === driver.driver);
   const pits = session.pit_stops.filter((x) => x.driver === driver.driver);
   const excludedCite = getCitation(session, driver.driver, "all_usable_laps");
-  const season = getSeasonSummary(driver.driver);
+  const seasonRow = standings.data?.drivers.find((d) => d.driver === driver.driver);
+  const coverage = standings.data?.coverage;
+  const rules = standings.data?.rules;
 
   return (
     <PageMotion className="page-width py-10 pb-20">
@@ -106,52 +98,45 @@ function DriverPage() {
           <Metric label="LAPS USED" value={String(excludedCite.used)} cite={excludedCite} />
         )}
       </div>
-      {SHOW_SAMPLE_SEASON_STATS && season && (
+      {seasonRow && coverage && rules && (
         <section className="mt-10">
-          <div className="flex items-center gap-3">
-            <SampleBadge compact />
-            <span className="eyebrow">2026 SEASON · SAMPLE</span>
-          </div>
+          <span className="eyebrow">
+            {yearNum} SEASON · AFTER ROUND {coverage.last_round_included}
+          </span>
           <h2 className="panel-title mt-3">
-            <Trophy /> Season stats
+            <Trophy /> Season standing
           </h2>
           <div className="stat-tile-grid mt-4">
-            <StatTile label="Standing" value={`P${season.standing}`} />
-            <StatTile label="Points" value={String(season.points)} sub="Season total" />
+            <StatTile label="Standing" value={`P${seasonRow.standing}`} />
+            <StatTile
+              label="Points"
+              value={String(seasonRow.points)}
+              sub={scopeLabel(rules.points)}
+            />
+            <StatTile label="Wins" value={String(seasonRow.wins)} sub={scopeLabel(rules.wins)} />
+            <StatTile
+              label="Podiums"
+              value={String(seasonRow.podiums)}
+              sub={scopeLabel(rules.podiums)}
+            />
             <StatTile
               label="Best finish"
-              value={`P${season.best_finish_position}`}
-              sub={getSampleRoundName(season.best_finish_round)}
+              value={seasonRow.best_finish === null ? "—" : `P${seasonRow.best_finish}`}
+              sub={scopeLabel(rules.best_finish)}
             />
             <StatTile
-              label="Best quali"
-              value={`P${season.best_quali_position}`}
-              sub={getSampleRoundName(season.best_quali_round)}
+              label="Races"
+              value={`${seasonRow.races_finished}/${seasonRow.races_started}`}
+              sub="Finished / started"
             />
-            <StatTile label="Races" value={String(season.races_completed)} sub="Completed" />
-            <StatTile label="Podiums" value={String(season.podiums)} sub="2026 season" />
           </div>
-          <p className="mt-3 text-[11px] text-sample">SAMPLE DATA · not the real 2026 standings</p>
-          <div className="results-table mt-6">
-            <div className="results-row results-head">
-              <span>RD</span>
-              <span>GRAND PRIX</span>
-              <span>QUALI</span>
-              <span>FINISH</span>
-              <span>PTS</span>
-            </div>
-            {season.results.map((r) => (
-              <div className="results-row" key={r.round_number}>
-                <span className="results-round">{r.round_number}</span>
-                <span className="results-event">
-                  <b>{getSampleRoundName(r.round_number)}</b>
-                </span>
-                <span>P{r.quali_position}</span>
-                <span className="results-finish">P{r.finish_position}</span>
-                <span>{r.points}</span>
-              </div>
-            ))}
-          </div>
+          {coverage.rounds_before_last_with_no_race_persisted.length > 0 && (
+            <p className="mt-3 text-[11px] text-muted-foreground">
+              No race stored for round{" "}
+              {coverage.rounds_before_last_with_no_race_persisted.join(", ")}, so these standings
+              are incomplete.
+            </p>
+          )}
         </section>
       )}
       <div className="mt-10 grid gap-5 lg:grid-cols-2">
@@ -238,6 +223,11 @@ function Metric({
       {content}
     </div>
   );
+}
+function scopeLabel(rule: StandingsRule): string {
+  const types = rule.session_types;
+  if (types.includes("R") && types.includes("S")) return "Races + sprints";
+  return types.includes("S") ? "Sprints only" : "Races only";
 }
 function StatTile({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
