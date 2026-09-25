@@ -1,0 +1,157 @@
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { motion, useScroll, useTransform, type MotionValue } from "motion/react";
+import { useSafeReducedMotion as useReducedMotion } from "@/hooks/use-safe-reduced-motion";
+
+// The whole 3D stack (three, r3f, the GLB) is a separate chunk that only
+// downloads when the stage is about to scroll into view.
+const CarCanvas = lazy(() => import("./CarCanvas"));
+
+// Captions line up with the camera keyframes in car-path.ts (p = 0, .2 ... 1).
+// Labels describe the parts on screen; they make no performance claims.
+const CAPTIONS = [
+  {
+    at: [0.03, 0.08, 0.18, 0.24],
+    n: "01",
+    label: "APPROACH",
+    title: "Every number, traceable.",
+    body: "From the first lap to the flag.",
+  },
+  {
+    at: [0.3, 0.36, 0.44, 0.5],
+    n: "02",
+    label: "FRONT WING",
+    title: "Where the air meets the car.",
+    body: "The first surface to touch the airflow.",
+  },
+  {
+    at: [0.52, 0.57, 0.64, 0.7],
+    n: "03",
+    label: "PROFILE",
+    title: "One car. One lap at a time.",
+    body: "Read the race the way the data does.",
+  },
+  {
+    at: [0.72, 0.77, 0.84, 0.9],
+    n: "04",
+    label: "REAR WING · FLOOR",
+    title: "Nothing hidden underneath.",
+    body: "Pace, tyres and strategy, all inspectable.",
+  },
+  {
+    at: [0.92, 0.96, 0.99, 1],
+    n: "05",
+    label: "SAIF1",
+    title: "Deterministic F1 race analysis.",
+    body: "Scroll on to the race archive.",
+  },
+] as const;
+
+function hasWebGL(): boolean {
+  try {
+    const c = document.createElement("canvas");
+    return !!(c.getContext("webgl2") || c.getContext("webgl"));
+  } catch {
+    return false;
+  }
+}
+
+function useMobile() {
+  const [mobile, setMobile] = useState(() => window.matchMedia("(max-width: 767px)").matches);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const on = () => setMobile(mq.matches);
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  return mobile;
+}
+
+function Caption({ progress, c }: { progress: MotionValue<number>; c: (typeof CAPTIONS)[number] }) {
+  // The last caption stays on screen at the end of the scroll instead of fading out.
+  const last = c.at[3] === 1;
+  const opacity = useTransform(progress, [...c.at], last ? [0, 1, 1, 1] : [0, 1, 1, 0]);
+  const y = useTransform(progress, [...c.at], last ? [18, 0, 0, 0] : [18, 0, 0, -18]);
+  return (
+    <motion.div className="car-caption" style={{ opacity, y }}>
+      <span className="car-caption-n">
+        {c.n} / {c.label}
+      </span>
+      <h3>{c.title}</h3>
+      <p>{c.body}</p>
+    </motion.div>
+  );
+}
+
+export function CarStage() {
+  const outer = useRef<HTMLDivElement>(null);
+  const [webgl] = useState(hasWebGL);
+  const [near, setNear] = useState(false);
+  const [ready, setReady] = useState(false);
+  const reduced = useReducedMotion();
+  const mobile = useMobile();
+  const { scrollYProgress } = useScroll({ target: outer, offset: ["start start", "end end"] });
+  const railScale = useTransform(scrollYProgress, [0, 1], [0, 1]);
+
+  useEffect(() => {
+    const el = outer.current;
+    if (!el || !webgl) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          setNear(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "100% 0px" },
+    );
+    io.observe(el);
+    // Also warm the model shortly after load, so it is ready before the
+    // visitor scrolls here (and so a never-intersecting background tab still loads).
+    const warm = window.setTimeout(() => setNear(true), 3000);
+    return () => {
+      io.disconnect();
+      window.clearTimeout(warm);
+    };
+  }, [webgl]);
+
+  if (!webgl) return null;
+
+  return (
+    <section
+      ref={outer}
+      className={`car-stage${reduced ? " is-static" : ""}`}
+      aria-label="Interactive 3D car, scroll to explore"
+    >
+      <div className="car-sticky">
+        <div className="car-grid" aria-hidden="true" />
+        <div className={`car-canvas${ready ? " is-ready" : ""}`} aria-hidden="true">
+          {near && (
+            <Suspense fallback={null}>
+              <CarCanvas
+                progress={scrollYProgress}
+                mobile={mobile}
+                reduced={reduced}
+                onReady={() => setReady(true)}
+              />
+            </Suspense>
+          )}
+        </div>
+        {!ready && <span className="car-loading">LOADING MODEL</span>}
+        {reduced ? (
+          <div className="car-caption is-final">
+            <span className="car-caption-n">05 / SAIF1</span>
+            <h3>{CAPTIONS[4].title}</h3>
+            <p>{CAPTIONS[4].body}</p>
+          </div>
+        ) : (
+          CAPTIONS.map((c) => <Caption key={c.n} progress={scrollYProgress} c={c} />)
+        )}
+        {!reduced && (
+          <div className="car-rail" aria-hidden="true">
+            <motion.i style={{ scaleY: railScale }} />
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

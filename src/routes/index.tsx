@@ -8,6 +8,7 @@ import { formatEventDate } from "@/lib/format";
 import { PageMotion } from "@/components/saif1/page-motion";
 import { CircuitOutline, Marquee, TelemetryBackdrop } from "@/components/saif1/home-motion";
 import { LoadingState, ErrorState } from "@/components/saif1/query-states";
+import { CarStage } from "@/components/saif1/car/CarStage";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -73,6 +74,7 @@ function Home() {
         </div>
       </section>
       <Marquee items={marquee} />
+      <CarStage />
       <section className="page-width archive-section py-14">
         <aside className="archive-index">
           <p>01 · RACES</p>

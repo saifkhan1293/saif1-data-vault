@@ -1259,3 +1259,112 @@ button {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---- 3D car stage (home): scroll-pinned, canvas over a technical grid ---- */
+.car-stage {
+  position: relative;
+  height: 480vh;
+  border-bottom: 1px solid var(--border);
+  background: oklch(0.11 0.004 285);
+}
+.car-stage.is-static {
+  height: 100svh;
+}
+.car-sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+.car-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(60% 55% at 62% 58%, color-mix(in oklab, var(--primary) 9%, transparent), transparent 70%),
+    radial-gradient(circle, color-mix(in oklab, var(--foreground) 9%, transparent) 1px, transparent 1.5px);
+  background-size:
+    100% 100%,
+    44px 44px;
+  mask-image: radial-gradient(90% 85% at 55% 55%, #000 35%, transparent 100%);
+}
+.car-canvas {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+.car-canvas.is-ready {
+  opacity: 1;
+}
+.car-canvas canvas {
+  display: block;
+}
+.car-loading {
+  position: absolute;
+  inset: auto 0 50% 0;
+  text-align: center;
+  color: var(--muted-foreground);
+  font:
+    600 10px "JetBrains Mono Variable",
+    "JetBrains Mono";
+  letter-spacing: 0.24em;
+}
+.car-caption {
+  position: absolute;
+  left: max(24px, calc((100vw - 1180px) / 2));
+  bottom: 12vh;
+  max-width: 340px;
+  pointer-events: none;
+  text-shadow: 0 2px 24px oklch(0.11 0.004 285);
+}
+.car-caption-n {
+  display: block;
+  color: var(--primary);
+  font:
+    700 10px "JetBrains Mono Variable",
+    "JetBrains Mono";
+  letter-spacing: 0.24em;
+}
+.car-caption h3 {
+  margin-top: 14px;
+  font-size: clamp(26px, 3.4vw, 44px);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+.car-caption p {
+  margin-top: 12px;
+  color: var(--muted-foreground);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.car-rail {
+  position: absolute;
+  right: max(20px, calc((100vw - 1180px) / 2));
+  top: 18vh;
+  bottom: 18vh;
+  width: 2px;
+  background: var(--border);
+}
+.car-rail i {
+  display: block;
+  height: 100%;
+  background: var(--primary);
+  transform-origin: top;
+}
+@media (max-width: 767px) {
+  .car-stage {
+    height: 420vh;
+  }
+  .car-caption {
+    left: 20px;
+    right: 20px;
+    bottom: 9vh;
+    max-width: none;
+  }
+  .car-rail {
+    right: 10px;
+    top: 14vh;
+    bottom: 14vh;
+  }
+}
