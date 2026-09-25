@@ -8,8 +8,39 @@ import * as THREE from "three";
  */
 export const RED = new THREE.Color("#e0102a");
 
+// Decal placement in car space (nose = +Z), tuned against the sidepod.
+export const BRAND = { z: -0.35, y: 0.42, w: 1.5, h: 0.375 };
+
+/** SAIF1 wordmark decal, drawn once to a canvas (no image asset). */
+function makeBrandTexture() {
+  const c = document.createElement("canvas");
+  c.width = 1024;
+  c.height = 256;
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  const draw = () => {
+    const g = c.getContext("2d")!;
+    g.clearRect(0, 0, 1024, 256);
+    g.font = '800 200px "Inter Variable", Inter, "Arial Black", sans-serif';
+    g.textBaseline = "middle";
+    const saif = g.measureText("SAIF").width;
+    const one = g.measureText("1").width;
+    const x = (1024 - saif - one) / 2;
+    g.fillStyle = "#f4f4f6";
+    g.fillText("SAIF", x, 136);
+    g.fillStyle = "#e0102a";
+    g.fillText("1", x + saif, 136);
+    tex.needsUpdate = true;
+  };
+  draw();
+  void document.fonts?.load('800 200px "Inter Variable"').then(draw);
+  return tex;
+}
+
 /** Shared uniforms, updated per frame by the camera rig. */
 export const carUniforms = {
+  uBrand: { value: makeBrandTexture() },
   uScan: { value: 3.2 },
   uInvCar: { value: new THREE.Matrix4() },
   uRed: { value: new THREE.Color("#e0102a") },
@@ -18,6 +49,12 @@ export const carUniforms = {
 function patch(material: THREE.MeshPhysicalMaterial, role: string, stripe: boolean) {
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, carUniforms);
+    const f = (n: number) => n.toFixed(4);
+    const defs = `#define BRAND_Z ${f(BRAND.z)}
+#define BRAND_Y ${f(BRAND.y)}
+#define BRAND_W ${f(BRAND.w)}
+#define BRAND_H ${f(BRAND.h)}
+`;
     shader.vertexShader = shader.vertexShader
       .replace(
         "#include <common>",
@@ -36,9 +73,10 @@ function patch(material: THREE.MeshPhysicalMaterial, role: string, stripe: boole
     shader.fragmentShader = shader.fragmentShader
       .replace(
         "#include <common>",
-        `#include <common>
+        `${defs}#include <common>
          uniform float uScan;
          uniform vec3 uRed;
+         uniform sampler2D uBrand;
          varying vec3 vCarPos;
          varying vec3 vCarNrm;`,
       )
@@ -54,7 +92,15 @@ function patch(material: THREE.MeshPhysicalMaterial, role: string, stripe: boole
            stripe
              ? `float topFace = smoothstep(0.55, 0.85, vCarNrm.y);
                 float lane = 1.0 - smoothstep(0.055, 0.075, abs(vCarPos.x));
-                diffuseColor.rgb = mix(diffuseColor.rgb, uRed * 0.9, topFace * lane);`
+                diffuseColor.rgb = mix(diffuseColor.rgb, uRed * 0.9, topFace * lane);
+                // SAIF1 wordmark on both sidepods, reading nose-to-tail from either side
+                float sideFace = smoothstep(0.6, 0.85, abs(vCarNrm.x));
+                float du = vCarPos.x > 0.0 ? -(vCarPos.z - BRAND_Z) : (vCarPos.z - BRAND_Z);
+                vec2 buv = vec2(0.5 + du / BRAND_W, 0.5 + (vCarPos.y - BRAND_Y) / BRAND_H);
+                if (buv.x > 0.0 && buv.x < 1.0 && buv.y > 0.0 && buv.y < 1.0) {
+                  vec4 b = texture2D(uBrand, buv);
+                  diffuseColor.rgb = mix(diffuseColor.rgb, b.rgb, b.a * sideFace);
+                }`
              : ""
          }`,
       )
@@ -118,7 +164,7 @@ export function makeCarMaterials(): Record<string, THREE.Material> {
   const accent = patch(
     new THREE.MeshPhysicalMaterial({
       name: "accent",
-      color: RED,
+      color: "#9d0d21",
       metalness: 0.25,
       roughness: 0.35,
       clearcoat: 1,

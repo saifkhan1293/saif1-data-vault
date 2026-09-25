@@ -26,9 +26,9 @@ const CAPTIONS = [
   {
     at: [0.52, 0.57, 0.64, 0.7],
     n: "03",
-    label: "PROFILE",
-    title: "One car. One lap at a time.",
-    body: "Read the race the way the data does.",
+    label: "ANATOMY",
+    title: "Every part, accounted for.",
+    body: "Pull it apart to see how it fits together.",
   },
   {
     at: [0.72, 0.77, 0.84, 0.9],

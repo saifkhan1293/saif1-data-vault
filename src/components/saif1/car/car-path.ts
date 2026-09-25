@@ -15,7 +15,7 @@ const DESKTOP: Shot[] = [
   { pos: [6.2, 3.1, 11.0], look: [0, 0.45, 0], fov: 30 },
   { pos: [4.6, 1.9, 6.6], look: [0, 0.4, 0.4], fov: 32 },
   { pos: [1.6, 0.7, 5.6], look: [0, 0.3, 1.9], fov: 36 },
-  { pos: [9.8, 1.05, 0.3], look: [0, 0.4, 0], fov: 24 },
+  { pos: [8.6, 2.3, 9.6], look: [0, 0.7, 0], fov: 34 },
   { pos: [4.2, 2.3, -6.6], look: [0.4, 0.55, -1.0], fov: 32 },
   { pos: [6.0, 1.7, 7.0], look: [-1.5, 0.45, -0.2], fov: 30 },
 ];
@@ -63,4 +63,13 @@ export function scanFor(p: number): number {
   const t = THREE.MathUtils.clamp((p - 0.02) / 0.3, 0, 1);
   const e = 1 - Math.pow(1 - t, 3);
   return 3.2 - e * 6.4; // z threshold sweeping from beyond the nose to beyond the tail
+}
+
+/** Exploded-view amount 0..1: parts pull apart over the profile shot, then reassemble. */
+export function explodeFor(p: number): number {
+  const ss = (a: number, b: number, x: number) => {
+    const t = THREE.MathUtils.clamp((x - a) / (b - a), 0, 1);
+    return t * t * (3 - 2 * t);
+  };
+  return ss(0.45, 0.58, p) - ss(0.68, 0.79, p);
 }
