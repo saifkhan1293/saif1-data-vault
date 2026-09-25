@@ -1383,46 +1383,6 @@ button {
   flex-wrap: wrap;
   gap: 12px;
 }
-.cmp-caveat {
-  display: flex;
-  gap: 14px;
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--muted-foreground);
-  border-radius: 5px;
-  background: var(--surface);
-  padding: 16px 18px;
-  font-size: 13px;
-  line-height: 1.55;
-  color: var(--muted-foreground);
-}
-.cmp-caveat svg {
-  flex: none;
-  width: 18px;
-  margin-top: 2px;
-}
-.cmp-caveat p {
-  margin-top: 6px;
-}
-.cmp-caveat.is-warning {
-  gap: 18px;
-  border: 1px solid color-mix(in oklab, var(--sample) 60%, transparent);
-  border-left: 8px solid var(--sample);
-  background: color-mix(in oklab, var(--sample) 11%, var(--surface));
-  padding: 24px 26px;
-  color: var(--foreground);
-  font-size: 17px;
-  font-weight: 600;
-  line-height: 1.5;
-}
-.cmp-caveat.is-warning svg {
-  width: 26px;
-  color: var(--sample);
-}
-.cmp-caveat.is-warning .eyebrow {
-  color: var(--sample);
-  font-weight: 800;
-  letter-spacing: 0.18em;
-}
 .cmp-policy.is-primary {
   border-color: color-mix(in oklab, var(--primary) 45%, var(--border));
 }
@@ -1548,10 +1508,6 @@ button {
 @media (max-width: 767px) {
   .cmp-citation-cols {
     grid-template-columns: 1fr;
-  }
-  .cmp-caveat.is-warning {
-    padding: 18px;
-    font-size: 15px;
   }
   .cmp-verdict {
     font-size: 21px;

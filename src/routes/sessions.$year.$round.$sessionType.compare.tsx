@@ -18,7 +18,6 @@ import type {
   SessionFile,
   SessionType,
 } from "@/lib/types";
-import { CaveatBanner } from "@/components/saif1/compare/caveat-banner";
 import { CompareCitationValue, policyLabel } from "@/components/saif1/compare/compare-citation";
 import { ProgressionChart } from "@/components/saif1/compare/progression-chart";
 import { PageMotion } from "@/components/saif1/page-motion";
@@ -192,8 +191,6 @@ function CompareBody({
   const headline = data.pace.policies[primary];
   return (
     <div className="mt-8 grid gap-10">
-      <CaveatBanner caveat={data.caveat} />
-
       <section>
         <h2 className="panel-title">
           <Gauge /> Pace difference

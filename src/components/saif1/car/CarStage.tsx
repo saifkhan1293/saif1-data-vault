@@ -28,7 +28,7 @@ const CAPTIONS = [
     n: "03",
     label: "WATCH IT COME APART",
     title: "Now see every piece of a race.",
-    body: "Pace, stints, pit stops, discarded laps. Laid bare, nothing hidden.",
+    body: "Pace, stints, pit stops, discarded laps. All of it, in the open, nothing hidden.",
   },
   {
     at: [0.72, 0.77, 0.84, 0.9],
