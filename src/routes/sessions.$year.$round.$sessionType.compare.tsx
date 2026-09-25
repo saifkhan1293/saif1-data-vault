@@ -282,8 +282,8 @@ function PolicyBlock({
             </CompareCitationValue>
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
-            {name(fasterMedian)} on median lap time. Usable laps: {a.driver} {policy.usable_laps.a},{" "}
-            {b.driver} {policy.usable_laps.b}.
+            {name(fasterMedian)} had the quicker median lap. Based on {policy.usable_laps.a} laps
+            for {a.driver} and {policy.usable_laps.b} for {b.driver}.
           </p>
           {policy.median_and_mean_agree === false && (
             <div className="cmp-disagree mt-4" role="note">
@@ -301,13 +301,12 @@ function PolicyBlock({
             </div>
           )}
           {policy.median_and_mean_agree === true && (
-            <p className="mt-3 text-xs text-muted-foreground">The mean agrees on who was faster.</p>
+            <p className="mt-3 text-xs text-muted-foreground">The mean lap time agrees.</p>
           )}
         </>
       ) : (
         <p className="mt-4 text-sm text-muted-foreground">No difference was reported.</p>
       )}
-      {description && <p className="mt-4 text-[11px] text-muted-foreground">{description}</p>}
     </div>
   );
 }
