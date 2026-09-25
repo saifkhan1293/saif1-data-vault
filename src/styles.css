@@ -1280,8 +1280,16 @@ button {
   position: absolute;
   inset: 0;
   background-image:
-    radial-gradient(60% 55% at 62% 58%, color-mix(in oklab, var(--primary) 9%, transparent), transparent 70%),
-    radial-gradient(circle, color-mix(in oklab, var(--foreground) 9%, transparent) 1px, transparent 1.5px);
+    radial-gradient(
+      60% 55% at 62% 58%,
+      color-mix(in oklab, var(--primary) 9%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      circle,
+      color-mix(in oklab, var(--foreground) 9%, transparent) 1px,
+      transparent 1.5px
+    );
   background-size:
     100% 100%,
     44px 44px;
@@ -1548,4 +1556,12 @@ button {
   .cmp-verdict {
     font-size: 21px;
   }
+}
+.cmp-block.is-secondary {
+  margin-top: 28px;
+  border-top: 1px solid var(--border);
+  padding-top: 22px;
+}
+.cmp-block.is-secondary .cmp-verdict {
+  font-size: 19px;
 }

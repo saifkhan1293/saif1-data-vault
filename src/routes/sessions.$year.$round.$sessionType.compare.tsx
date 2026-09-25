@@ -200,9 +200,9 @@ function CompareBody({
         <h2 className="panel-title">
           <Gauge /> Pace difference
         </h2>
-        <div className="mt-4 grid gap-4 lg:grid-cols-2">
+        <div className="panel cmp-policy is-primary mt-4 p-6">
           {policies.map((p) => (
-            <PolicyCard
+            <PolicyBlock
               key={p.policy}
               policy={p}
               primary={p.policy === primary}
@@ -245,7 +245,7 @@ function CompareBody({
   );
 }
 
-function PolicyCard({
+function PolicyBlock({
   policy,
   primary,
   a,
@@ -262,7 +262,7 @@ function PolicyCard({
   const fasterMedian = policy.faster_by_median;
   const name = (code: string) => (code === a.driver ? a : b).full_name;
   return (
-    <div className={`panel cmp-policy p-6${primary ? " is-primary" : ""}`}>
+    <div className={primary ? "cmp-block" : "cmp-block is-secondary"}>
       <span className="eyebrow">
         {primary ? "HEADLINE · MEDIAN" : "STRICTER CHECK · MEDIAN"} · {policyLabel(policy.policy)}
       </span>
