@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AskRouteImport } from './routes/ask'
 import { Route as SessionsYearRoundSessionTypeRouteImport } from './routes/sessions.$year.$round.$sessionType'
 import { Route as SessionsYearRoundSessionTypeIndexRouteImport } from './routes/sessions.$year.$round.$sessionType.index'
+import { Route as SessionsYearRoundSessionTypeCompareRouteImport } from './routes/sessions.$year.$round.$sessionType.compare'
 import { Route as SessionsYearRoundSessionTypeDriverCodeRouteImport } from './routes/sessions.$year.$round.$sessionType.driver.$code'
 
 const IndexRoute = IndexRouteImport.update({
@@ -37,6 +38,12 @@ const SessionsYearRoundSessionTypeIndexRoute =
     path: '/',
     getParentRoute: () => SessionsYearRoundSessionTypeRoute,
   } as any)
+const SessionsYearRoundSessionTypeCompareRoute =
+  SessionsYearRoundSessionTypeCompareRouteImport.update({
+    id: '/compare',
+    path: '/compare',
+    getParentRoute: () => SessionsYearRoundSessionTypeRoute,
+  } as any)
 const SessionsYearRoundSessionTypeDriverCodeRoute =
   SessionsYearRoundSessionTypeDriverCodeRouteImport.update({
     id: '/driver/$code',
@@ -48,12 +55,14 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/ask': typeof AskRoute
   '/sessions/$year/$round/$sessionType': typeof SessionsYearRoundSessionTypeRouteWithChildren
+  '/sessions/$year/$round/$sessionType/compare': typeof SessionsYearRoundSessionTypeCompareRoute
   '/sessions/$year/$round/$sessionType/': typeof SessionsYearRoundSessionTypeIndexRoute
   '/sessions/$year/$round/$sessionType/driver/$code': typeof SessionsYearRoundSessionTypeDriverCodeRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/ask': typeof AskRoute
+  '/sessions/$year/$round/$sessionType/compare': typeof SessionsYearRoundSessionTypeCompareRoute
   '/sessions/$year/$round/$sessionType': typeof SessionsYearRoundSessionTypeIndexRoute
   '/sessions/$year/$round/$sessionType/driver/$code': typeof SessionsYearRoundSessionTypeDriverCodeRoute
 }
@@ -62,6 +71,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/ask': typeof AskRoute
   '/sessions/$year/$round/$sessionType': typeof SessionsYearRoundSessionTypeRouteWithChildren
+  '/sessions/$year/$round/$sessionType/compare': typeof SessionsYearRoundSessionTypeCompareRoute
   '/sessions/$year/$round/$sessionType/': typeof SessionsYearRoundSessionTypeIndexRoute
   '/sessions/$year/$round/$sessionType/driver/$code': typeof SessionsYearRoundSessionTypeDriverCodeRoute
 }
@@ -71,12 +81,14 @@ export interface FileRouteTypes {
     | '/'
     | '/ask'
     | '/sessions/$year/$round/$sessionType'
+    | '/sessions/$year/$round/$sessionType/compare'
     | '/sessions/$year/$round/$sessionType/'
     | '/sessions/$year/$round/$sessionType/driver/$code'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/ask'
+    | '/sessions/$year/$round/$sessionType/compare'
     | '/sessions/$year/$round/$sessionType'
     | '/sessions/$year/$round/$sessionType/driver/$code'
   id:
@@ -84,6 +96,7 @@ export interface FileRouteTypes {
     | '/'
     | '/ask'
     | '/sessions/$year/$round/$sessionType'
+    | '/sessions/$year/$round/$sessionType/compare'
     | '/sessions/$year/$round/$sessionType/'
     | '/sessions/$year/$round/$sessionType/driver/$code'
   fileRoutesById: FileRoutesById
@@ -124,6 +137,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SessionsYearRoundSessionTypeIndexRouteImport
       parentRoute: typeof SessionsYearRoundSessionTypeRoute
     }
+    '/sessions/$year/$round/$sessionType/compare': {
+      id: '/sessions/$year/$round/$sessionType/compare'
+      path: '/compare'
+      fullPath: '/sessions/$year/$round/$sessionType/compare'
+      preLoaderRoute: typeof SessionsYearRoundSessionTypeCompareRouteImport
+      parentRoute: typeof SessionsYearRoundSessionTypeRoute
+    }
     '/sessions/$year/$round/$sessionType/driver/$code': {
       id: '/sessions/$year/$round/$sessionType/driver/$code'
       path: '/driver/$code'
@@ -135,12 +155,15 @@ declare module '@tanstack/react-router' {
 }
 
 interface SessionsYearRoundSessionTypeRouteChildren {
+  SessionsYearRoundSessionTypeCompareRoute: typeof SessionsYearRoundSessionTypeCompareRoute
   SessionsYearRoundSessionTypeIndexRoute: typeof SessionsYearRoundSessionTypeIndexRoute
   SessionsYearRoundSessionTypeDriverCodeRoute: typeof SessionsYearRoundSessionTypeDriverCodeRoute
 }
 
 const SessionsYearRoundSessionTypeRouteChildren: SessionsYearRoundSessionTypeRouteChildren =
   {
+    SessionsYearRoundSessionTypeCompareRoute:
+      SessionsYearRoundSessionTypeCompareRoute,
     SessionsYearRoundSessionTypeIndexRoute:
       SessionsYearRoundSessionTypeIndexRoute,
     SessionsYearRoundSessionTypeDriverCodeRoute:

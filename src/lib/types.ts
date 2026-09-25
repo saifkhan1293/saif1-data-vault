@@ -340,7 +340,10 @@ export type HealthResponse = {
 };
 
 export type ApiErrorBody = {
-  detail: string | { type: string; loc: (string | number)[]; msg: string; input: unknown }[];
+  detail:
+    | string
+    | { type: string; loc: (string | number)[]; msg: string; input: unknown }[]
+    | NoDataDetail;
 };
 
 // ---- /seasons/{year}/standings ----
@@ -394,4 +397,104 @@ export type SeasonStandingsResponse = {
   coverage: StandingsCoverage;
   rules: Record<StandingsRuleKey, StandingsRule>;
   drivers: StandingsDriver[];
+};
+
+// ---- /sessions/{year}/{round}/{type}/compare?driver_a=X&driver_b=Y ----
+// Confirmed against docs/api_contract.md (re-copied 2026-09-25) and the live
+// response (2024 R1 VER/PER same team, VER/HAM different team; 2024 R2 GAS/VER
+// for the real not_computable case). Every delta is computed by the backend;
+// render faster_by_median + margin_by_median_s, never the sign of a difference.
+
+export type CompareCaveatKind = "same_team" | "different_team";
+
+export type CompareNotComputable = {
+  reason: string;
+  drivers: string[];
+};
+
+export type ComparePolicy = {
+  policy: string;
+  /** A minus B; positive = A slower. Null when not computable. Do not derive who was faster from this. */
+  median_difference_s: number | null;
+  mean_difference_s: number | null;
+  faster_by_median: string | null;
+  faster_by_mean: string | null;
+  /** Always positive when present. */
+  margin_by_median_s: number | null;
+  /** False = the mean points the other way from the median. Null when not computable. */
+  median_and_mean_agree: boolean | null;
+  usable_laps: { a: number; b: number };
+  not_computable: CompareNotComputable | null;
+};
+
+export type CompareDriverPace = {
+  median_lap_time_s: number | null;
+  mean_lap_time_s: number | null;
+  best_lap_time_s: number | null;
+  usable_laps: number;
+  total_laps: number;
+  excluded_laps: number;
+  excluded_by_reason: Record<string, ReasonDetail>;
+};
+
+export type CompareStint = {
+  stint_number: number;
+  compound: string;
+  start_lap: number;
+  end_lap: number;
+  stint_length: number;
+};
+
+export type ComparePitStop = {
+  in_lap: number;
+  compound_before: string;
+  compound_after: string | null;
+  pit_lane_time_s: number | null;
+  tyre_life_in_lap: number | null;
+  tyre_life_out_lap: number | null;
+  fresh_before: boolean;
+  fresh_after: boolean | null;
+};
+
+export type CompareDriver = {
+  driver: string;
+  full_name: string;
+  team: string | null;
+  grid_position: number | null;
+  finish_position: number | null;
+  positions_gained: number | null;
+  status: string;
+  points: number | null;
+  laps_completed: number | null;
+  pace: Record<string, CompareDriverPace>;
+  stints: { count: number; compounds: string[]; items: CompareStint[] };
+  pit_stops: { count: number; in_laps: number[]; items: ComparePitStop[] };
+};
+
+export type CompareResponse = {
+  session: {
+    year: number;
+    round_number: number;
+    session_type: SessionType;
+    event_name: string;
+    session_date: string;
+  };
+  driver_a: string;
+  driver_b: string;
+  same_team: boolean;
+  caveat: { kind: CompareCaveatKind; text: string };
+  pace: {
+    primary_policy: string;
+    primary_statistic: string;
+    sign_convention: string;
+    policies: Record<string, ComparePolicy>;
+  };
+  drivers: { a: CompareDriver; b: CompareDriver };
+};
+
+/** 404 body for a refused comparison (docs/api_contract.md "Refusals"). */
+export type NoDataDetail = {
+  status: "no_data";
+  reason: "session_not_persisted" | "driver_not_in_session" | "driver_did_not_run";
+  driver: string | null;
 };

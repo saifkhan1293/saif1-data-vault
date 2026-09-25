@@ -1,5 +1,5 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Gauge, TimerReset, Trophy } from "lucide-react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { ArrowLeft, GitCompareArrows, Gauge, TimerReset, Trophy } from "lucide-react";
 import { useSession, useSeasonStandings, getDriver, getCitation } from "@/lib/data-access";
 import { formatLapTime, formatPitTime, formatPosition } from "@/lib/format";
 import type { SessionType, StandingsRule } from "@/lib/types";
@@ -82,7 +82,16 @@ function DriverPage() {
             {session.session.event_name}
           </p>
         </div>
-        <strong className="driver-code">{driver.driver}</strong>
+        <div className="flex flex-col items-end gap-4">
+          <strong className="driver-code">{driver.driver}</strong>
+          <CompareWith
+            year={year}
+            round={round}
+            sessionType={sessionType}
+            current={driver.driver}
+            drivers={session.drivers}
+          />
+        </div>
       </div>
       <div className="metric-grid mt-8">
         <Metric label="FINISH" value={formatPosition(driver.finish_position)} />
@@ -199,6 +208,50 @@ function DriverPage() {
         )}
       </div>
     </PageMotion>
+  );
+}
+/** Entry point into the comparison view, pre-filled with this driver as A. */
+function CompareWith({
+  year,
+  round,
+  sessionType,
+  current,
+  drivers,
+}: {
+  year: string;
+  round: string;
+  sessionType: string;
+  current: string;
+  drivers: { driver: string; full_name: string }[];
+}) {
+  const navigate = useNavigate();
+  return (
+    <label className="season-select">
+      <GitCompareArrows aria-hidden="true" className="h-3.5 w-3.5" />
+      <span>COMPARE WITH</span>
+      <select
+        value=""
+        onChange={(e) => {
+          if (!e.target.value) return;
+          void navigate({
+            to: "/sessions/$year/$round/$sessionType/compare",
+            params: { year, round, sessionType },
+            search: { a: current, b: e.target.value },
+          });
+        }}
+      >
+        <option value="" disabled>
+          Select driver…
+        </option>
+        {drivers
+          .filter((d) => d.driver !== current)
+          .map((d) => (
+            <option key={d.driver} value={d.driver}>
+              {d.driver} · {d.full_name}
+            </option>
+          ))}
+      </select>
+    </label>
   );
 }
 function Metric({

@@ -1,5 +1,6 @@
 import type {
   ApiErrorBody,
+  CompareResponse,
   HealthResponse,
   SeasonSessionsResponse,
   SeasonStandingsResponse,
@@ -49,4 +50,14 @@ export const api = {
     getJson<SeasonStandingsResponse>(`/seasons/${year}/standings`),
   getSession: (year: number, roundNumber: number, sessionType: SessionType) =>
     getJson<SessionFile>(`/sessions/${year}/${roundNumber}/${sessionType}`),
+  getCompare: (
+    year: number,
+    roundNumber: number,
+    sessionType: SessionType,
+    driverA: string,
+    driverB: string,
+  ) =>
+    getJson<CompareResponse>(
+      `/sessions/${year}/${roundNumber}/${sessionType}/compare?driver_a=${encodeURIComponent(driverA)}&driver_b=${encodeURIComponent(driverB)}`,
+    ),
 };

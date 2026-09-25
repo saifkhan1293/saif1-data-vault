@@ -50,6 +50,22 @@ export function useSession(
   });
 }
 
+export function useCompare(
+  year: number,
+  roundNumber: number,
+  sessionType: SessionType,
+  driverA: string | undefined,
+  driverB: string | undefined,
+) {
+  return useQuery({
+    queryKey: ["compare", year, roundNumber, sessionType, driverA, driverB],
+    queryFn: () =>
+      api.getCompare(year, roundNumber, sessionType, driverA as string, driverB as string),
+    enabled: Boolean(driverA) && Boolean(driverB) && driverA !== driverB,
+    retry: false,
+  });
+}
+
 // ---- pure lookups over an already-fetched session ----
 // None of these fall back to another driver's or another index's record.
 // Missing data returns undefined; the caller decides how to show "missing",
