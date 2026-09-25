@@ -7,42 +7,42 @@ import { useSafeReducedMotion as useReducedMotion } from "@/hooks/use-safe-reduc
 const CarCanvas = lazy(() => import("./CarCanvas"));
 
 // Captions line up with the camera keyframes in car-path.ts (p = 0, .2 ... 1).
-// Labels describe the parts on screen; they make no performance claims.
+// Copy is about what SAIF1 does with race data (see README), with no invented figures.
 const CAPTIONS = [
   {
     at: [0.03, 0.08, 0.18, 0.24],
     n: "01",
-    label: "APPROACH",
-    title: "Every number, traceable.",
-    body: "From the first lap to the flag.",
+    label: "RACE DATA",
+    title: "The working behind every number.",
+    body: "Real race data, analysed once by the backend. Nothing is estimated on the page.",
   },
   {
     at: [0.3, 0.36, 0.44, 0.5],
     n: "02",
-    label: "FRONT WING",
-    title: "Where the air meets the car.",
-    body: "The first surface to touch the airflow.",
+    label: "TYRES",
+    title: "Degradation, stint by stint.",
+    body: "Compound, stint length and the seconds lost per lap, straight from the data.",
   },
   {
     at: [0.52, 0.57, 0.64, 0.7],
     n: "03",
-    label: "ANATOMY",
-    title: "Every part, accounted for.",
-    body: "Pull it apart to see how it fits together.",
+    label: "ANATOMY OF A RACE",
+    title: "Every session, taken apart.",
+    body: "Pace, stints, pit stops and excluded laps. Each one traceable to its source.",
   },
   {
     at: [0.72, 0.77, 0.84, 0.9],
     n: "04",
-    label: "REAR WING · FLOOR",
-    title: "Nothing hidden underneath.",
-    body: "Pace, tyres and strategy, all inspectable.",
+    label: "STRATEGY",
+    title: "Every stop, on the record.",
+    body: "Pit laps, compound changes and the laps left out of the pace, with the reason.",
   },
   {
     at: [0.92, 0.96, 0.99, 1],
     n: "05",
     label: "SAIF1",
-    title: "Deterministic F1 race analysis.",
-    body: "Scroll on to the race archive.",
+    title: "Every number has its evidence.",
+    body: "Open any race below and see where each value comes from.",
   },
 ] as const;
 
