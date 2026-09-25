@@ -1557,11 +1557,3 @@ button {
     font-size: 21px;
   }
 }
-.cmp-block.is-secondary {
-  margin-top: 28px;
-  border-top: 1px solid var(--border);
-  padding-top: 22px;
-}
-.cmp-block.is-secondary .cmp-verdict {
-  font-size: 19px;
-}

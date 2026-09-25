@@ -189,9 +189,7 @@ function CompareBody({
   const { a, b } = data.drivers;
   const definitions = session?.quality_policy_definitions as Record<string, string> | undefined;
   const primary = data.pace.primary_policy;
-  const policies = Object.values(data.pace.policies).sort(
-    (x, y) => Number(y.policy === primary) - Number(x.policy === primary),
-  );
+  const headline = data.pace.policies[primary];
   return (
     <div className="mt-8 grid gap-10">
       <CaveatBanner caveat={data.caveat} />
@@ -201,16 +199,14 @@ function CompareBody({
           <Gauge /> Pace difference
         </h2>
         <div className="panel cmp-policy is-primary mt-4 p-6">
-          {policies.map((p) => (
+          {headline && (
             <PolicyBlock
-              key={p.policy}
-              policy={p}
-              primary={p.policy === primary}
+              policy={headline}
               a={a}
               b={b}
-              description={definitions?.[p.policy]}
+              description={definitions?.[headline.policy]}
             />
-          ))}
+          )}
         </div>
       </section>
 
@@ -247,13 +243,11 @@ function CompareBody({
 
 function PolicyBlock({
   policy,
-  primary,
   a,
   b,
   description,
 }: {
   policy: ComparePolicy;
-  primary: boolean;
   a: CompareDriver;
   b: CompareDriver;
   description: string | undefined;
@@ -262,10 +256,8 @@ function PolicyBlock({
   const fasterMedian = policy.faster_by_median;
   const name = (code: string) => (code === a.driver ? a : b).full_name;
   return (
-    <div className={primary ? "cmp-block" : "cmp-block is-secondary"}>
-      <span className="eyebrow">
-        {primary ? "HEADLINE · MEDIAN" : "STRICTER CHECK · MEDIAN"} · {policyLabel(policy.policy)}
-      </span>
+    <div>
+      <span className="eyebrow">MEDIAN · {policyLabel(policy.policy)}</span>
       {nc ? (
         <div className="cmp-absent mt-4">
           <strong>Not computable</strong>
