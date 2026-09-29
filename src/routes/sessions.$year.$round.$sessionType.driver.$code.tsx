@@ -1,9 +1,16 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, GitCompareArrows, Gauge, TimerReset, Trophy } from "lucide-react";
-import { useSession, useSeasonStandings, getDriver, getCitation } from "@/lib/data-access";
+import {
+  useSession,
+  useSeasonStandings,
+  useClassification,
+  getDriver,
+  getCitation,
+} from "@/lib/data-access";
 import { formatLapTime, formatPitTime, formatPosition } from "@/lib/format";
 import type { SessionType, StandingsRule } from "@/lib/types";
 import { CitationValue } from "@/components/saif1/citation-value";
+import { ClassificationBadge } from "@/components/saif1/classification-badge";
 import { TimingBadge, lapTimingKind } from "@/components/saif1/timing-color";
 import { PageMotion } from "@/components/saif1/page-motion";
 import { LoadingState, ErrorState, NotFoundState } from "@/components/saif1/query-states";
@@ -30,6 +37,7 @@ function DriverPage() {
   const type = sessionType as SessionType;
   const { data: session, isPending, isError, error } = useSession(yearNum, roundNum, type);
   const standings = useSeasonStandings(yearNum);
+  const classification = useClassification(yearNum, roundNum, type);
 
   if (isPending) {
     return (
@@ -82,6 +90,18 @@ function DriverPage() {
             {driver.team} · #{driver.driver_number} · {session.session.year}{" "}
             {session.session.event_name}
           </p>
+          {(() => {
+            const c = classification.data?.drivers.find((x) => x.driver === driver.driver);
+            return c ? (
+              <div className="mt-4">
+                <ClassificationBadge
+                  classification={c.classification}
+                  status={c.status}
+                  reason={c.classification_reason}
+                />
+              </div>
+            ) : null;
+          })()}
         </div>
         <div className="flex flex-col items-end gap-4">
           <strong className="driver-code">{driver.driver}</strong>

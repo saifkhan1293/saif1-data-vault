@@ -81,6 +81,19 @@ export function useIngestStatus() {
   });
 }
 
+export function useClassification(
+  year: number | undefined,
+  roundNumber: number | undefined,
+  sessionType: SessionType | undefined,
+) {
+  return useQuery({
+    queryKey: ["classification", year, roundNumber, sessionType],
+    queryFn: () =>
+      api.getClassification(year as number, roundNumber as number, sessionType as SessionType),
+    enabled: year !== undefined && roundNumber !== undefined && sessionType !== undefined,
+  });
+}
+
 // ---- pure lookups over an already-fetched session ----
 // None of these fall back to another driver's or another index's record.
 // Missing data returns undefined; the caller decides how to show "missing",

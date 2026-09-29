@@ -464,6 +464,8 @@ export type CompareDriver = {
   finish_position: number | null;
   positions_gained: number | null;
   status: string;
+  classification: OfficialClassification;
+  classification_reason: string | null;
   points: number | null;
   laps_completed: number | null;
   pace: Record<string, CompareDriverPace>;
@@ -525,4 +527,42 @@ export type IngestStatus = {
   /** Null only if the status file's own timestamp is missing/unparseable. */
   age_seconds: number | null;
   age: string | null;
+};
+
+// ---- /sessions/{year}/{round}/{type}/classification ----
+// Confirmed against docs/api_contract.md (re-copied 2026-09-29) and the live
+// response. Also present on each driver in the /compare response.
+// classification/classification_reason come from the backend only -- never
+// mapped from `status` client-side (see docs/api_contract.md: "Why derived,
+// never looked up from status", the same string means DNS in one session
+// and DNF in another). Lapped drivers classify as CLASSIFIED, matching F1's
+// own convention -- never rendered as a retirement.
+
+export type OfficialClassification = "DNS" | "DSQ" | "CLASSIFIED" | "DNF";
+
+export type ClassificationDriver = {
+  driver: string;
+  driver_number: string;
+  full_name: string;
+  team: string | null;
+  grid_position: number | null;
+  finish_position: number | null;
+  status: string;
+  points: number | null;
+  laps_completed: number | null;
+  finish_time_s: number | null;
+  classification: OfficialClassification;
+  /** Null for CLASSIFIED and for DSQ; the verbatim status/reason otherwise. */
+  classification_reason: string | null;
+};
+
+export type ClassificationResponse = {
+  session: {
+    year: number;
+    round_number: number;
+    session_type: SessionType;
+    event_name: string;
+    session_date: string;
+  };
+  drivers: ClassificationDriver[];
 };

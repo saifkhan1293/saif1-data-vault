@@ -17,6 +17,7 @@ import { useSafeReducedMotion as useReducedMotion } from "@/hooks/use-safe-reduc
 import {
   useSession,
   useSeasonSessions,
+  useClassification,
   getCitation,
   getPositionChange,
   getSeasonSessionEntry,
@@ -25,6 +26,7 @@ import { getTeamColor } from "@/lib/team-colors";
 import { formatLapTime, formatPitTime, formatPositionsGained, formatPosition } from "@/lib/format";
 import type { SessionType } from "@/lib/types";
 import { CitationValue } from "@/components/saif1/citation-value";
+import { ClassificationBadge } from "@/components/saif1/classification-badge";
 import { TimingBadge, lapTimingKind } from "@/components/saif1/timing-color";
 import { PageMotion } from "@/components/saif1/page-motion";
 import { LoadingState, ErrorState } from "@/components/saif1/query-states";
@@ -61,6 +63,7 @@ function RacePage() {
   const reduced = useReducedMotion();
   const { data: session, isPending, isError, error } = useSession(yearNum, roundNum, type);
   const { data: seasonSessions } = useSeasonSessions(yearNum);
+  const classification = useClassification(yearNum, roundNum, type);
 
   if (isPending) {
     return (
@@ -209,7 +212,18 @@ function RacePage() {
                   ) : (
                     <span className="muted-cell">—</span>
                   )}
-                  <span className="status">{d.status}</span>
+                  {(() => {
+                    const c = classification.data?.drivers.find((x) => x.driver === d.driver);
+                    return c ? (
+                      <ClassificationBadge
+                        classification={c.classification}
+                        status={c.status}
+                        reason={c.classification_reason}
+                      />
+                    ) : (
+                      <span className="status">{d.status}</span>
+                    );
+                  })()}
                 </div>
               );
             })}

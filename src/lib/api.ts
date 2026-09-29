@@ -1,5 +1,6 @@
 import type {
   ApiErrorBody,
+  ClassificationResponse,
   CompareResponse,
   IngestStatus,
   HealthResponse,
@@ -75,4 +76,8 @@ export const api = {
       `/sessions/${year}/${roundNumber}/${sessionType}/compare?driver_a=${encodeURIComponent(driverA)}&driver_b=${encodeURIComponent(driverB)}`,
     ),
   getIngestStatus,
+  getClassification: (year: number, roundNumber: number, sessionType: SessionType) =>
+    getJson<ClassificationResponse>(
+      `/sessions/${year}/${roundNumber}/${sessionType}/classification`,
+    ),
 };

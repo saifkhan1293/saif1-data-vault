@@ -19,6 +19,7 @@ import type {
   SessionType,
 } from "@/lib/types";
 import { CompareCitationValue, policyLabel } from "@/components/saif1/compare/compare-citation";
+import { ClassificationBadge } from "@/components/saif1/classification-badge";
 import { ProgressionChart } from "@/components/saif1/compare/progression-chart";
 import { PageMotion } from "@/components/saif1/page-motion";
 import { LoadingState, ErrorState } from "@/components/saif1/query-states";
@@ -311,12 +312,24 @@ function PolicyBlock({
 function SideBySide({ a, b, primary }: { a: CompareDriver; b: CompareDriver; primary: string }) {
   const pa = a.pace[primary];
   const pb = b.pace[primary];
-  const rows: [string, string, string][] = [
+  const rows: [string, React.ReactNode, React.ReactNode][] = [
     ["Team", a.team ?? "—", b.team ?? "—"],
     ["Grid", formatPosition(a.grid_position), formatPosition(b.grid_position)],
     ["Finish", formatPosition(a.finish_position), formatPosition(b.finish_position)],
     ["Places moved", movement(a.positions_gained), movement(b.positions_gained)],
-    ["Status", a.status, b.status],
+    [
+      "Classification",
+      <ClassificationBadge
+        classification={a.classification}
+        status={a.status}
+        reason={a.classification_reason}
+      />,
+      <ClassificationBadge
+        classification={b.classification}
+        status={b.status}
+        reason={b.classification_reason}
+      />,
+    ],
     [
       "Points",
       a.points === null ? "—" : String(a.points),

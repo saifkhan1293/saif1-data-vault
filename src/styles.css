@@ -449,8 +449,8 @@ button {
 }
 .table-row {
   display: grid;
-  min-width: 790px;
-  grid-template-columns: 64px 1.25fr 1.4fr 70px 90px 100px;
+  min-width: 840px;
+  grid-template-columns: 64px 1.25fr 1.4fr 70px 90px 150px;
   align-items: center;
   border-bottom: 1px solid var(--border);
   background: var(--surface);
@@ -1633,4 +1633,41 @@ button {
 }
 .metric .timing-badge {
   margin-top: 6px;
+}
+
+/* ---- official classification (DNS/DSQ/CLASSIFIED/DNF): a separate, muted
+   register -- never the timing palette (--timing-fastest/--timing-personal-
+   best), which means something specific about lap times only. ---- */
+.classification-badge {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  border-radius: 3px;
+  padding: 3px 7px;
+  font:
+    700 10px "JetBrains Mono Variable",
+    "JetBrains Mono";
+  letter-spacing: 0.04em;
+}
+.classification-badge small {
+  color: var(--muted-foreground);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.classification-badge.is-classified {
+  border: 1px solid var(--border);
+  color: var(--foreground);
+}
+.classification-badge.is-dnf,
+.classification-badge.is-dns {
+  border: 1px solid var(--border);
+  background: color-mix(in oklab, var(--muted-foreground) 10%, transparent);
+  color: var(--muted-foreground);
+}
+.classification-badge.is-dsq {
+  border: 1px dashed color-mix(in oklab, var(--sample) 60%, transparent);
+  background: color-mix(in oklab, var(--sample) 10%, transparent);
+  color: var(--sample);
 }
