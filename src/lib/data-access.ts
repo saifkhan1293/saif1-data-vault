@@ -66,6 +66,21 @@ export function useCompare(
   });
 }
 
+/**
+ * Polls so a long-open tab (the whole point of a status line meant to be
+ * walked past) doesn't keep showing a stale age. null result means
+ * ingestion has never run -- render nothing, not an error.
+ */
+export function useIngestStatus() {
+  return useQuery({
+    queryKey: ["ingest-status"],
+    queryFn: api.getIngestStatus,
+    refetchInterval: 5 * 60 * 1000,
+    refetchOnWindowFocus: true,
+    staleTime: 60 * 1000,
+  });
+}
+
 // ---- pure lookups over an already-fetched session ----
 // None of these fall back to another driver's or another index's record.
 // Missing data returns undefined; the caller decides how to show "missing",

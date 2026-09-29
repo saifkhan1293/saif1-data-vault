@@ -1,6 +1,7 @@
 import type {
   ApiErrorBody,
   CompareResponse,
+  IngestStatus,
   HealthResponse,
   SeasonSessionsResponse,
   SeasonStandingsResponse,
@@ -20,6 +21,19 @@ export class ApiError extends Error {
     this.status = status;
     this.detail = detail;
   }
+}
+
+/**
+ * 404 here means "ingestion has never run" (docs/api_contract.md): a plain
+ * infra fact, not the no_data envelope other 404s use. Callers treat it as
+ * "no status to show" rather than an error.
+ */
+export async function getIngestStatus(): Promise<IngestStatus | null> {
+  if (!BASE_URL) return null;
+  const response = await fetch(`${BASE_URL}/ingest-status`);
+  if (response.status === 404) return null;
+  if (!response.ok) throw new ApiError(response.status, `HTTP ${response.status}`);
+  return response.json() as Promise<IngestStatus>;
 }
 
 async function getJson<T>(path: string): Promise<T> {
@@ -60,4 +74,5 @@ export const api = {
     getJson<CompareResponse>(
       `/sessions/${year}/${roundNumber}/${sessionType}/compare?driver_a=${encodeURIComponent(driverA)}&driver_b=${encodeURIComponent(driverB)}`,
     ),
+  getIngestStatus,
 };

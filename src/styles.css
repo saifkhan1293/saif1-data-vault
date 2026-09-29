@@ -1513,3 +1513,24 @@ button {
     font-size: 21px;
   }
 }
+
+/* ---- ingest status line (footer) ---- */
+.ingest-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+.ingest-status svg {
+  width: 12px;
+  flex: none;
+}
+.ingest-status.is-warm {
+  color: var(--sample);
+}
+.ingest-status.is-stale {
+  color: var(--negative);
+  font-weight: 700;
+}

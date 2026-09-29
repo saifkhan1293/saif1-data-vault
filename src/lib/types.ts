@@ -498,3 +498,31 @@ export type NoDataDetail = {
   reason: "session_not_persisted" | "driver_not_in_session" | "driver_did_not_run";
   driver: string | null;
 };
+
+// ---- /ingest-status ----
+// Confirmed against docs/api_contract.md (re-copied 2026-09-29) and the live
+// response. THIS IS THE STALENESS SIGNAL: a run that failed recently is worse
+// than a healthy run from days ago, so read `outcome` before `age_seconds`.
+// Render `age` verbatim -- never compute elapsed time from `timestamp`.
+
+export type IngestOutcome = "ok" | "failed" | "rate_limited";
+
+export type IngestStatus = {
+  timestamp: string;
+  outcome: IngestOutcome;
+  sessions: {
+    due: number;
+    updated_bookkeeping: number;
+    updated_data: number;
+    unchanged: number;
+    failed: number;
+    still_due: number;
+  };
+  error_summary: string[];
+  data_changed_sessions: string[];
+  fastf1_version: string;
+  methodology_version: string;
+  /** Null only if the status file's own timestamp is missing/unparseable. */
+  age_seconds: number | null;
+  age: string | null;
+};

@@ -2,6 +2,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { IngestStatusLine } from "@/components/saif1/ingest-status-line";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
@@ -57,6 +58,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <b>1</b>
             </span>
             <p>Independent race data analysis.</p>
+            <IngestStatusLine />
           </div>
           <div className="text-right">
             <p>Not affiliated with Formula 1, the FIA, or any team.</p>
