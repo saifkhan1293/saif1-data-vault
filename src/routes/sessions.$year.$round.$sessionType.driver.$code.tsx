@@ -4,6 +4,7 @@ import { useSession, useSeasonStandings, getDriver, getCitation } from "@/lib/da
 import { formatLapTime, formatPitTime, formatPosition } from "@/lib/format";
 import type { SessionType, StandingsRule } from "@/lib/types";
 import { CitationValue } from "@/components/saif1/citation-value";
+import { TimingBadge, lapTimingKind } from "@/components/saif1/timing-color";
 import { PageMotion } from "@/components/saif1/page-motion";
 import { LoadingState, ErrorState, NotFoundState } from "@/components/saif1/query-states";
 
@@ -105,6 +106,17 @@ function DriverPage() {
         )}
         {excludedCite && (
           <Metric label="LAPS USED" value={String(excludedCite.used)} cite={excludedCite} />
+        )}
+        {pace && pace.best_lap_time_s !== null && (
+          <Metric
+            label="BEST LAP"
+            value={formatLapTime(pace.best_lap_time_s)}
+            timing={lapTimingKind({
+              isSessionFastest:
+                session.fastest_lap !== null && session.fastest_lap.driver === driver.driver,
+              hasOwnBestLap: true,
+            })}
+          />
         )}
       </div>
       {seasonRow && coverage && rules && (
@@ -258,22 +270,35 @@ function Metric({
   label,
   value,
   cite,
+  timing,
 }: {
   label: string;
   value: string;
   cite?: ReturnType<typeof getCitation>;
+  timing?: ReturnType<typeof lapTimingKind>;
 }) {
   const content = cite ? (
     <CitationValue label={label} citation={cite}>
       {value}
     </CitationValue>
   ) : (
-    <strong>{value}</strong>
+    <strong
+      className={
+        timing === "fastest"
+          ? "is-timing-fastest"
+          : timing === "personal-best"
+            ? "is-timing-pb"
+            : ""
+      }
+    >
+      {value}
+    </strong>
   );
   return (
     <div className="metric">
       <span>{label}</span>
       {content}
+      {timing && timing !== "none" && <TimingBadge kind={timing} />}
     </div>
   );
 }

@@ -61,6 +61,15 @@
   --tyre-wet: oklch(0.62 0.16 250);
   --caution: oklch(0.72 0.13 90 / 0.18);
   --chart-neutral: oklch(0.7 0.025 286);
+  /*
+   * F1 timing semantics -- NOT brand colours, do not reuse for decoration,
+   * status, or anything that isn't literally a lap time. Session's fastest
+   * lap = purple; a driver's own best lap (anyone else) = green. This is
+   * the sport's own timing-screen convention; nothing else maps to it (see
+   * src/components/saif1/timing-color.tsx for the one place that decides).
+   */
+  --timing-fastest: oklch(0.62 0.24 307);
+  --timing-personal-best: oklch(0.8 0.19 152);
 }
 * {
   box-sizing: border-box;
@@ -1533,4 +1542,96 @@ button {
 .ingest-status.is-stale {
   color: var(--negative);
   font-weight: 700;
+}
+
+/* ---- F1 timing colours: fastest lap (purple) / personal best (green) ---- */
+.fastest-lap-stat {
+  display: flex;
+  flex-direction: column;
+  border-left: 2px solid var(--timing-fastest);
+  padding-left: 14px;
+}
+.fastest-lap-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--timing-fastest);
+}
+.fastest-lap-label svg {
+  width: 12px;
+}
+.fastest-lap-stat strong {
+  margin-top: 4px;
+  color: var(--timing-fastest);
+  font:
+    800 22px "JetBrains Mono Variable",
+    "JetBrains Mono";
+}
+.fastest-lap-stat > span:last-child {
+  margin-top: 2px;
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+.pace-row-head {
+  color: var(--muted-foreground);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+}
+.best-lap {
+  text-align: right;
+  color: var(--foreground);
+}
+.best-lap.is-fastest {
+  position: relative;
+  color: var(--timing-fastest);
+  font-weight: 800;
+}
+.best-lap.is-fastest::before {
+  content: "◆";
+  margin-right: 5px;
+  font-size: 8px;
+  vertical-align: middle;
+}
+.best-lap.is-personal-best {
+  color: var(--timing-personal-best);
+}
+.best-lap.is-personal-best::before {
+  content: "●";
+  margin-right: 5px;
+  font-size: 8px;
+  vertical-align: middle;
+  opacity: 0.85;
+}
+.timing-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 3px;
+  padding: 3px 7px;
+  font:
+    700 9px "JetBrains Mono Variable",
+    "JetBrains Mono";
+  letter-spacing: 0.06em;
+}
+.timing-badge svg {
+  width: 10px;
+}
+.timing-badge.is-fastest {
+  border: 1px solid color-mix(in oklab, var(--timing-fastest) 55%, transparent);
+  background: color-mix(in oklab, var(--timing-fastest) 14%, transparent);
+  color: var(--timing-fastest);
+}
+.timing-badge.is-personal-best {
+  border: 1px solid color-mix(in oklab, var(--timing-personal-best) 50%, transparent);
+  background: color-mix(in oklab, var(--timing-personal-best) 12%, transparent);
+  color: var(--timing-personal-best);
+}
+.metric strong.is-timing-fastest {
+  color: var(--timing-fastest);
+}
+.metric strong.is-timing-pb {
+  color: var(--timing-personal-best);
+}
+.metric .timing-badge {
+  margin-top: 6px;
 }

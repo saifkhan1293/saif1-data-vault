@@ -9,6 +9,7 @@ import {
   Gauge,
   ShieldCheck,
   TimerReset,
+  Trophy as TrophyIcon,
 } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { motion } from "motion/react";
@@ -24,6 +25,7 @@ import { getTeamColor } from "@/lib/team-colors";
 import { formatLapTime, formatPitTime, formatPositionsGained, formatPosition } from "@/lib/format";
 import type { SessionType } from "@/lib/types";
 import { CitationValue } from "@/components/saif1/citation-value";
+import { TimingBadge, lapTimingKind } from "@/components/saif1/timing-color";
 import { PageMotion } from "@/components/saif1/page-motion";
 import { LoadingState, ErrorState } from "@/components/saif1/query-states";
 
@@ -115,12 +117,25 @@ function RacePage() {
               </p>
               <h1 className="display-title mt-2">{session.session.event_name}</h1>
             </div>
-            {totalLaps !== undefined && (
-              <div className="grid grid-cols-2 gap-8">
-                <Stat label="LAPS" value={totalLaps} />
-                <Stat label="SEASON" value={session.session.year} />
-              </div>
-            )}
+            <div className="flex flex-wrap items-end gap-8">
+              {totalLaps !== undefined && (
+                <div className="grid grid-cols-2 gap-8">
+                  <Stat label="LAPS" value={totalLaps} />
+                  <Stat label="SEASON" value={session.session.year} />
+                </div>
+              )}
+              {session.fastest_lap && (
+                <div className="fastest-lap-stat" title="The single fastest lap of the session">
+                  <span className="eyebrow fastest-lap-label">
+                    <TrophyIcon /> FASTEST LAP
+                  </span>
+                  <strong>{formatLapTime(session.fastest_lap.lap_time_s)}</strong>
+                  <span>
+                    {session.fastest_lap.driver} · Lap {session.fastest_lap.lap_number}
+                  </span>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </section>
@@ -246,8 +261,18 @@ function RacePage() {
               </ResponsiveContainer>
             </div>
             <div className="panel divide-y divide-border">
-              {sortedPace.map((p, i) => {
+              <div className="pace-row pace-row-head">
+                <span>DRV</span>
+                <span>MEDIAN</span>
+                <span>BEST LAP</span>
+              </div>
+              {sortedPace.map((p) => {
                 const cite = getCitation(session, p.driver, "representative_race_pace");
+                const kind = lapTimingKind({
+                  isSessionFastest:
+                    session.fastest_lap !== null && session.fastest_lap.driver === p.driver,
+                  hasOwnBestLap: p.best_lap_time_s !== null,
+                });
                 return (
                   <div key={p.driver} className="pace-row">
                     <b>{p.driver}</b>
@@ -258,8 +283,23 @@ function RacePage() {
                     ) : (
                       <span>{formatLapTime(p.median_lap_time_s)}</span>
                     )}
-                    <span className={i === 0 && p.median_lap_time_s !== null ? "fastest" : "gap"}>
-                      {i === 0 && p.median_lap_time_s !== null ? "FASTEST" : ""}
+                    <span
+                      className={
+                        kind === "fastest"
+                          ? "best-lap is-fastest"
+                          : kind === "personal-best"
+                            ? "best-lap is-personal-best"
+                            : "best-lap"
+                      }
+                      title={
+                        kind === "fastest"
+                          ? "Fastest lap of the session"
+                          : kind === "personal-best"
+                            ? `${p.driver}'s own best lap`
+                            : undefined
+                      }
+                    >
+                      {formatLapTime(p.best_lap_time_s)}
                     </span>
                   </div>
                 );
