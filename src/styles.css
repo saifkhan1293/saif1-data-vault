@@ -582,13 +582,6 @@ button {
     600 12px "JetBrains Mono Variable",
     "JetBrains Mono";
 }
-.fastest {
-  color: var(--positive);
-  font-size: 9px;
-}
-.gap {
-  color: var(--muted-foreground);
-}
 .timeline-scroll {
   overflow-x: auto;
   border: 1px solid var(--border);
