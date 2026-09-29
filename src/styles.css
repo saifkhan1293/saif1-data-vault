@@ -70,6 +70,18 @@
    */
   --timing-fastest: oklch(0.62 0.24 307);
   --timing-personal-best: oklch(0.8 0.19 152);
+  /*
+   * Official-classification (STATUS) semantics -- a different vocabulary
+   * from the TIMING pair above and from the brand red (--primary). A
+   * classification is not a lap time: never reuse --timing-fastest or
+   * --timing-personal-best here, and never reuse these two for a lap time.
+   * --status-finished is deliberately MUTED: most driver-rows finish, so a
+   * loud green here would drown the (rarer, meaningful) timing green in the
+   * same views. --status-nonfinish is full strength and a distinct hue from
+   * --primary so DNF/DNS don't read as the brand colour.
+   */
+  --status-finished: oklch(0.66 0.075 145);
+  --status-nonfinish: oklch(0.62 0.23 8);
 }
 * {
   box-sizing: border-box;
@@ -1657,14 +1669,15 @@ button {
   letter-spacing: 0;
 }
 .classification-badge.is-classified {
-  border: 1px solid var(--border);
-  color: var(--foreground);
+  border: 1px solid color-mix(in oklab, var(--status-finished) 40%, var(--border));
+  background: color-mix(in oklab, var(--status-finished) 9%, transparent);
+  color: var(--status-finished);
 }
 .classification-badge.is-dnf,
 .classification-badge.is-dns {
-  border: 1px solid var(--border);
-  background: color-mix(in oklab, var(--muted-foreground) 10%, transparent);
-  color: var(--muted-foreground);
+  border: 1px solid color-mix(in oklab, var(--status-nonfinish) 55%, transparent);
+  background: color-mix(in oklab, var(--status-nonfinish) 12%, transparent);
+  color: var(--status-nonfinish);
 }
 .classification-badge.is-dsq {
   border: 1px dashed color-mix(in oklab, var(--sample) 60%, transparent);

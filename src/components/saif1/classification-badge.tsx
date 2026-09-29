@@ -5,16 +5,25 @@ import type { OfficialClassification } from "@/lib/types";
  * verbatim FastF1 status -- the classification says what happened, the
  * status says why. Neither replaces the other.
  *
- * Deliberately outside the timing palette (--timing-fastest / --timing-
- * personal-best): those mean "session's fastest lap" and "a driver's own
- * best lap" specifically, and a classification is not a lap time. This uses
- * its own muted/grey register so it can never be mistaken for a lap-time
- * colour. Colour is never the only signal: the abbreviation itself is text,
- * and DSQ additionally gets a dashed border.
+ * CLASSIFIED displays as "FINISHED" (plain wording for a visitor); DNS, DSQ
+ * and DNF keep their official abbreviations, which a fan reads instantly.
+ * A Lapped driver still classifies as CLASSIFIED/FINISHED -- distinguished
+ * by its own laps-down/status detail, never by withholding the word.
  *
- * A Lapped driver classifies as CLASSIFIED (a finisher, laps down) -- this
- * never renders "Lapped" as if it were a retirement.
+ * Colour uses the STATUS tokens (--status-finished/--status-nonfinish/
+ * --status-dsq in styles.css), never the TIMING tokens (--timing-fastest /
+ * --timing-personal-best): those mean "session's fastest lap" and "a
+ * driver's own best lap" specifically, and a classification is not a lap
+ * time. Colour is never the only signal: the word itself carries the
+ * meaning, and DSQ additionally gets a dashed border.
  */
+const DISPLAY_LABEL: Record<OfficialClassification, string> = {
+  CLASSIFIED: "FINISHED",
+  DNF: "DNF",
+  DNS: "DNS",
+  DSQ: "DSQ",
+};
+
 export function ClassificationBadge({
   classification,
   status,
@@ -31,7 +40,7 @@ export function ClassificationBadge({
       className={`classification-badge is-${classification.toLowerCase()}`}
       title={classification === "CLASSIFIED" ? status : `${classification} · ${detail}`}
     >
-      <b>{classification}</b>
+      <b>{DISPLAY_LABEL[classification]}</b>
       {showDetail && <small>{detail}</small>}
     </span>
   );
