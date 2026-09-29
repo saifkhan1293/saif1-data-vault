@@ -79,14 +79,13 @@ function Home() {
         <aside className="archive-index">
           <p>01 · RACES</p>
           <h2>
-            <span>RACE</span>
-            <span>ARCHIVE</span>
+            <span>RACE</span> <span>ARCHIVE</span>
           </h2>
           <p className="archive-copy">Every persisted session opens into its evidence trail.</p>
         </aside>
         <div>
           <div className="flex flex-wrap items-end justify-between gap-5">
-            <p className="eyebrow">CIRCUIT ATLAS</p>
+            <p className="eyebrow">CIRCUIT INDEX</p>
             <label className="season-select">
               <span>SEASON</span>
               <select

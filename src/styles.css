@@ -1090,14 +1090,20 @@ button {
   color: var(--primary);
 }
 .archive-index h2 {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.24em;
+  align-items: baseline;
   margin-top: 12px;
   font:
-    800 clamp(34px, 5vw, 58px)/0.94 "Inter Variable",
+    800 clamp(22px, 2.6vw, 32px)/1.05 "Inter Variable",
     "Inter";
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
 }
-.archive-index h2 span:last-child {
+/* Emphasis on the first word, one line -- deliberately not a stacked
+   two-line heading with the second line in red. */
+.archive-index h2 span:first-child {
   color: var(--primary);
 }
 .archive-copy {
