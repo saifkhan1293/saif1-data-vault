@@ -6,7 +6,12 @@ import { useSafeReducedMotion as useReducedMotion } from "@/hooks/use-safe-reduc
 import { useSeasons, useSeasonSessions } from "@/lib/data-access";
 import { formatEventDate } from "@/lib/format";
 import { PageMotion } from "@/components/saif1/page-motion";
-import { CircuitOutline, Marquee, TelemetryBackdrop } from "@/components/saif1/home-motion";
+import {
+  CircuitFlag,
+  CircuitOutline,
+  Marquee,
+  TelemetryBackdrop,
+} from "@/components/saif1/home-motion";
 import { LoadingState, ErrorState } from "@/components/saif1/query-states";
 import { CarStage } from "@/components/saif1/car/CarStage";
 
@@ -141,6 +146,7 @@ function Home() {
                     }}
                     className="race-card"
                   >
+                    <CircuitFlag location={r.location} />
                     <div className="flex items-start justify-between">
                       <span className="round">R{String(r.round_number).padStart(2, "0")}</span>
                     </div>

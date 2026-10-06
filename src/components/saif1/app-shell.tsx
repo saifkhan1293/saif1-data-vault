@@ -67,7 +67,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <a href="https://github.com/julesr0y" target="_blank" rel="noreferrer">
                 ROY Jules
               </a>
-              .
+              . Flags from{" "}
+              <a href="https://github.com/lipis/flag-icons" target="_blank" rel="noreferrer">
+                flag-icons
+              </a>{" "}
+              (MIT).
             </p>
           </div>
         </div>

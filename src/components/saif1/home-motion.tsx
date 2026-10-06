@@ -1,7 +1,11 @@
 import { motion, useInView } from "motion/react";
 import { useSafeReducedMotion as useReducedMotion } from "@/hooks/use-safe-reduced-motion";
 import { useEffect, useRef, useState } from "react";
-import { CIRCUIT_OUTLINE_VIEWBOX, circuitOutlinePaths } from "@/data/circuit-outlines";
+import {
+  CIRCUIT_OUTLINE_VIEWBOX,
+  circuitFlags,
+  circuitOutlinePaths,
+} from "@/data/circuit-outlines";
 
 export function Marquee({ items }: { items: string[] }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -78,5 +82,32 @@ export function CircuitOutline({ location }: { location: string }) {
         <animateMotion dur="2.4s" repeatCount="indefinite" path={d} />
       </circle>
     </svg>
+  );
+}
+
+/**
+ * The flag of the country the VENUE is in, as a heavily darkened card
+ * backdrop. Keyed on `location`, never on the API's `country` (FastF1's
+ * country follows the event name: round 16 says "Bahrain" for a race run in
+ * Malaysia). Purely decorative: alt="" and aria-hidden, no information is
+ * carried -- the location text on the card is what tells a reader where the
+ * race was. A location with no entry renders nothing, like the outline.
+ * Lazy-loaded so only cards that scroll near the viewport fetch their flag.
+ */
+export function CircuitFlag({ location }: { location: string }) {
+  const src = circuitFlags[location.toLowerCase()];
+  if (!src) return null;
+  return (
+    <>
+      <img
+        className="race-flag"
+        src={src}
+        alt=""
+        aria-hidden="true"
+        loading="lazy"
+        decoding="async"
+      />
+      <span className="race-flag-veil" aria-hidden="true" />
+    </>
   );
 }
