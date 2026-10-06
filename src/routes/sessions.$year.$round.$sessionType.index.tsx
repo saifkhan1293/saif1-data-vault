@@ -115,9 +115,7 @@ function RacePage() {
           </div>
           <div className="mt-5 flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div>
-              <p className="text-sm text-muted-foreground">
-                {session.session.location} · {session.session.country}
-              </p>
+              <p className="text-sm text-muted-foreground">{session.session.location}</p>
               <h1 className="display-title mt-2">{session.session.event_name}</h1>
             </div>
             <div className="flex flex-wrap items-end gap-8">

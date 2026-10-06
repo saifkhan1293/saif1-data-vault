@@ -147,7 +147,7 @@ function Home() {
                     <CircuitOutline location={r.location} />
                     <h3>{r.event_name}</h3>
                     <p>
-                      <MapPin /> {r.country}
+                      <MapPin /> {r.location}
                     </p>
                     <div className="race-meta">
                       <span>
