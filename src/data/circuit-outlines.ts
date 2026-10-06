@@ -1,11 +1,12 @@
 /**
  * Circuit outline geometry, traced from real circuit layouts.
  *
- * Source: "F1 Circuits SVG" by ROY Jules (julesr0y), licensed CC BY 4.0.
- * https://github.com/julesr0y/f1-circuits-svg. Path data only, from the
- * "minimal" style folder, current-era layout for each circuit (e.g.
- * Melbourne's post-2022 layout, monaco-6, monza-7). Attribution is also
- * shown in the site footer per the licence's requirements.
+ * Source: "F1 Circuits SVG" by ROY Jules (julesr0y). Path data only,
+ * current-era layout for each circuit (e.g. Melbourne's post-2022 layout,
+ * monaco-6, monza-7). The original repository is no longer available and
+ * its licence can no longer be confirmed, so no licence is named in the code
+ * or the site footer; the footer credits the author by name. Full provenance
+ * and the evidence: docs/circuit-outline-provenance.md.
  *
  * Keyed by the API's `location` field, lowercased -- location is the
  * stable circuit identifier the advisor ruled on: event_name carries
@@ -20,14 +21,9 @@
  * false statement an F1 audience spots instantly, so absence is the only
  * safe fallback for anything not on this list.
  *
- * Provenance note (added with "kuala lumpur"): the upstream repo URL above
- * no longer resolves (GitHub 404 as of 2026-10-06). "kuala lumpur" was taken
- * from a public re-upload of the same data, MisterSix2295/f1-circuits-svg,
- * whose LICENSE file reads MIT, Copyright (c) 2024-2025 ROY Jules -- not CC BY
- * 4.0 as recorded above for the original set. Its geometry was checked against
- * an outline already shipped here (Baku: identical coordinates up to the first
- * arc, which differs only in rounding), so it is the same authored geometry.
- * The licence discrepancy is unresolved; attribution to ROY Jules is unchanged.
+ * "kuala lumpur" was added later, from a public re-upload of the same data
+ * (see the provenance doc above); it is the only outline not taken from the
+ * original repository.
  */
 export const CIRCUIT_OUTLINE_VIEWBOX = "0 0 500 500";
 

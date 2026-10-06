@@ -63,21 +63,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="text-right">
             <p>Not affiliated with Formula 1, the FIA, or any team.</p>
             <p>
-              Circuit outlines from{" "}
-              <a
-                href="https://github.com/julesr0y/f1-circuits-svg"
-                target="_blank"
-                rel="noreferrer"
-              >
-                f1-circuits-svg
-              </a>{" "}
-              by ROY Jules, licensed{" "}
-              <a
-                href="https://creativecommons.org/licenses/by/4.0/"
-                target="_blank"
-                rel="noreferrer"
-              >
-                CC BY 4.0
+              Circuit outlines by{" "}
+              <a href="https://github.com/julesr0y" target="_blank" rel="noreferrer">
+                ROY Jules
               </a>
               .
             </p>
