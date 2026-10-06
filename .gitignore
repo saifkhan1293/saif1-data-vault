@@ -22,3 +22,6 @@ dist-ssr
 # source model or the converted GLB. See scripts/car/README.md.
 .car-work/
 public/models/
+
+# throwaway screen-recording page, not part of the app
+reel/
