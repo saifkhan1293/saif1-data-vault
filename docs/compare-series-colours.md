@@ -46,10 +46,38 @@ Simulated (Machado et al. 2009, severity 1.0). Closest pair among the three seri
 
 The three also differ in lightness (L 0.57, 0.97, 0.78), so they separate in greyscale.
 
-## Known limitation (pre-existing, not introduced here)
+## Driver-code text (the former known limitation, now resolved)
 
-Series 1 is the brand red, which measures **3.70:1** on the panel surface. That passes
-for lines and large text (3:1) but is below 4.5:1 for the small bold driver-code headers
-in the table and strategy columns. It was already so on the two-driver page and was left
-unchanged on purpose, so the two-driver view looks exactly as before. A lighter red used
-only for text would fix it, at the cost of a visible change to that view.
+Series 1 is the brand red, which measures 3.70:1 on the panel: enough for lines and large
+text (3:1) but below 4.5:1 for small bold driver codes. The driver CODE is therefore always
+rendered in the foreground colour with a small swatch (9px square) in the series colour
+carrying identity. The chart LINE keeps the series colour, so the charts are unchanged
+(verified pixel-identical against the previous version for two and three drivers).
+
+| Element                                  | Rendered contrast |
+| ---------------------------------------- | ----------------- |
+| Driver code, table header (13px bold)    | 15.4:1            |
+| Driver code, strategy header (13px bold) | 17.03:1           |
+| Driver code, order list (18px bold)      | 17.03:1           |
+
+## Quiet markers on the compare page
+
+The page carries no caution-coloured panels. Two small, muted markers replace them, and
+neither reuses a timing, status or series colour: both use `--muted-foreground`.
+
+| Marker                        | What it is                                                                                                | Colour                                      | Contrast on the card |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------- | -------------------- |
+| `same car` / `different cars` | Two-word tag per pair, from that pair's `caveat.kind`                                                     | `--muted-foreground`                        | 6.9:1                |
+| `±`                           | Button beside a figure when `median_and_mean_agree` is false (and on the order when the orderings differ) | `--muted-foreground`                        | 6.9:1                |
+| Method line (one per section) | What the tags mean, with the API's full note under "Full note"                                            | `--muted-foreground` on the page background | 7.36:1               |
+
+Measured on the rendered page at 1280px and 390px, text hidden while sampling so only the
+backdrop is read, against the brightest backdrop pixel. All pass the 4.5:1 AA bar for
+normal text.
+
+The `±` is a real button: it is reachable with Tab, opens with Enter or Space or a tap,
+previews on mouse hover, pins on click, and closes with Escape or an outside click. Its
+accessible name states the fact on its own ("The median and the mean disagree on who was
+faster"), and the detail (which driver each statistic favours, and both mean lap times)
+lives in the popover. Its hit area is 24x24px: the WCAG 2.2 AA minimum, but smaller than
+the 44px comfort target.

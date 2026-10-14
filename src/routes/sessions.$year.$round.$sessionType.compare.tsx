@@ -20,6 +20,7 @@ import {
   formatPositionsGained,
 } from "@/lib/format";
 import type {
+  CompareCaveatKind,
   CompareDriver,
   CompareRanking,
   CompareResponse,
@@ -30,8 +31,11 @@ import type {
   SessionType,
 } from "@/lib/types";
 import { CompareCitationValue, policyLabel } from "@/components/saif1/compare/compare-citation";
-import { PairCaveat } from "@/components/saif1/compare/pair-caveat";
+import { MethodNote } from "@/components/saif1/compare/method-note";
+import { PlusMinus } from "@/components/saif1/compare/plus-minus";
+import { SeriesCode } from "@/components/saif1/compare/series-code";
 import { SERIES_COLORS, SLOT_LABELS } from "@/components/saif1/compare/series";
+import { TeamTag } from "@/components/saif1/compare/team-tag";
 import { ClassificationBadge } from "@/components/saif1/classification-badge";
 import { ProgressionChart } from "@/components/saif1/compare/progression-chart";
 import { PageMotion } from "@/components/saif1/page-motion";
@@ -312,9 +316,6 @@ function CompareBody({
             <h2 className="panel-title">
               <Gauge /> Pace difference, pair by pair
             </h2>
-            <p className="mt-2 text-xs text-muted-foreground">
-              Each pair carries its own note: teammates and cross-team pairs mean different things.
-            </p>
             <div className="cmp-pairs mt-4">
               {pairs.map((pair) => {
                 const first = driverByCode(drivers, pair.first);
@@ -333,13 +334,14 @@ function CompareBody({
                       b={second}
                       slots={[drivers.indexOf(first), drivers.indexOf(second)]}
                       tintWinner
+                      kind={pair.caveat.kind}
                       description={definitions?.[policy.policy]}
                     />
-                    <PairCaveat caveat={pair.caveat} scope={`${pair.first} vs ${pair.second}`} />
                   </div>
                 );
               })}
             </div>
+            <MethodNote pairs={pairs} />
           </section>
         </>
       ) : (
@@ -356,10 +358,12 @@ function CompareBody({
                 b={b}
                 slots={[0, 1]}
                 tintWinner={false}
+                kind={only?.caveat.kind}
                 description={definitions?.[headline.policy]}
               />
             )}
           </div>
+          <MethodNote pairs={pairs} />
         </section>
       )}
 
@@ -415,7 +419,11 @@ function RankingSection({
   pairs: ComparePair[];
   policy: string;
 }) {
-  const crossTeam = pairs.find((p) => p.caveat.kind === "different_team");
+  // A three-driver order always spans teams (no team fields three drivers), but
+  // that is the backend's judgement: read it from the pairs, never from teams.
+  const kind: CompareCaveatKind = pairs.some((p) => p.caveat.kind === "different_team")
+    ? "different_team"
+    : "same_team";
   const median = (code: string) =>
     formatLapTime(driverByCode(drivers, code)?.pace[policy]?.median_lap_time_s ?? null);
   const mean = (code: string) =>
@@ -431,12 +439,29 @@ function RankingSection({
         <Gauge /> Order by median lap
       </h2>
       <div className="panel cmp-policy is-primary cmp-ranking mt-4 p-6">
-        <span className="eyebrow">MEDIAN · {policyLabel(policy)}</span>
+        <div className="cmp-eyebrow-row">
+          <span className="eyebrow">MEDIAN · {policyLabel(policy)}</span>
+          {!ranking.median_and_mean_orderings_agree && (
+            <PlusMinus
+              label="The median and the mean order these drivers differently"
+              title="MEDIAN VS MEAN"
+            >
+              <p>The median and the mean put these drivers in a different order.</p>
+              <p>By median: {ranking.by_median.join(" → ")}.</p>
+              <p>By mean: {ranking.by_mean.join(" → ")}.</p>
+              <p>Mean lap times: {ranking.by_mean.map((c) => `${c} ${mean(c)}`).join(", ")}.</p>
+              <p>The median is the representative statistic, so the order shown follows it.</p>
+            </PlusMinus>
+          )}
+        </div>
+        <TeamTag kind={kind} />
         <ol className="cmp-order mt-4">
           {ranking.by_median.map((code, i) => (
             <li key={code}>
               <span className="cmp-order-n">{i + 1}</span>
-              <b style={{ color: SERIES_COLORS[slotOf(code)] }}>{code}</b>
+              <b>
+                <SeriesCode code={code} slot={slotOf(code)} />
+              </b>
               <span className="cmp-order-t">{median(code)}</span>
             </li>
           ))}
@@ -450,17 +475,6 @@ function RankingSection({
             </p>
           </div>
         )}
-        {!ranking.median_and_mean_orderings_agree && (
-          <div className="cmp-disagree mt-4" role="note">
-            <strong>The median and the mean order these drivers differently.</strong>
-            <p>
-              By median: {ranking.by_median.join(" → ")}. By mean: {ranking.by_mean.join(" → ")}.
-              Mean lap times: {ranking.by_mean.map((c) => `${c} ${mean(c)}`).join(", ")}. The median
-              is the representative statistic, so the order above follows it.
-            </p>
-          </div>
-        )}
-        {crossTeam && <PairCaveat caveat={crossTeam.caveat} scope="this order spans teams" />}
       </div>
     </section>
   );
@@ -473,6 +487,7 @@ function PolicyBlock({
   b,
   slots,
   tintWinner,
+  kind,
   description,
 }: {
   eyebrow: string;
@@ -482,6 +497,8 @@ function PolicyBlock({
   slots: [number, number];
   /** Three-driver view only: colour the winner by series so identity carries across pairs. */
   tintWinner: boolean;
+  /** This pair's own caveat.kind: the backend decides same car / different cars. */
+  kind: CompareCaveatKind | undefined;
   description: string | undefined;
 }) {
   const nc = policy.not_computable;
@@ -492,6 +509,11 @@ function PolicyBlock({
   return (
     <div>
       <span className="eyebrow">{eyebrow}</span>
+      {kind && (
+        <div>
+          <TeamTag kind={kind} />
+        </div>
+      )}
       {nc ? (
         <div className="cmp-absent mt-4">
           <strong>Not computable</strong>
@@ -528,30 +550,32 @@ function PolicyBlock({
             >
               {formatMargin(policy.margin_by_median_s)}
             </CompareCitationValue>
+            {policy.median_and_mean_agree === false && (
+              <PlusMinus
+                label="The median and the mean disagree on who was faster"
+                title="MEDIAN VS MEAN"
+              >
+                <p>
+                  On the median, {fasterMedian} was faster. On the mean,{" "}
+                  {policy.faster_by_mean === "level"
+                    ? "they were level"
+                    : `${policy.faster_by_mean ?? "the other driver"} was faster`}
+                  .
+                </p>
+                <p>
+                  Mean lap times: {a.driver}{" "}
+                  {formatLapTime(a.pace[policy.policy]?.mean_lap_time_s ?? null)}, {b.driver}{" "}
+                  {formatLapTime(b.pace[policy.policy]?.mean_lap_time_s ?? null)}.
+                </p>
+                <p>The median is the representative statistic, so the figure shown follows it.</p>
+              </PlusMinus>
+            )}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
             {name(fasterMedian)} had the quicker median lap. Based on{" "}
             {policy.usable_laps[a.driver] ?? "—"} laps for {a.driver} and{" "}
             {policy.usable_laps[b.driver] ?? "—"} for {b.driver}.
           </p>
-          {policy.median_and_mean_agree === false && (
-            <div className="cmp-disagree mt-4" role="note">
-              <strong>The median and the mean disagree.</strong>
-              <p>
-                On the median, {fasterMedian} was faster.
-                {policy.faster_by_mean
-                  ? ` On the mean, ${policy.faster_by_mean === "level" ? "they were level" : `${policy.faster_by_mean} was faster`}.`
-                  : ""}{" "}
-                Mean lap times: {a.driver}{" "}
-                {formatLapTime(a.pace[policy.policy]?.mean_lap_time_s ?? null)}, {b.driver}{" "}
-                {formatLapTime(b.pace[policy.policy]?.mean_lap_time_s ?? null)}. The median is the
-                representative statistic, so it leads.
-              </p>
-            </div>
-          )}
-          {policy.median_and_mean_agree === true && (
-            <p className="mt-3 text-xs text-muted-foreground">The mean lap time agrees.</p>
-          )}
         </>
       ) : (
         <p className="mt-4 text-sm text-muted-foreground">No difference was reported.</p>
@@ -596,8 +620,8 @@ function SideBySide({ drivers, primary }: { drivers: CompareDriver[]; primary: s
       <div className="cmp-row cmp-row-head" style={cols}>
         <span />
         {drivers.map((d, i) => (
-          <span key={d.driver} style={{ color: SERIES_COLORS[i] }}>
-            {d.driver}
+          <span key={d.driver}>
+            <SeriesCode code={d.driver} slot={i} />
           </span>
         ))}
       </div>
@@ -622,8 +646,8 @@ function movement(n: number | null): string {
 function StrategyColumn({ d, slot }: { d: CompareDriver; slot: number }) {
   return (
     <div className="panel p-5">
-      <p className="cmp-col-head" style={{ color: SERIES_COLORS[slot] }}>
-        {d.driver}
+      <p className="cmp-col-head">
+        <SeriesCode code={d.driver} slot={slot} />
       </p>
       <p className="eyebrow mt-3">STINTS · {d.stints.count}</p>
       {d.stints.items.map((s) => (

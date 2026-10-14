@@ -1442,18 +1442,6 @@ button {
   color: var(--muted-foreground);
   font-size: 13px;
 }
-.cmp-disagree {
-  border: 1px solid color-mix(in oklab, var(--sample) 55%, transparent);
-  border-left: 5px solid var(--sample);
-  border-radius: 4px;
-  background: color-mix(in oklab, var(--sample) 9%, transparent);
-  padding: 12px 14px;
-  font-size: 13px;
-  line-height: 1.5;
-}
-.cmp-disagree strong {
-  color: var(--sample);
-}
 .cmp-table {
   overflow-x: auto;
 }
@@ -1779,7 +1767,7 @@ button {
   height: 12px;
 }
 .season-select.is-invalid {
-  border-color: var(--sample);
+  border: 1px dashed var(--foreground);
 }
 .cmp-pairs {
   display: grid;
@@ -1797,40 +1785,6 @@ button {
 }
 .cmp-pair .cmp-verdict {
   font-size: 22px;
-}
-.cmp-pair-caveat {
-  display: flex;
-  gap: 10px;
-  margin-top: auto;
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--muted-foreground);
-  border-radius: 4px;
-  background: var(--elevated);
-  padding: 10px 12px;
-  color: var(--muted-foreground);
-  font-size: 12px;
-  line-height: 1.5;
-}
-.cmp-pair-caveat svg {
-  flex: none;
-  width: 14px;
-  margin-top: 2px;
-}
-.cmp-pair-caveat p {
-  margin-top: 4px;
-}
-.cmp-pair-caveat.is-warning {
-  border-color: color-mix(in oklab, var(--sample) 50%, transparent);
-  border-left: 4px solid var(--sample);
-  background: color-mix(in oklab, var(--sample) 9%, var(--surface));
-  color: var(--foreground);
-}
-.cmp-pair-caveat.is-warning svg,
-.cmp-pair-caveat.is-warning .eyebrow {
-  color: var(--sample);
-}
-.cmp-ranking .cmp-pair-caveat {
-  margin-top: 18px;
 }
 .cmp-order {
   display: grid;
@@ -1861,4 +1815,104 @@ button {
   color: var(--foreground);
   font-size: 14px;
   font-weight: 500;
+}
+
+/* ---- compare: quiet markers (no panels, no caution colour) ---- */
+/* Driver code: foreground text + a small swatch in the series colour. The text
+   always passes AA; the swatch carries identity. The chart line keeps the series
+   colour itself. */
+.cmp-code {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--foreground);
+}
+.cmp-swatch {
+  display: inline-block;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+}
+/* "same car" / "different cars": two words, muted, no icon. */
+.cmp-tag {
+  display: inline-block;
+  margin-top: 6px;
+  color: var(--muted-foreground);
+  font:
+    500 11px "JetBrains Mono Variable",
+    "JetBrains Mono";
+  letter-spacing: 0.04em;
+}
+.cmp-eyebrow-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+/* The small "+/-" that marks a figure the choice of average can change. A real
+   button: Tab reaches it, Enter/Space opens it, a tap opens it. */
+.cmp-pm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  margin-left: 4px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  padding: 0 4px;
+  color: var(--muted-foreground);
+  font:
+    600 14px "JetBrains Mono Variable",
+    "JetBrains Mono";
+  line-height: 1;
+  vertical-align: middle;
+}
+.cmp-pm:hover,
+.cmp-pm[data-state="open"] {
+  border-color: var(--border);
+  color: var(--foreground);
+}
+.cmp-pm-pop {
+  width: min(320px, calc(100vw - 32px));
+}
+.cmp-pm-body {
+  margin-top: 8px;
+  color: var(--foreground);
+  font-size: 12px;
+  line-height: 1.55;
+}
+.cmp-pm-body p + p {
+  margin-top: 6px;
+}
+/* One method line per section, with the server's full note one click away. */
+.cmp-method {
+  margin-top: 14px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1.55;
+}
+.cmp-method b {
+  color: var(--foreground);
+  font-weight: 600;
+}
+.cmp-method summary {
+  display: inline-block;
+  margin-top: 4px;
+  cursor: pointer;
+  color: var(--muted-foreground);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cmp-method summary:hover {
+  color: var(--foreground);
+}
+.cmp-method-full {
+  margin-top: 8px;
+  border-left: 2px solid var(--border);
+  padding-left: 10px;
+}
+.cmp-method-full .cmp-tag {
+  margin-top: 0;
 }

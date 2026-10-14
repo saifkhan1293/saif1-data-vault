@@ -1,7 +1,7 @@
 import * as Popover from "@radix-ui/react-popover";
 import { Braces, X } from "lucide-react";
 import { formatLapTime } from "@/lib/format";
-import { SERIES_COLORS } from "@/components/saif1/compare/series";
+import { SeriesCode } from "@/components/saif1/compare/series-code";
 import type { CompareDriver } from "@/lib/types";
 
 const reasonLabels: Record<string, string> = {
@@ -80,8 +80,8 @@ export function CompareCitationValue({
               const pace = d.pace[policy];
               return (
                 <div key={d.driver}>
-                  <p className="cmp-col-head" style={{ color: SERIES_COLORS[slots[i] ?? i] }}>
-                    {d.driver}
+                  <p className="cmp-col-head">
+                    <SeriesCode code={d.driver} slot={slots[i] ?? i} />
                   </p>
                   {pace ? (
                     <>
