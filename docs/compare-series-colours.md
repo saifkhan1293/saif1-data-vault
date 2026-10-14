@@ -14,8 +14,9 @@ meaning.
 | B    | `--series-2` | `var(--foreground)`, near-white      | Same; unchanged                                     |
 | C    | `--series-3` | `oklch(0.78 0.11 230)`, a light blue | New. Clear of every meaning below                   |
 
-Slot C is also drawn **dashed** in the chart, and every series is named by its driver code
-in the legend, tooltip, table header and strategy header, so colour is never the only signal.
+All three series are solid lines. Every series is named by its driver code in the legend,
+tooltip, table header and strategy header, so colour is never the only signal, and the three
+differ in lightness (L 0.57, 0.97, 0.78), so they also separate in greyscale.
 
 ## What the third colour had to avoid
 

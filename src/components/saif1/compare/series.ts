@@ -10,11 +10,12 @@
  * every meaning above (see docs/compare-series-colours.md for the figures).
  *
  * Colour is never the only signal: every series is also named by its driver
- * code (legend, table header, tooltip), and slot 3 is drawn dashed.
+ * code (legend, table header, tooltip), and the three differ in lightness
+ * (0.57 / 0.97 / 0.78), so they still separate in greyscale.
  */
 export const SERIES_COLORS = ["var(--series-1)", "var(--series-2)", "var(--series-3)"] as const;
 
 /** SVG stroke-dasharray per slot; undefined = solid. */
-export const SERIES_DASH = [undefined, undefined, "7 4"] as const;
+export const SERIES_DASH = [undefined, undefined, undefined] as const;
 
 export const SLOT_LABELS = ["A", "B", "C"] as const;
