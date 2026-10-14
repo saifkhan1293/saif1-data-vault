@@ -5,7 +5,7 @@ const SHORT: Record<CompareCaveatKind, string> = {
   same_team:
     "teammates share a car, but the gap still reflects driver pace and track position, which this method cannot separate.",
   different_team:
-    "a cross-team gap mixes car performance, strategy and track position, which this method cannot separate.",
+    "a cross-team gap compares session outcomes, not driver performance: it mixes car performance, strategy and track position, which this method cannot separate.",
 };
 
 /**

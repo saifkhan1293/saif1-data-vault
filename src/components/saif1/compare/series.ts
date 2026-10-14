@@ -10,8 +10,9 @@
  * every meaning above (see docs/compare-series-colours.md for the figures).
  *
  * Colour is never the only signal: every series is also named by its driver
- * code (legend, table header, tooltip), and the three differ in lightness
- * (0.57 / 0.97 / 0.78), so they still separate in greyscale.
+ * code (legend, table header, tooltip). White against blue is only 1.79:1 in
+ * luminance, so with three drivers the chart also prints each driver's code at
+ * the end of its line (see progression-chart.tsx).
  */
 export const SERIES_COLORS = ["var(--series-1)", "var(--series-2)", "var(--series-3)"] as const;
 

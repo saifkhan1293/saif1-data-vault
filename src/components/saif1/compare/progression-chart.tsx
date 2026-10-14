@@ -1,5 +1,6 @@
 import {
   CartesianGrid,
+  Customized,
   Line,
   LineChart,
   ReferenceLine,
@@ -48,6 +49,69 @@ function buildRows(session: SessionFile, codes: string[]): Row[] {
   return rows;
 }
 
+type AxisMap = Record<string, { scale: (v: number) => number }>;
+
+/**
+ * The driver code at the end of each line: a second, non-colour way to tell
+ * the lines apart (greyscale, colour-vision deficiency, print). Only drawn for
+ * three drivers, where colour alone is weakest: white against the blue measures
+ * just 1.79:1 in luminance. It reads each line's last plotted value and nudges
+ * labels apart so lines that finish close together do not overprint.
+ */
+function EndLabels({
+  xAxisMap,
+  yAxisMap,
+  rows,
+  prefix,
+  codes,
+}: {
+  xAxisMap?: AxisMap;
+  yAxisMap?: AxisMap;
+  rows: Row[];
+  prefix: "pos" | "gap";
+  codes: string[];
+}) {
+  const xs = xAxisMap ? Object.values(xAxisMap)[0]?.scale : undefined;
+  const ys = yAxisMap ? Object.values(yAxisMap)[0]?.scale : undefined;
+  if (!xs || !ys) return null;
+  const pts: { code: string; x: number; y: number }[] = [];
+  for (const code of codes) {
+    for (let i = rows.length - 1; i >= 0; i--) {
+      const row = rows[i];
+      const v = row?.[`${prefix}_${code}`];
+      if (row && typeof v === "number") {
+        pts.push({ code, x: xs(row.lap), y: ys(v) });
+        break;
+      }
+    }
+  }
+  pts.sort((a, b) => a.y - b.y);
+  const MIN_GAP = 13;
+  for (let i = 1; i < pts.length; i++) {
+    const prev = pts[i - 1];
+    const cur = pts[i];
+    if (prev && cur && cur.y - prev.y < MIN_GAP) cur.y = prev.y + MIN_GAP;
+  }
+  return (
+    <g>
+      {pts.map((p) => (
+        <text
+          key={p.code}
+          x={p.x + 7}
+          y={p.y}
+          dy="0.35em"
+          fill="var(--foreground)"
+          fontSize={11}
+          fontWeight={700}
+          fontFamily='"JetBrains Mono Variable", "JetBrains Mono", monospace'
+        >
+          {p.code}
+        </text>
+      ))}
+    </g>
+  );
+}
+
 const tooltipStyle = {
   background: "var(--elevated)",
   border: "1px solid var(--border)",
@@ -84,7 +148,8 @@ export function ProgressionChart({
       />
     )),
   );
-  const margin = { left: 0, right: 16, top: 8, bottom: 0 };
+  const endLabels = drivers.length === 3;
+  const margin = { left: 0, right: endLabels ? 46 : 16, top: 8, bottom: 0 };
   const lines = (prefix: "pos" | "gap", type: "stepAfter" | "monotone") =>
     drivers.map((d, i) => (
       <Line
@@ -133,6 +198,9 @@ export function ProgressionChart({
             <Tooltip contentStyle={tooltipStyle} labelFormatter={(l) => `Lap ${String(l)}`} />
             {stops}
             {lines("pos", "stepAfter")}
+            {endLabels && (
+              <Customized component={<EndLabels rows={rows} prefix="pos" codes={codes} />} />
+            )}
           </LineChart>
         </ResponsiveContainer>
       </div>
@@ -146,6 +214,9 @@ export function ProgressionChart({
             <Tooltip contentStyle={tooltipStyle} labelFormatter={(l) => `Lap ${String(l)}`} />
             {stops}
             {lines("gap", "monotone")}
+            {endLabels && (
+              <Customized component={<EndLabels rows={rows} prefix="gap" codes={codes} />} />
+            )}
           </LineChart>
         </ResponsiveContainer>
       </div>

@@ -14,9 +14,32 @@ meaning.
 | B    | `--series-2` | `var(--foreground)`, near-white      | Same; unchanged                                     |
 | C    | `--series-3` | `oklch(0.78 0.11 230)`, a light blue | New. Clear of every meaning below                   |
 
-All three series are solid lines. Every series is named by its driver code in the legend,
-tooltip, table header and strategy header, so colour is never the only signal, and the three
-differ in lightness (L 0.57, 0.97, 0.78), so they also separate in greyscale.
+All three series are solid lines (the third was dashed at first; solid was preferred).
+Colour alone is **not** a strong enough channel for them, so there is a second one, below.
+
+## Luminance, and why the three-driver chart carries end labels
+
+Relative-luminance contrast between the three line colours, computed from the real tokens:
+
+| Pair                      | Greyscale  | Protan     | Deutan     | Tritan     |
+| ------------------------- | ---------- | ---------- | ---------- | ---------- |
+| A (red) vs B (white)      | 4.58:1     | -          | -          | -          |
+| A (red) vs C (blue)       | 2.56:1     | -          | -          | -          |
+| **B (white) vs C (blue)** | **1.79:1** | **1.64:1** | **1.91:1** | **1.75:1** |
+
+(Under each simulation the worst luminance pair is white vs blue.) 1.79:1 is weak for a
+2px line; hue separates the pair for most colour-vision types, but not for greyscale or
+print. Rebalancing the blue's lightness cannot fix this: red is dark and white is very
+bright, so any blue lands closer to one of them (at L 0.72 the two pairs even out at about
+2.1-2.2:1, still weak, and red-vs-blue drops to 1.58:1 under deuteranopia).
+
+So with three drivers each line also carries its **driver code at its right-hand end**, in
+foreground text. That identifies the line independent of colour, in greyscale and print.
+Labels are nudged apart so lines that finish close together do not overprint. With two
+drivers (red vs white at 4.58:1) the chart is unchanged and has no end labels.
+
+Every series is also named by its driver code in the legend, tooltip, table header and
+strategy header.
 
 ## What the third colour had to avoid
 
