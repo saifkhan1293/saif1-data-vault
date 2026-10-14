@@ -9,18 +9,8 @@ import {
   YAxis,
 } from "recharts";
 import { GAP_DEFINITION } from "@/lib/gap-definition";
-import type { CompareResponse, SessionFile } from "@/lib/types";
-
-const COLOR_A = "var(--primary)";
-const COLOR_B = "var(--foreground)";
-
-type Row = {
-  lap: number;
-  posA: number | null;
-  posB: number | null;
-  gapA: number | null;
-  gapB: number | null;
-};
+import { SERIES_COLORS, SERIES_DASH } from "@/components/saif1/compare/series";
+import type { CompareDriver, SessionFile } from "@/lib/types";
 
 // Element i of a progression array is lap first_lap + i (contract).
 function valueAt(first: number | undefined, arr: (number | null)[] | undefined, lap: number) {
@@ -28,31 +18,32 @@ function valueAt(first: number | undefined, arr: (number | null)[] | undefined, 
   return arr[lap - first] ?? null;
 }
 
+type Row = { lap: number } & Record<string, number | null>;
+
 /**
- * Both drivers' persisted running position and gap-to-leader, lap by lap.
- * These are plots of stored arrays (position_progression, gap_progression);
- * nothing is derived. The index is only used to place a value on its lap.
+ * Every compared driver's persisted running position and gap-to-leader, lap by
+ * lap. These are plots of stored arrays (position_progression,
+ * gap_progression); nothing is derived. The index is only used to place a value
+ * on its lap. Series are keyed by driver code, so two or three drivers is the
+ * same code path.
  */
-function buildRows(session: SessionFile, a: string, b: string): Row[] {
-  const pa = session.position_progression.find((p) => p.driver === a);
-  const pb = session.position_progression.find((p) => p.driver === b);
-  const ga = session.gap_progression.find((g) => g.driver === a);
-  const gb = session.gap_progression.find((g) => g.driver === b);
-  const spans = [pa, pb]
-    .filter((x): x is NonNullable<typeof pa> => x !== undefined)
+function buildRows(session: SessionFile, codes: string[]): Row[] {
+  const pos = codes.map((c) => session.position_progression.find((p) => p.driver === c));
+  const gap = codes.map((c) => session.gap_progression.find((g) => g.driver === c));
+  const spans = pos
+    .filter((x): x is NonNullable<typeof x> => x !== undefined)
     .map((x) => ({ first: x.first_lap, last: x.first_lap + x.positions.length - 1 }));
   if (spans.length === 0) return [];
   const first = Math.min(...spans.map((s) => s.first));
   const last = Math.max(...spans.map((s) => s.last));
   const rows: Row[] = [];
   for (let lap = first; lap <= last; lap++) {
-    rows.push({
-      lap,
-      posA: valueAt(pa?.first_lap, pa?.positions, lap),
-      posB: valueAt(pb?.first_lap, pb?.positions, lap),
-      gapA: valueAt(ga?.first_lap, ga?.gap_leader_s, lap),
-      gapB: valueAt(gb?.first_lap, gb?.gap_leader_s, lap),
+    const row: Row = { lap };
+    codes.forEach((code, i) => {
+      row[`pos_${code}`] = valueAt(pos[i]?.first_lap, pos[i]?.positions, lap);
+      row[`gap_${code}`] = valueAt(gap[i]?.first_lap, gap[i]?.gap_leader_s, lap);
     });
+    rows.push(row);
   }
   return rows;
 }
@@ -66,16 +57,15 @@ const tick = { fill: "var(--muted-foreground)", fontSize: 11 };
 
 export function ProgressionChart({
   session,
-  data,
+  drivers,
   reduced,
 }: {
   session: SessionFile;
-  data: CompareResponse;
+  drivers: CompareDriver[];
   reduced: boolean;
 }) {
-  const a = data.drivers.a;
-  const b = data.drivers.b;
-  const rows = buildRows(session, a.driver, b.driver);
+  const codes = drivers.map((d) => d.driver);
+  const rows = buildRows(session, codes);
   if (rows.length === 0) {
     return (
       <p className="text-sm text-muted-foreground">
@@ -83,28 +73,58 @@ export function ProgressionChart({
       </p>
     );
   }
-  const stops = [
-    ...a.pit_stops.in_laps.map((lap) => ({ lap, color: COLOR_A, key: `a${lap}` })),
-    ...b.pit_stops.in_laps.map((lap) => ({ lap, color: COLOR_B, key: `b${lap}` })),
-  ].map((s) => (
-    <ReferenceLine key={s.key} x={s.lap} stroke={s.color} strokeDasharray="3 4" opacity={0.45} />
-  ));
+  const stops = drivers.flatMap((d, i) =>
+    d.pit_stops.in_laps.map((lap) => (
+      <ReferenceLine
+        key={`${d.driver}-${lap}`}
+        x={lap}
+        stroke={SERIES_COLORS[i]}
+        strokeDasharray="3 4"
+        opacity={0.45}
+      />
+    )),
+  );
   const margin = { left: 0, right: 16, top: 8, bottom: 0 };
+  const lines = (prefix: "pos" | "gap", type: "stepAfter" | "monotone") =>
+    drivers.map((d, i) => (
+      <Line
+        key={d.driver}
+        type={type}
+        dataKey={`${prefix}_${d.driver}`}
+        name={d.driver}
+        stroke={SERIES_COLORS[i]}
+        strokeWidth={2}
+        strokeDasharray={SERIES_DASH[i]}
+        dot={false}
+        connectNulls={false}
+        isAnimationActive={!reduced}
+      />
+    ));
   return (
     <div>
       <div className="cmp-legend">
-        <span>
-          <i style={{ background: COLOR_A }} /> {a.driver}
-        </span>
-        <span>
-          <i style={{ background: COLOR_B }} /> {b.driver}
-        </span>
+        {drivers.map((d, i) => (
+          <span key={d.driver}>
+            <i
+              style={
+                SERIES_DASH[i]
+                  ? {
+                      height: 0,
+                      background: "transparent",
+                      borderTop: `3px dashed ${SERIES_COLORS[i]}`,
+                    }
+                  : { background: SERIES_COLORS[i] }
+              }
+            />{" "}
+            {d.driver}
+          </span>
+        ))}
         <span>
           <i className="is-dash" /> pit-in lap
         </span>
       </div>
       <p className="eyebrow mt-4">RUNNING POSITION</p>
-      <div className="cmp-chart" role="img" aria-label="Running position by lap for both drivers">
+      <div className="cmp-chart" role="img" aria-label="Running position by lap for each driver">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={rows} margin={margin}>
             <CartesianGrid stroke="var(--border)" vertical={false} />
@@ -112,29 +132,12 @@ export function ProgressionChart({
             <YAxis reversed allowDecimals={false} domain={[1, "dataMax"]} tick={tick} width={34} />
             <Tooltip contentStyle={tooltipStyle} labelFormatter={(l) => `Lap ${String(l)}`} />
             {stops}
-            <Line
-              type="stepAfter"
-              dataKey="posA"
-              name={a.driver}
-              stroke={COLOR_A}
-              strokeWidth={2}
-              dot={false}
-              isAnimationActive={!reduced}
-            />
-            <Line
-              type="stepAfter"
-              dataKey="posB"
-              name={b.driver}
-              stroke={COLOR_B}
-              strokeWidth={2}
-              dot={false}
-              isAnimationActive={!reduced}
-            />
+            {lines("pos", "stepAfter")}
           </LineChart>
         </ResponsiveContainer>
       </div>
       <p className="eyebrow mt-6">GAP TO THE LEADER, SECONDS</p>
-      <div className="cmp-chart" role="img" aria-label="Gap to the leader by lap for both drivers">
+      <div className="cmp-chart" role="img" aria-label="Gap to the leader by lap for each driver">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={rows} margin={margin}>
             <CartesianGrid stroke="var(--border)" vertical={false} />
@@ -142,26 +145,7 @@ export function ProgressionChart({
             <YAxis tick={tick} width={34} />
             <Tooltip contentStyle={tooltipStyle} labelFormatter={(l) => `Lap ${String(l)}`} />
             {stops}
-            <Line
-              type="monotone"
-              dataKey="gapA"
-              name={a.driver}
-              stroke={COLOR_A}
-              strokeWidth={2}
-              dot={false}
-              connectNulls={false}
-              isAnimationActive={!reduced}
-            />
-            <Line
-              type="monotone"
-              dataKey="gapB"
-              name={b.driver}
-              stroke={COLOR_B}
-              strokeWidth={2}
-              dot={false}
-              connectNulls={false}
-              isAnimationActive={!reduced}
-            />
+            {lines("gap", "monotone")}
           </LineChart>
         </ResponsiveContainer>
       </div>

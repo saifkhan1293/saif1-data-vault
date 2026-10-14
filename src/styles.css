@@ -82,6 +82,17 @@
    */
   --status-finished: oklch(0.66 0.075 145);
   --status-nonfinish: oklch(0.62 0.23 8);
+  /*
+   * Compare-page SERIES identity (driver A / B / optional C). Says only "the
+   * first/second/third driver you picked" -- separate from TIMING, STATUS and
+   * the caution amber, and none of them reuses one. Slots 1 and 2 are what
+   * the two-driver view has always shown (brand red, foreground white). Slot 3
+   * is a blue clear of every meaning above; figures in
+   * docs/compare-series-colours.md. Never use these for anything but a series.
+   */
+  --series-1: var(--primary);
+  --series-2: var(--foreground);
+  --series-3: oklch(0.78 0.11 230);
 }
 * {
   box-sizing: border-box;
@@ -1470,22 +1481,11 @@ button {
   background: var(--elevated);
 }
 .cmp-col-head,
-.cmp-row-head .cmp-col-a,
-.cmp-row-head .cmp-col-b {
+.cmp-row-head > span {
   font:
     800 13px "JetBrains Mono Variable",
     "JetBrains Mono";
   letter-spacing: 0.08em;
-}
-.cmp-col-a.cmp-col-head,
-.cmp-row-head .cmp-col-a,
-.cmp-col-a .cmp-col-head {
-  color: var(--primary);
-}
-.cmp-col-b.cmp-col-head,
-.cmp-row-head .cmp-col-b,
-.cmp-col-b .cmp-col-head {
-  color: var(--foreground);
 }
 .cmp-citation {
   width: min(560px, calc(100vw - 32px));
@@ -1746,4 +1746,119 @@ button {
 .race-card .circuit-outline circle {
   stroke: var(--foreground);
   stroke-width: 3;
+}
+
+/* ---- compare: optional third driver, per-pair cards, order list ---- */
+.cmp-third {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.cmp-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px dashed var(--border);
+  border-radius: 4px;
+  background: transparent;
+  padding: 8px 12px;
+  color: var(--muted-foreground);
+  font:
+    600 10px "JetBrains Mono Variable",
+    "JetBrains Mono";
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.cmp-add:hover {
+  border-color: var(--foreground);
+  color: var(--foreground);
+}
+.cmp-add svg {
+  width: 12px;
+  height: 12px;
+}
+.season-select.is-invalid {
+  border-color: var(--sample);
+}
+.cmp-pairs {
+  display: grid;
+  gap: 14px;
+}
+@media (min-width: 1024px) {
+  .cmp-pairs {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+.cmp-pair {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.cmp-pair .cmp-verdict {
+  font-size: 22px;
+}
+.cmp-pair-caveat {
+  display: flex;
+  gap: 10px;
+  margin-top: auto;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--muted-foreground);
+  border-radius: 4px;
+  background: var(--elevated);
+  padding: 10px 12px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.cmp-pair-caveat svg {
+  flex: none;
+  width: 14px;
+  margin-top: 2px;
+}
+.cmp-pair-caveat p {
+  margin-top: 4px;
+}
+.cmp-pair-caveat.is-warning {
+  border-color: color-mix(in oklab, var(--sample) 50%, transparent);
+  border-left: 4px solid var(--sample);
+  background: color-mix(in oklab, var(--sample) 9%, var(--surface));
+  color: var(--foreground);
+}
+.cmp-pair-caveat.is-warning svg,
+.cmp-pair-caveat.is-warning .eyebrow {
+  color: var(--sample);
+}
+.cmp-ranking .cmp-pair-caveat {
+  margin-top: 18px;
+}
+.cmp-order {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.cmp-order li {
+  display: grid;
+  grid-template-columns: 28px 64px 1fr;
+  align-items: baseline;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 8px;
+  font:
+    700 18px "JetBrains Mono Variable",
+    "JetBrains Mono";
+}
+.cmp-order li:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.cmp-order-n {
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+.cmp-order-t {
+  color: var(--foreground);
+  font-size: 14px;
+  font-weight: 500;
 }

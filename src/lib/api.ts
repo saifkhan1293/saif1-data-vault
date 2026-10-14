@@ -65,16 +65,25 @@ export const api = {
     getJson<SeasonStandingsResponse>(`/seasons/${year}/standings`),
   getSession: (year: number, roundNumber: number, sessionType: SessionType) =>
     getJson<SessionFile>(`/sessions/${year}/${roundNumber}/${sessionType}`),
+  /**
+   * Two or three drivers, in this order. Sends driver_a, driver_b and (only if
+   * given) driver_c and NOTHING ELSE: the endpoint 422s on any other query
+   * parameter, so no cache-busters or analytics params may ever be added here.
+   */
   getCompare: (
     year: number,
     roundNumber: number,
     sessionType: SessionType,
-    driverA: string,
-    driverB: string,
-  ) =>
-    getJson<CompareResponse>(
-      `/sessions/${year}/${roundNumber}/${sessionType}/compare?driver_a=${encodeURIComponent(driverA)}&driver_b=${encodeURIComponent(driverB)}`,
-    ),
+    drivers: readonly string[],
+  ) => {
+    const params = drivers
+      .slice(0, 3)
+      .map((code, i) => `driver_${"abc"[i]}=${encodeURIComponent(code)}`)
+      .join("&");
+    return getJson<CompareResponse>(
+      `/sessions/${year}/${roundNumber}/${sessionType}/compare?${params}`,
+    );
+  },
   getIngestStatus,
   getClassification: (year: number, roundNumber: number, sessionType: SessionType) =>
     getJson<ClassificationResponse>(

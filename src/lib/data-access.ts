@@ -50,18 +50,23 @@ export function useSession(
   });
 }
 
+/**
+ * `drivers` is the picked codes in slot order (A, B, then the optional C).
+ * Holes are dropped, so an unset C simply means a two-driver request. The
+ * request is held back until there are at least two DISTINCT drivers.
+ */
 export function useCompare(
   year: number,
   roundNumber: number,
   sessionType: SessionType,
-  driverA: string | undefined,
-  driverB: string | undefined,
+  drivers: readonly (string | undefined)[],
 ) {
+  const codes = drivers.filter((d): d is string => Boolean(d));
+  const distinct = new Set(codes).size === codes.length;
   return useQuery({
-    queryKey: ["compare", year, roundNumber, sessionType, driverA, driverB],
-    queryFn: () =>
-      api.getCompare(year, roundNumber, sessionType, driverA as string, driverB as string),
-    enabled: Boolean(driverA) && Boolean(driverB) && driverA !== driverB,
+    queryKey: ["compare", year, roundNumber, sessionType, ...codes],
+    queryFn: () => api.getCompare(year, roundNumber, sessionType, codes),
+    enabled: codes.length >= 2 && distinct,
     retry: false,
   });
 }

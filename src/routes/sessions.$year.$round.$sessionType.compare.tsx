@@ -1,5 +1,14 @@
+import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { AlertTriangle, ArrowLeft, GitCompareArrows, Gauge, TimerReset } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowLeft,
+  GitCompareArrows,
+  Gauge,
+  Plus,
+  TimerReset,
+  X,
+} from "lucide-react";
 import { useSession, useCompare } from "@/lib/data-access";
 import { ApiError } from "@/lib/api";
 import { useSafeReducedMotion as useReducedMotion } from "@/hooks/use-safe-reduced-motion";
@@ -12,26 +21,33 @@ import {
 } from "@/lib/format";
 import type {
   CompareDriver,
+  CompareRanking,
   CompareResponse,
+  ComparePair,
   ComparePolicy,
   NoDataDetail,
   SessionFile,
   SessionType,
 } from "@/lib/types";
 import { CompareCitationValue, policyLabel } from "@/components/saif1/compare/compare-citation";
+import { PairCaveat } from "@/components/saif1/compare/pair-caveat";
+import { SERIES_COLORS, SLOT_LABELS } from "@/components/saif1/compare/series";
 import { ClassificationBadge } from "@/components/saif1/classification-badge";
 import { ProgressionChart } from "@/components/saif1/compare/progression-chart";
 import { PageMotion } from "@/components/saif1/page-motion";
 import { LoadingState, ErrorState } from "@/components/saif1/query-states";
 
-type CompareSearch = { a?: string; b?: string };
+// a and b are the two-driver comparison (unchanged URL shape, so every link
+// made before the third slot existed still works). c is the optional third.
+type CompareSearch = { a?: string; b?: string; c?: string };
 
 export const Route = createFileRoute("/sessions/$year/$round/$sessionType/compare")({
   validateSearch: (search: Record<string, unknown>): CompareSearch => {
     const code = (v: unknown) => (typeof v === "string" && v ? v.toUpperCase() : undefined);
     const a = code(search["a"]);
     const b = code(search["b"]);
-    return { ...(a ? { a } : {}), ...(b ? { b } : {}) };
+    const c = code(search["c"]);
+    return { ...(a ? { a } : {}), ...(b ? { b } : {}), ...(c ? { c } : {}) };
   },
   head: () => ({
     meta: [
@@ -39,7 +55,7 @@ export const Route = createFileRoute("/sessions/$year/$round/$sessionType/compar
       {
         name: "description",
         content:
-          "Compare two drivers in one race: pace, stints, pit stops and lap-by-lap position, with the evidence behind every gap.",
+          "Compare two or three drivers in one race: pace, stints, pit stops and lap-by-lap position, with the evidence behind every gap.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -59,17 +75,32 @@ const noDataMessage = (d: NoDataDetail): string => {
   }
 };
 
-function CompareError({ error }: { error: unknown }) {
+/** The 404 body's named driver, if this error is a refusal that names one. */
+function refusedDriver(error: unknown): NoDataDetail | null {
   if (
     error instanceof ApiError &&
     typeof error.detail === "object" &&
     !Array.isArray(error.detail) &&
     error.detail.status === "no_data"
   ) {
+    return error.detail;
+  }
+  return null;
+}
+
+function CompareError({ error, slots }: { error: unknown; slots: (string | undefined)[] }) {
+  const refusal = refusedDriver(error);
+  if (refusal) {
+    // The API refuses the whole request rather than returning a partial
+    // comparison, so say WHICH driver it could not resolve and in which slot.
+    const slot = refusal.driver ? slots.indexOf(refusal.driver) : -1;
     return (
       <div className="query-state" role="status">
         <AlertTriangle aria-hidden="true" />
-        <span>{noDataMessage(error.detail)}</span>
+        <span>
+          {noDataMessage(refusal)}
+          {slot >= 0 && ` Change driver ${SLOT_LABELS[slot]} to continue.`}
+        </span>
       </div>
     );
   }
@@ -78,18 +109,38 @@ function CompareError({ error }: { error: unknown }) {
 
 function ComparePage() {
   const { year, round, sessionType } = Route.useParams();
-  const { a, b } = Route.useSearch();
+  const { a, b, c } = Route.useSearch();
   const navigate = Route.useNavigate();
   const yearNum = Number(year);
   const roundNum = Number(round);
   const type = sessionType as SessionType;
   const reduced = useReducedMotion();
   const session = useSession(yearNum, roundNum, type);
-  const compare = useCompare(yearNum, roundNum, type, a, b);
-  const same = a !== undefined && a === b;
+  // The third slot is opened deliberately and closed deliberately; the page is
+  // a normal two-driver comparison until someone adds it.
+  const [openingThird, setOpeningThird] = useState(false);
+  const thirdOpen = c !== undefined || openingThird;
+  const slots = [a, b, thirdOpen ? c : undefined];
+  const picked = slots.filter((s): s is string => Boolean(s));
+  const hasDuplicate = new Set(picked).size !== picked.length;
+  const compare = useCompare(yearNum, roundNum, type, slots);
+  const refusal = compare.isError ? refusedDriver(compare.error) : null;
 
-  const pick = (which: "a" | "b", code: string) =>
-    void navigate({ search: (prev: CompareSearch) => ({ ...prev, [which]: code }) });
+  const pick = (slot: 0 | 1 | 2, code: string) =>
+    void navigate({
+      search: (prev: CompareSearch) => ({ ...prev, [(["a", "b", "c"] as const)[slot]]: code }),
+    });
+  const removeThird = () => {
+    setOpeningThird(false);
+    void navigate({
+      search: (prev: CompareSearch) => ({
+        ...(prev.a ? { a: prev.a } : {}),
+        ...(prev.b ? { b: prev.b } : {}),
+      }),
+    });
+  };
+
+  const title = [a ?? "—", b ?? "—", ...(thirdOpen ? [c ?? "—"] : [])];
 
   return (
     <PageMotion className="page-width py-10 pb-20">
@@ -106,24 +157,58 @@ function ComparePage() {
           {compare.data ? ` · ${compare.data.session.year} ${compare.data.session.event_name}` : ""}
         </span>
         <h1 className="display-title mt-4">
-          {a ?? "—"} <span className="text-muted-foreground">vs</span> {b ?? "—"}
+          {title.map((code, i) => (
+            <span key={`${code}-${i}`}>
+              {i > 0 && <span className="text-muted-foreground"> vs </span>}
+              {code}
+            </span>
+          ))}
         </h1>
         {session.data && (
           <div className="cmp-pickers mt-6">
             <DriverSelect
               label="Driver A"
               value={a}
-              other={b}
+              taken={slots}
               session={session.data}
-              onChange={(c) => pick("a", c)}
+              invalid={refusal?.driver === a && a !== undefined}
+              onChange={(code) => pick(0, code)}
             />
             <DriverSelect
               label="Driver B"
               value={b}
-              other={a}
+              taken={slots}
               session={session.data}
-              onChange={(c) => pick("b", c)}
+              invalid={refusal?.driver === b && b !== undefined}
+              onChange={(code) => pick(1, code)}
             />
+            {thirdOpen ? (
+              <div className="cmp-third">
+                <DriverSelect
+                  label="Driver C"
+                  value={c}
+                  taken={slots}
+                  session={session.data}
+                  invalid={refusal?.driver === c && c !== undefined}
+                  onChange={(code) => pick(2, code)}
+                />
+                <button
+                  type="button"
+                  className="cmp-add"
+                  onClick={removeThird}
+                  aria-label="Remove the third driver"
+                >
+                  <X aria-hidden="true" /> Remove
+                </button>
+              </div>
+            ) : (
+              a &&
+              b && (
+                <button type="button" className="cmp-add" onClick={() => setOpeningThird(true)}>
+                  <Plus aria-hidden="true" /> Add a third driver
+                </button>
+              )
+            )}
           </div>
         )}
       </div>
@@ -132,13 +217,17 @@ function ComparePage() {
       {session.isError && <ErrorState error={session.error} label="Couldn't load this session" />}
       {!a || !b ? (
         <p className="mt-8 text-muted-foreground">Pick two drivers to compare in this race.</p>
-      ) : same ? (
-        <p className="mt-8 text-muted-foreground">Pick two different drivers.</p>
+      ) : hasDuplicate ? (
+        <p className="mt-8 text-muted-foreground">Pick different drivers for each slot.</p>
+      ) : thirdOpen && !c ? (
+        <p className="mt-8 text-muted-foreground">
+          Pick a third driver, or remove it to compare the two.
+        </p>
       ) : compare.isPending ? (
         <LoadingState label="Loading comparison…" />
       ) : compare.isError ? (
         <div className="mt-8">
-          <CompareError error={compare.error} />
+          <CompareError error={compare.error} slots={slots} />
         </div>
       ) : (
         <CompareBody data={compare.data} session={session.data} reduced={reduced} />
@@ -150,31 +239,46 @@ function ComparePage() {
 function DriverSelect({
   label,
   value,
-  other,
+  taken,
   session,
+  invalid,
   onChange,
 }: {
   label: string;
   value: string | undefined;
-  other: string | undefined;
+  /** Every slot's current pick; a driver already in another slot is disabled here. */
+  taken: (string | undefined)[];
   session: SessionFile;
+  invalid?: boolean;
   onChange: (code: string) => void;
 }) {
   return (
-    <label className="season-select">
+    <label className={`season-select${invalid ? " is-invalid" : ""}`}>
       <span>{label.toUpperCase()}</span>
-      <select value={value ?? ""} onChange={(e) => onChange(e.target.value)}>
+      <select
+        value={value ?? ""}
+        aria-invalid={invalid ? true : undefined}
+        onChange={(e) => onChange(e.target.value)}
+      >
         <option value="" disabled>
           Select…
         </option>
         {session.drivers.map((d) => (
-          <option key={d.driver} value={d.driver} disabled={d.driver === other}>
+          <option
+            key={d.driver}
+            value={d.driver}
+            disabled={d.driver !== value && taken.includes(d.driver)}
+          >
             {d.driver} · {d.full_name}
           </option>
         ))}
       </select>
     </label>
   );
+}
+
+function driverByCode(drivers: CompareDriver[], code: string): CompareDriver | undefined {
+  return drivers.find((d) => d.driver === code);
 }
 
 function CompareBody({
@@ -186,42 +290,96 @@ function CompareBody({
   session: SessionFile | undefined;
   reduced: boolean;
 }) {
-  const { a, b } = data.drivers;
+  const { drivers, pairs } = data;
   const definitions = session?.quality_policy_definitions as Record<string, string> | undefined;
   const primary = data.pace.primary_policy;
-  const headline = data.pace.policies[primary];
+  const ranking = data.pace.ranking[primary];
+  const three = drivers.length === 3;
+  const only = pairs[0];
+  const a = drivers[0];
+  const b = drivers[1];
+  if (!a || !b) return null;
+  const headline = only?.policies[primary];
+
   return (
     <div className="mt-8 grid gap-10">
-      <section>
-        <h2 className="panel-title">
-          <Gauge /> Pace difference
-        </h2>
-        <div className="panel cmp-policy is-primary mt-4 p-6">
-          {headline && (
-            <PolicyBlock
-              policy={headline}
-              a={a}
-              b={b}
-              description={definitions?.[headline.policy]}
-            />
+      {three ? (
+        <>
+          {ranking && (
+            <RankingSection ranking={ranking} drivers={drivers} pairs={pairs} policy={primary} />
           )}
-        </div>
-      </section>
+          <section>
+            <h2 className="panel-title">
+              <Gauge /> Pace difference, pair by pair
+            </h2>
+            <p className="mt-2 text-xs text-muted-foreground">
+              Each pair carries its own note: teammates and cross-team pairs mean different things.
+            </p>
+            <div className="cmp-pairs mt-4">
+              {pairs.map((pair) => {
+                const first = driverByCode(drivers, pair.first);
+                const second = driverByCode(drivers, pair.second);
+                const policy = pair.policies[primary];
+                if (!first || !second || !policy) return null;
+                return (
+                  <div
+                    className="panel cmp-policy cmp-pair p-5"
+                    key={`${pair.first}-${pair.second}`}
+                  >
+                    <PolicyBlock
+                      eyebrow={`${pair.first} vs ${pair.second}`}
+                      policy={policy}
+                      a={first}
+                      b={second}
+                      slots={[drivers.indexOf(first), drivers.indexOf(second)]}
+                      tintWinner
+                      description={definitions?.[policy.policy]}
+                    />
+                    <PairCaveat caveat={pair.caveat} scope={`${pair.first} vs ${pair.second}`} />
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        </>
+      ) : (
+        <section>
+          <h2 className="panel-title">
+            <Gauge /> Pace difference
+          </h2>
+          <div className="panel cmp-policy is-primary mt-4 p-6">
+            {headline && (
+              <PolicyBlock
+                eyebrow={`MEDIAN · ${policyLabel(headline.policy)}`}
+                policy={headline}
+                a={a}
+                b={b}
+                slots={[0, 1]}
+                tintWinner={false}
+                description={definitions?.[headline.policy]}
+              />
+            )}
+          </div>
+        </section>
+      )}
 
       <section>
         <h2 className="panel-title">
           <GitCompareArrows /> Side by side
         </h2>
-        <SideBySide a={a} b={b} primary={primary} />
+        <SideBySide drivers={drivers} primary={primary} />
       </section>
 
       <section>
         <h2 className="panel-title">
           <TimerReset /> Stints and pit stops
         </h2>
-        <div className="mt-4 grid gap-4 md:grid-cols-2">
-          <StrategyColumn d={a} tone="a" />
-          <StrategyColumn d={b} tone="b" />
+        <div
+          className={`mt-4 grid gap-4 ${three ? "lg:grid-cols-3 md:grid-cols-2" : "md:grid-cols-2"}`}
+        >
+          {drivers.map((d, i) => (
+            <StrategyColumn key={d.driver} d={d} slot={i} />
+          ))}
         </div>
       </section>
 
@@ -229,7 +387,7 @@ function CompareBody({
         <h2 className="panel-title">Lap by lap</h2>
         <div className="panel mt-4 p-5">
           {session ? (
-            <ProgressionChart session={session} data={data} reduced={reduced} />
+            <ProgressionChart session={session} drivers={drivers} reduced={reduced} />
           ) : (
             <LoadingState label="Loading lap-by-lap data…" />
           )}
@@ -239,23 +397,101 @@ function CompareBody({
   );
 }
 
+/**
+ * The backend's ordering of three drivers, shown as given. Three drivers can
+ * never share a team, so this ordering always spans teams and must carry the
+ * different-team caveat: a list that reads like a pace leaderboard without it
+ * is the most misleading thing this page could show. The caveat text is the
+ * server's, taken from a cross-team pair of this same response.
+ */
+function RankingSection({
+  ranking,
+  drivers,
+  pairs,
+  policy,
+}: {
+  ranking: CompareRanking;
+  drivers: CompareDriver[];
+  pairs: ComparePair[];
+  policy: string;
+}) {
+  const crossTeam = pairs.find((p) => p.caveat.kind === "different_team");
+  const median = (code: string) =>
+    formatLapTime(driverByCode(drivers, code)?.pace[policy]?.median_lap_time_s ?? null);
+  const mean = (code: string) =>
+    formatLapTime(driverByCode(drivers, code)?.pace[policy]?.mean_lap_time_s ?? null);
+  const slotOf = (code: string) =>
+    Math.max(
+      0,
+      drivers.findIndex((d) => d.driver === code),
+    );
+  return (
+    <section>
+      <h2 className="panel-title">
+        <Gauge /> Order by median lap
+      </h2>
+      <div className="panel cmp-policy is-primary cmp-ranking mt-4 p-6">
+        <span className="eyebrow">MEDIAN · {policyLabel(policy)}</span>
+        <ol className="cmp-order mt-4">
+          {ranking.by_median.map((code, i) => (
+            <li key={code}>
+              <span className="cmp-order-n">{i + 1}</span>
+              <b style={{ color: SERIES_COLORS[slotOf(code)] }}>{code}</b>
+              <span className="cmp-order-t">{median(code)}</span>
+            </li>
+          ))}
+        </ol>
+        {ranking.not_ranked.length > 0 && (
+          <div className="cmp-absent mt-4">
+            <strong>Not ranked: {ranking.not_ranked.join(", ")}</strong>
+            <p>
+              No usable laps under this policy, so there is no median to place them by. The other
+              drivers are still ordered.
+            </p>
+          </div>
+        )}
+        {!ranking.median_and_mean_orderings_agree && (
+          <div className="cmp-disagree mt-4" role="note">
+            <strong>The median and the mean order these drivers differently.</strong>
+            <p>
+              By median: {ranking.by_median.join(" → ")}. By mean: {ranking.by_mean.join(" → ")}.
+              Mean lap times: {ranking.by_mean.map((c) => `${c} ${mean(c)}`).join(", ")}. The median
+              is the representative statistic, so the order above follows it.
+            </p>
+          </div>
+        )}
+        {crossTeam && <PairCaveat caveat={crossTeam.caveat} scope="this order spans teams" />}
+      </div>
+    </section>
+  );
+}
+
 function PolicyBlock({
+  eyebrow,
   policy,
   a,
   b,
+  slots,
+  tintWinner,
   description,
 }: {
+  eyebrow: string;
   policy: ComparePolicy;
   a: CompareDriver;
   b: CompareDriver;
+  slots: [number, number];
+  /** Three-driver view only: colour the winner by series so identity carries across pairs. */
+  tintWinner: boolean;
   description: string | undefined;
 }) {
   const nc = policy.not_computable;
   const fasterMedian = policy.faster_by_median;
+  const level = fasterMedian === "level";
   const name = (code: string) => (code === a.driver ? a : b).full_name;
+  const winnerSlot = (code: string) => (code === a.driver ? slots[0] : slots[1]);
   return (
     <div>
-      <span className="eyebrow">MEDIAN · {policyLabel(policy.policy)}</span>
+      <span className="eyebrow">{eyebrow}</span>
       {nc ? (
         <div className="cmp-absent mt-4">
           <strong>Not computable</strong>
@@ -265,23 +501,38 @@ function PolicyBlock({
               : `${nc.reason}: ${nc.drivers.join(", ")}`}
           </p>
         </div>
+      ) : level ? (
+        <>
+          <p className="cmp-verdict mt-4">
+            <b>{a.driver}</b> and <b>{b.driver}</b> are level
+          </p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            An exact tie on median lap time. Based on {policy.usable_laps[a.driver] ?? "—"} laps for{" "}
+            {a.driver} and {policy.usable_laps[b.driver] ?? "—"} for {b.driver}.
+          </p>
+        </>
       ) : fasterMedian !== null && policy.margin_by_median_s !== null ? (
         <>
           <p className="cmp-verdict mt-4">
-            <b>{fasterMedian}</b> faster by{" "}
+            <b style={tintWinner ? { color: SERIES_COLORS[winnerSlot(fasterMedian)] } : undefined}>
+              {fasterMedian}
+            </b>{" "}
+            faster by{" "}
             <CompareCitationValue
-              label={`${policyLabel(policy.policy)} · median difference`}
+              label={`${policyLabel(policy.policy)} · ${a.driver} vs ${b.driver} median difference`}
               policy={policy.policy}
               policyDescription={description}
               a={a}
               b={b}
+              slots={slots}
             >
               {formatMargin(policy.margin_by_median_s)}
             </CompareCitationValue>
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
-            {name(fasterMedian)} had the quicker median lap. Based on {policy.usable_laps.a} laps
-            for {a.driver} and {policy.usable_laps.b} for {b.driver}.
+            {name(fasterMedian)} had the quicker median lap. Based on{" "}
+            {policy.usable_laps[a.driver] ?? "—"} laps for {a.driver} and{" "}
+            {policy.usable_laps[b.driver] ?? "—"} for {b.driver}.
           </p>
           {policy.median_and_mean_agree === false && (
             <div className="cmp-disagree mt-4" role="note">
@@ -289,7 +540,7 @@ function PolicyBlock({
               <p>
                 On the median, {fasterMedian} was faster.
                 {policy.faster_by_mean
-                  ? ` On the mean, ${policy.faster_by_mean} was faster.`
+                  ? ` On the mean, ${policy.faster_by_mean === "level" ? "they were level" : `${policy.faster_by_mean} was faster`}.`
                   : ""}{" "}
                 Mean lap times: {a.driver}{" "}
                 {formatLapTime(a.pace[policy.policy]?.mean_lap_time_s ?? null)}, {b.driver}{" "}
@@ -309,60 +560,53 @@ function PolicyBlock({
   );
 }
 
-function SideBySide({ a, b, primary }: { a: CompareDriver; b: CompareDriver; primary: string }) {
-  const pa = a.pace[primary];
-  const pb = b.pace[primary];
-  const rows: [string, React.ReactNode, React.ReactNode][] = [
-    ["Team", a.team ?? "—", b.team ?? "—"],
-    ["Grid", formatPosition(a.grid_position), formatPosition(b.grid_position)],
-    ["Finish", formatPosition(a.finish_position), formatPosition(b.finish_position)],
-    ["Places moved", movement(a.positions_gained), movement(b.positions_gained)],
+function SideBySide({ drivers, primary }: { drivers: CompareDriver[]; primary: string }) {
+  const rows: [string, (d: CompareDriver) => React.ReactNode][] = [
+    ["Team", (d) => d.team ?? "—"],
+    ["Grid", (d) => formatPosition(d.grid_position)],
+    ["Finish", (d) => formatPosition(d.finish_position)],
+    ["Places moved", (d) => movement(d.positions_gained)],
     [
       "Classification",
-      <ClassificationBadge
-        classification={a.classification}
-        status={a.status}
-        reason={a.classification_reason}
-      />,
-      <ClassificationBadge
-        classification={b.classification}
-        status={b.status}
-        reason={b.classification_reason}
-      />,
+      (d) => (
+        <ClassificationBadge
+          classification={d.classification}
+          status={d.status}
+          reason={d.classification_reason}
+        />
+      ),
     ],
-    [
-      "Points",
-      a.points === null ? "—" : String(a.points),
-      b.points === null ? "—" : String(b.points),
-    ],
-    [
-      "Laps completed",
-      a.laps_completed === null ? "—" : String(a.laps_completed),
-      b.laps_completed === null ? "—" : String(b.laps_completed),
-    ],
+    ["Points", (d) => (d.points === null ? "—" : String(d.points))],
+    ["Laps completed", (d) => (d.laps_completed === null ? "—" : String(d.laps_completed))],
     [
       `Median lap · ${policyLabel(primary)}`,
-      formatLapTime(pa?.median_lap_time_s ?? null),
-      formatLapTime(pb?.median_lap_time_s ?? null),
+      (d) => formatLapTime(d.pace[primary]?.median_lap_time_s ?? null),
     ],
     [
       "Usable laps",
-      pa ? `${pa.usable_laps} of ${pa.total_laps}` : "—",
-      pb ? `${pb.usable_laps} of ${pb.total_laps}` : "—",
+      (d) => {
+        const p = d.pace[primary];
+        return p ? `${p.usable_laps} of ${p.total_laps}` : "—";
+      },
     ],
   ];
+  const cols = { gridTemplateColumns: `1.3fr repeat(${drivers.length}, 1fr)` };
   return (
     <div className="panel cmp-table mt-4">
-      <div className="cmp-row cmp-row-head">
+      <div className="cmp-row cmp-row-head" style={cols}>
         <span />
-        <span className="cmp-col-a">{a.driver}</span>
-        <span className="cmp-col-b">{b.driver}</span>
+        {drivers.map((d, i) => (
+          <span key={d.driver} style={{ color: SERIES_COLORS[i] }}>
+            {d.driver}
+          </span>
+        ))}
       </div>
-      {rows.map(([label, va, vb]) => (
-        <div className="cmp-row" key={label}>
+      {rows.map(([label, cell]) => (
+        <div className="cmp-row" key={label} style={cols}>
           <span>{label}</span>
-          <b>{va}</b>
-          <b>{vb}</b>
+          {drivers.map((d) => (
+            <b key={d.driver}>{cell(d)}</b>
+          ))}
         </div>
       ))}
     </div>
@@ -375,10 +619,12 @@ function movement(n: number | null): string {
   return `${n > 0 ? "Gained" : "Lost"} ${formatPositionsGained(n)}`;
 }
 
-function StrategyColumn({ d, tone }: { d: CompareDriver; tone: "a" | "b" }) {
+function StrategyColumn({ d, slot }: { d: CompareDriver; slot: number }) {
   return (
     <div className="panel p-5">
-      <p className={`cmp-col-head cmp-col-${tone}`}>{d.driver}</p>
+      <p className="cmp-col-head" style={{ color: SERIES_COLORS[slot] }}>
+        {d.driver}
+      </p>
       <p className="eyebrow mt-3">STINTS · {d.stints.count}</p>
       {d.stints.items.map((s) => (
         <div className="detail-row" key={s.stint_number}>

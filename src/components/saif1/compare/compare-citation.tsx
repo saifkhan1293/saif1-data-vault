@@ -1,6 +1,7 @@
 import * as Popover from "@radix-ui/react-popover";
 import { Braces, X } from "lucide-react";
 import { formatLapTime } from "@/lib/format";
+import { SERIES_COLORS } from "@/components/saif1/compare/series";
 import type { CompareDriver } from "@/lib/types";
 
 const reasonLabels: Record<string, string> = {
@@ -36,6 +37,7 @@ export function CompareCitationValue({
   policyDescription,
   a,
   b,
+  slots = [0, 1],
 }: {
   children: React.ReactNode;
   label: string;
@@ -43,6 +45,8 @@ export function CompareCitationValue({
   policyDescription: string | undefined;
   a: CompareDriver;
   b: CompareDriver;
+  /** Series slot of each driver (0-2), so a driver keeps its colour in a 3-driver view. */
+  slots?: [number, number];
 }) {
   return (
     <Popover.Root>
@@ -75,8 +79,10 @@ export function CompareCitationValue({
             {[a, b].map((d, i) => {
               const pace = d.pace[policy];
               return (
-                <div key={d.driver} className={i === 0 ? "cmp-col-a" : "cmp-col-b"}>
-                  <p className="cmp-col-head">{d.driver}</p>
+                <div key={d.driver}>
+                  <p className="cmp-col-head" style={{ color: SERIES_COLORS[slots[i] ?? i] }}>
+                    {d.driver}
+                  </p>
                   {pace ? (
                     <>
                       <div className="source-summary">

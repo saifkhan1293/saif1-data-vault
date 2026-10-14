@@ -399,11 +399,19 @@ export type SeasonStandingsResponse = {
   drivers: StandingsDriver[];
 };
 
-// ---- /sessions/{year}/{round}/{type}/compare?driver_a=X&driver_b=Y ----
-// Confirmed against docs/api_contract.md (re-copied 2026-09-25) and the live
-// response (2024 R1 VER/PER same team, VER/HAM different team; 2024 R2 GAS/VER
-// for the real not_computable case). Every delta is computed by the backend;
-// render faster_by_median + margin_by_median_s, never the sign of a difference.
+// ---- /sessions/{year}/{round}/{type}/compare?driver_a=X&driver_b=Y[&driver_c=Z] ----
+// Confirmed against docs/api_contract.md on the backend branch
+// compare-three-drivers (63cded4) and its live responses: 2024 R1 VER/PER/HAM
+// (one same-team pair + two cross-team), 2023 R1 VER/PER/ALO (median and mean
+// ORDER the drivers differently), 2023 R3 LEC/VER/HAM (LEC has no usable laps).
+//
+// BREAKING vs the old two-driver body: there is no a/b slot anywhere. `drivers`
+// is a LIST in requested order; same_team, caveat and the pace numbers live on
+// each entry of `pairs`; usable_laps is keyed by driver code. Two drivers is
+// n=2 of the same shape (one pair). Every delta and every ordering comes from
+// the backend -- the frontend computes nothing, and ranks nothing itself.
+//
+// Render faster_by_median + margin_by_median_s, never the sign of a difference.
 
 export type CompareCaveatKind = "same_team" | "different_team";
 
@@ -417,13 +425,15 @@ export type ComparePolicy = {
   /** A minus B; positive = A slower. Null when not computable. Do not derive who was faster from this. */
   median_difference_s: number | null;
   mean_difference_s: number | null;
+  /** A driver code, "level" (an exact tie), or null when not computable. */
   faster_by_median: string | null;
   faster_by_mean: string | null;
   /** Always positive when present. */
   margin_by_median_s: number | null;
   /** False = the mean points the other way from the median. Null when not computable. */
   median_and_mean_agree: boolean | null;
-  usable_laps: { a: number; b: number };
+  /** Keyed by driver code, e.g. { VER: 51, PER: 52 }. */
+  usable_laps: Record<string, number>;
   not_computable: CompareNotComputable | null;
 };
 
@@ -473,6 +483,34 @@ export type CompareDriver = {
   pit_stops: { count: number; in_laps: number[]; items: ComparePitStop[] };
 };
 
+/**
+ * One pair of the requested drivers. Pairs are (1,2), (1,3), (2,3) over the
+ * requested order; `first` is the earlier-requested driver. same_team and
+ * caveat are PER PAIR and genuinely differ between pairs: never attach one
+ * pair's caveat to another pair's number.
+ */
+export type ComparePair = {
+  first: string;
+  second: string;
+  same_team: boolean;
+  /** Written and chosen by the server; display .text verbatim. */
+  caveat: { kind: CompareCaveatKind; text: string };
+  policies: Record<string, ComparePolicy>;
+};
+
+/**
+ * The backend's own ordering of the drivers, fastest first. Never rebuild this
+ * client-side. When the two orderings disagree the median one is the headline,
+ * and the disagreement is itself the finding.
+ */
+export type CompareRanking = {
+  by_median: string[];
+  by_mean: string[];
+  median_and_mean_orderings_agree: boolean;
+  /** Drivers with no usable laps under this policy: never placed. */
+  not_ranked: string[];
+};
+
 export type CompareResponse = {
   session: {
     year: number;
@@ -481,17 +519,18 @@ export type CompareResponse = {
     event_name: string;
     session_date: string;
   };
-  driver_a: string;
-  driver_b: string;
-  same_team: boolean;
-  caveat: { kind: CompareCaveatKind; text: string };
+  /** The codes asked for, in order (upper-cased by the server). */
+  requested: string[];
+  /** One full block per driver, in `requested` order. */
+  drivers: CompareDriver[];
+  pair_order: string;
+  pairs: ComparePair[];
   pace: {
     primary_policy: string;
     primary_statistic: string;
     sign_convention: string;
-    policies: Record<string, ComparePolicy>;
+    ranking: Record<string, CompareRanking>;
   };
-  drivers: { a: CompareDriver; b: CompareDriver };
 };
 
 /** 404 body for a refused comparison (docs/api_contract.md "Refusals"). */
