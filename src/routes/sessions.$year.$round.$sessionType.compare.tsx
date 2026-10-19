@@ -37,7 +37,7 @@ import { SeriesCode } from "@/components/saif1/compare/series-code";
 import { SLOT_LABELS } from "@/components/saif1/compare/series";
 import { SeriesColorsProvider } from "@/components/saif1/compare/series-context";
 import { lineColors } from "@/lib/team-colors";
-import { CompoundChip } from "@/components/saif1/compare/compound-chip";
+import { CompoundName } from "@/components/saif1/compare/compound-name";
 import { TeamTag } from "@/components/saif1/compare/team-tag";
 import { ClassificationBadge } from "@/components/saif1/classification-badge";
 import { ProgressionChart } from "@/components/saif1/compare/progression-chart";
@@ -646,7 +646,7 @@ function StrategyColumn({ d, slot }: { d: CompareDriver; slot: number }) {
       {d.stints.items.map((s) => (
         <div className="detail-row" key={s.stint_number}>
           <span className="cmp-stint-name">
-            {s.stint_number} <CompoundChip compound={s.compound} />
+            {s.stint_number} <CompoundName compound={s.compound} />
           </span>
           <span>
             L{s.start_lap}–{s.end_lap} · {s.stint_length} laps
@@ -660,10 +660,10 @@ function StrategyColumn({ d, slot }: { d: CompareDriver; slot: number }) {
       {d.pit_stops.items.map((p) => (
         <div className="detail-row" key={p.in_lap}>
           <span className="cmp-pit-name">
-            Lap {p.in_lap} <CompoundChip compound={p.compound_before} />
+            Lap {p.in_lap} <CompoundName compound={p.compound_before} />
             <span aria-hidden="true">→</span>
             {p.compound_after ? (
-              <CompoundChip compound={p.compound_after} />
+              <CompoundName compound={p.compound_after} />
             ) : (
               <span className="text-muted-foreground">no out-lap recorded</span>
             )}

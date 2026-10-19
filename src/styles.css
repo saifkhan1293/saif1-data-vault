@@ -1906,41 +1906,22 @@ button {
   margin-top: 0;
 }
 
-/* ---- tyre compound chip (compare strategy columns). The compound colour is the dot,
-   the border and a faint tint ONLY: the name is always foreground text. ---- */
-.compound-chip {
-  --chip: var(--muted-foreground);
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0 2px;
-  border: 1px solid color-mix(in oklab, var(--chip) 55%, var(--border));
-  border-radius: 999px;
-  background: color-mix(in oklab, var(--chip) 11%, transparent);
-  padding: 2px 8px 2px 6px;
-  color: var(--foreground);
+/* ---- tyre compound name (compare strategy columns): the name in the compound colour,
+   no box. Lightness is floored so every colour reads at 4.5:1 on the panel. ---- */
+.compound-name {
+  --tyre: var(--muted-foreground);
+  margin: 0 3px;
+  color: oklch(from var(--tyre) max(l, 0.68) c h);
   font:
-    600 10px "JetBrains Mono Variable",
+    700 11px "JetBrains Mono Variable",
     "JetBrains Mono";
-  letter-spacing: 0.04em;
-  vertical-align: middle;
+  letter-spacing: 0.05em;
 }
-.compound-chip i {
-  flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--chip);
-}
-/* UNRECOGNIZED (and anything unlisted): dashed grey, hollow ring, never a compound colour. */
-.compound-chip.is-neutral {
-  border: 1px dashed var(--muted-foreground);
-  background: transparent;
+/* UNRECOGNIZED (and anything unlisted): dim italic grey, never a compound colour. */
+.compound-name.is-neutral {
   color: var(--muted-foreground);
-}
-.compound-chip.is-neutral i {
-  background: transparent;
-  box-shadow: inset 0 0 0 1.5px var(--muted-foreground);
+  font-style: italic;
+  font-weight: 500;
 }
 .cmp-stint-name,
 .cmp-pit-name {

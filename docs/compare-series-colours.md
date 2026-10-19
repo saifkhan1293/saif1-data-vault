@@ -8,14 +8,14 @@ frontend never derives a statistic from them. "Same team" comes from the API
 different, 8 borderline.) No other colour-difference scale is used here.
 
 Source: `src/lib/team-colors.ts` (the only team-colour map in the app),
-`compare/compound-chip.tsx`, `compare/progression-chart.tsx`.
+`compare/compound-name.tsx`, `compare/progression-chart.tsx`.
 
 ## Where colour is allowed
 
-| Colour      | Allowed                                                                                                  | Never                                                  |
-| ----------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| Team colour | chart lines, pit-stop lines, shape-bounded swatches (legend bar, `SeriesCode` square, race-table stripe) | running text, tags, badges, chips, borders elsewhere   |
-| Compound    | the dot, the border and a faint tint of a chip                                                           | running text, free-standing words, bars, timing values |
+| Colour      | Allowed                                                                                                  | Never                                                |
+| ----------- | -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| Team colour | chart lines, pit-stop lines, shape-bounded swatches (legend bar, `SeriesCode` square, race-table stripe) | running text, tags, badges, chips, borders elsewhere |
+| Compound    | the compound's own name in the stint and pit rows (user decision, replacing the earlier pill)            | other words, bars, timing values                     |
 
 Names beside a swatch or inside a chip are always `--foreground` text.
 
@@ -208,27 +208,28 @@ crosses another driver's label. Checked at 1280 and 390 px, including three driv
 stopping on one lap (2024 R1 BOT, GAS, HAM). End labels are pushed up off the x-axis
 ticks when their stack would run below the plot.
 
-## Compound chips
+## Compound names
 
-Chips only, never free text. The colour is the dot, a border mixed 55% with `--border`,
-and an 11% tint; the name is `--foreground`. Chips are placed in the strategy columns
-(stint rows and pit rows) with the timing value right-aligned at the far end of the row,
-never touching the chip, and never beside a status badge.
+The user chose plain coloured names over pills: the compound's name is set in the
+compound's colour, with no box, border, tint or dot. This supersedes the earlier
+"chips only, never text" rule for compounds (team colour is unchanged: never text).
+The name always spells the compound, so colour is never the only signal. Colour is
+floored at lightness 0.68 so each reads at 4.5:1 or better on the panel. The timing
+value stays right-aligned at the far end of the row.
 
-| Compound                               | Token           | Dot         | Dot vs surface |
-| -------------------------------------- | --------------- | ----------- | -------------- |
-| SOFT                                   | `--tyre-soft`   | #ea3037     | 4.37           |
-| MEDIUM                                 | `--tyre-medium` | #f4cf00     | 12.11          |
-| HARD                                   | `--tyre-hard`   | #e0e1e6     | 14.13          |
-| INTERMEDIATE                           | `--tyre-inter`  | #1cb657     | 6.90           |
-| WET                                    | `--tyre-wet`    | #2389e2     | 5.08           |
-| UNRECOGNIZED (and any unlisted string) | none            | hollow ring | n/a            |
+| Compound                               | Token           | Colour                              | Name vs surface |
+| -------------------------------------- | --------------- | ----------------------------------- | --------------- |
+| SOFT                                   | `--tyre-soft`   | lifted to L 0.68                    | 5.6 or more     |
+| MEDIUM                                 | `--tyre-medium` | #f4cf00                             | 12.11           |
+| HARD                                   | `--tyre-hard`   | #e0e1e6                             | 14.13           |
+| INTERMEDIATE                           | `--tyre-inter`  | #1cb657                             | 6.90            |
+| WET                                    | `--tyre-wet`    | #2389e2                             | 5.08            |
+| UNRECOGNIZED (and any unlisted string) | none            | dim italic grey, no compound colour | 7.0 or more     |
 
-UNRECOGNIZED uses a dashed grey border, a hollow ring dot, no tint and muted text, so it
-can never be mistaken for a compound. Checked against real data: 2025 R13 ALO vs HUL
-renders it four times (a stint row and a pit row each), at 1280 and 390 px, on two
-different liveries. It stays dashed grey with a hollow ring, unlike every real compound's
-solid dot and tint.
+Three compound colours also mean something else on the page (soft near brand and status
+red, medium the caution amber, intermediate the timing/status green); the name makes
+the meaning unambiguous. UNRECOGNIZED is italic grey so it cannot be read as a
+compound; checked on 2025 R13 ALO vs HUL (stint and pit rows) at 1280 px.
 
 ## One source for team colour
 
