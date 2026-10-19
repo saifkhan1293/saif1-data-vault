@@ -231,6 +231,12 @@ red, medium the caution amber, intermediate the timing/status green); the name m
 the meaning unambiguous. UNRECOGNIZED is italic grey so it cannot be read as a
 compound; checked on 2025 R13 ALO vs HUL (stint and pit rows) at 1280 px.
 
+The race page's pit-stop timeline draws each pit-entry line in the colour of the tyre
+fitted at that stop (`compound_after`), a line shape, not text. A stop with no recorded
+out-lap or an unrecognised compound gets a neutral grey line. The line carries a
+hairline of background colour so a yellow MEDIUM line stays visible on the caution band.
+The strategy tab shows the compound key under the timeline.
+
 ## One source for team colour
 
 `src/lib/team-colors.ts` is the only team-colour map. The race-table stripe reads

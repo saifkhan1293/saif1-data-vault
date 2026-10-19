@@ -55,6 +55,16 @@ const tyreCompoundClass: Record<string, string> = {
   WET: "bg-tyre-wet",
 };
 
+// Pit-entry line colour: the tyre fitted at the stop. A compound we can't name (or no
+// out-lap recorded) gets a neutral grey line, never a compound colour.
+const pitLineColor: Record<string, string> = {
+  SOFT: "var(--tyre-soft)",
+  MEDIUM: "var(--tyre-medium)",
+  HARD: "var(--tyre-hard)",
+  INTERMEDIATE: "var(--tyre-inter)",
+  WET: "var(--tyre-wet)",
+};
+
 function RacePage() {
   const { year, round, sessionType } = Route.useParams();
   const yearNum = Number(year);
@@ -399,7 +409,15 @@ function RacePage() {
                           <span
                             key={p.in_lap}
                             className="pit-marker"
-                            style={{ left: `${((p.in_lap - 1) / totalLaps) * 100}%` }}
+                            style={
+                              {
+                                left: `${((p.in_lap - 1) / totalLaps) * 100}%`,
+                                "--pit":
+                                  (p.compound_after && pitLineColor[p.compound_after]) ||
+                                  "var(--muted-foreground)",
+                              } as React.CSSProperties
+                            }
+                            title={`Fitted at this stop: ${p.compound_after ?? "no out-lap recorded"}`}
                           >
                             <i />L{p.in_lap} · {formatPitTime(p.pit_lane_time_s)}
                           </span>
@@ -415,9 +433,10 @@ function RacePage() {
               <i className="legend-box bg-caution" /> Safety car / VSC / red or yellow flag
             </span>
             <span>
-              <i className="legend-line" /> Pit entry
+              <i className="legend-line" /> Pit entry, coloured by the tyre fitted
             </span>
           </div>
+          <CompoundLegend />
         </Tabs.Content>
 
         <Tabs.Content value="quality" className="tab-content">

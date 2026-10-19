@@ -689,12 +689,14 @@ button {
 }
 .pit-marker i {
   height: 30px;
-  border-left: 2px solid var(--primary);
+  border-left: 2px solid var(--pit, var(--primary));
+  /* a hairline of background keeps the line visible on the caution band */
+  box-shadow: 0 0 0 1px var(--background);
 }
 .legend-line {
   display: inline-block;
   height: 12px;
-  border-left: 2px solid var(--primary);
+  border-left: 2px solid var(--muted-foreground);
 }
 .quality-card {
   padding: 20px;
