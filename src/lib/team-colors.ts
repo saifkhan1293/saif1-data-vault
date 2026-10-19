@@ -9,11 +9,20 @@ import type { ComparePair, CompareDriver } from "@/lib/types";
  * Line colours for the compare chart, from the team LIVERY.
  *
  * Keyed on the persisted team string, exactly as the data spells it (15 distinct
- * strings over 2023-2026; note "Haas F1 Team", "Red Bull Racing" and "RB"). These are
- * my reading of each livery's dominant colour, then adjusted for the dark chart
- * surface; they are NOT official brand hex values and were not checked against any
- * team's brand guide. Audi and Cadillac are deliberately NEUTRAL: their 2026 liveries
- * could not be verified, so no hue is asserted for them.
+ * strings over 2023-2026; note "Haas F1 Team", "Red Bull Racing" and "RB").
+ *
+ * Two values per team, both recorded on purpose:
+ *  - official: the reference identity, the team hex the user supplied. It is NEVER drawn:
+ *    several fail 3:1 against the chart surface (Williams 1.12:1).
+ *  - solo / dark / light: what is drawn. Derived from official by keeping the hue (within
+ *    a few degrees), raising lightness until it clears contrast and, where two teams
+ *    would collide, spreading them by lightness and chroma. Do not "correct" a drawn
+ *    value back to its official hex; the relationship is documented in
+ *    docs/compare-series-colours.md.
+ *  Two deliberate departures on the drawn side: Haas is drawn grey, not its official
+ *  red, because that red collides with Ferrari; Cadillac's pure white is drawn slightly
+ *  off-white so it never reads as UI chrome. An unknown team string gets
+ *  NEUTRAL_FALLBACK (no official value).
  *
  * Livery colour belongs on the chart (lines, pit-stop lines) and in shape-bounded
  * swatches only. It must never become the colour of text, tags, badges or chips
@@ -27,26 +36,26 @@ import type { ComparePair, CompareDriver } from "@/lib/types";
  *    at least 3.2:1 against each other with a distance of 30+ under normal vision
  *    and all three colour-vision types (see docs/compare-series-colours.md).
  *
- * Sister teams (AlphaTauri, RB, Racing Bulls) share one livery across the years.
+ * RB (2024) and Racing Bulls (2025-26) share one livery; AlphaTauri has its own.
  */
-export type Livery = { solo: string; dark: string; light: string };
+export type Livery = { official?: string; solo: string; dark: string; light: string };
 
 const LIVERY: Record<string, Livery> = {
-  "Red Bull Racing": { solo: "#3b89ff", dark: "#146ce5", light: "#bed8ff" },
-  Ferrari: { solo: "#ee1016", dark: "#d8000d", light: "#ffc6be" },
-  Mercedes: { solo: "#00c2c7", dark: "#008387", light: "#70ecf0" },
-  McLaren: { solo: "#d68200", dark: "#a36200", light: "#ffcb96" },
-  "Aston Martin": { solo: "#23ac6a", dark: "#008950", light: "#8befb2" },
-  Alpine: { solo: "#f992c9", dark: "#ac4c82", light: "#ffc1e0" },
-  Williams: { solo: "#2fccfd", dark: "#007fa1", light: "#99e2ff" },
-  "Haas F1 Team": { solo: "#909090", dark: "#737373", light: "#d6d6d6" },
-  "Kick Sauber": { solo: "#84d04e", dark: "#468600", light: "#aaec81" },
-  "Alfa Romeo": { solo: "#d83f68", dark: "#c82e5b", light: "#ffc4cc" },
-  AlphaTauri: { solo: "#7380c8", dark: "#616cb3", light: "#cad3ff" },
-  RB: { solo: "#7380c8", dark: "#616cb3", light: "#cad3ff" },
-  "Racing Bulls": { solo: "#7380c8", dark: "#616cb3", light: "#cad3ff" },
-  Audi: { solo: "#aaaaaa", dark: "#737373", light: "#d6d6d6" },
-  Cadillac: { solo: "#f5f5f5", dark: "#737373", light: "#d6d6d6" },
+  "Red Bull Racing": { official: "#3671c6", solo: "#6086d0", dark: "#4d71b9", light: "#c1d7ff" },
+  Ferrari: { official: "#e80020", solo: "#e72531", dark: "#d70223", light: "#ffc6c0" },
+  Mercedes: { official: "#27f4d2", solo: "#04eabe", dark: "#00876c", light: "#62f3cc" },
+  McLaren: { official: "#ff8000", solo: "#ef8c32", dark: "#ab5b00", light: "#ffc9a2" },
+  "Aston Martin": { official: "#00665e", solo: "#3c9f9a", dark: "#16847f", light: "#98e7e1" },
+  Alpine: { official: "#0090ff", solo: "#59b2fe", dark: "#1177c0", light: "#b4dbff" },
+  Williams: { official: "#041e42", solo: "#a0bff2", dark: "#5774a2", light: "#bfd7ff" },
+  "Haas F1 Team": { official: "#e6002b", solo: "#bbbbbb", dark: "#737373", light: "#d6d6d6" },
+  "Kick Sauber": { official: "#00e701", solo: "#5ad551", dark: "#078c00", light: "#8ef285" },
+  "Alfa Romeo": { official: "#981e32", solo: "#ba4057", dark: "#bc4258", light: "#ffc4c9" },
+  AlphaTauri: { official: "#1e5bc6", solo: "#6595ff", dark: "#3f6bd5", light: "#c2d6ff" },
+  RB: { official: "#6692ff", solo: "#7893fa", dark: "#5369cc", light: "#c7d5ff" },
+  "Racing Bulls": { official: "#6692ff", solo: "#7893fa", dark: "#5369cc", light: "#c7d5ff" },
+  Audi: { official: "#c8ced4", solo: "#a4a4a4", dark: "#737373", light: "#d6d6d6" },
+  Cadillac: { official: "#ffffff", solo: "#f5f5f5", dark: "#737373", light: "#d6d6d6" },
 };
 
 /**

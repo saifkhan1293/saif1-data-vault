@@ -4,96 +4,184 @@ Display only. Every team and compound string is already persisted by the backend
 frontend never derives a statistic from them. "Same team" comes from the API
 (`pairs[].same_team`), never from comparing team strings in the client.
 
-Source: `src/lib/team-colors.ts`, `compound-chip.tsx`, `progression-chart.tsx`.
+Source: `src/lib/team-colors.ts` (the only team-colour map in the app),
+`compare/compound-chip.tsx`, `compare/progression-chart.tsx`.
 
 ## Where colour is allowed
 
-| Colour      | Allowed                                                                               | Never                                                  |
-| ----------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| Team livery | chart lines, pit-stop lines, shape-bounded swatches (legend bar, `SeriesCode` square) | running text, tags, badges, chips, borders elsewhere   |
-| Compound    | the dot, the border and a faint tint of a chip                                        | running text, free-standing words, bars, timing values |
+| Colour      | Allowed                                                                                                  | Never                                                  |
+| ----------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Team colour | chart lines, pit-stop lines, shape-bounded swatches (legend bar, `SeriesCode` square, race-table stripe) | running text, tags, badges, chips, borders elsewhere   |
+| Compound    | the dot, the border and a faint tint of a chip                                                           | running text, free-standing words, bars, timing values |
 
-Names beside a swatch or inside a chip are always `--foreground` text. A scan of the
-rendered compare page (844 text elements over three fixtures, HTML `color` and SVG
-`fill`) found 0 elements whose text colour is a livery or compound colour.
+Names beside a swatch or inside a chip are always `--foreground` text.
 
-## Team colours (15 strings)
+## Official reference and drawn value
 
-Surface: the chart panel, `--surface` = oklch(0.19 0.008 285). Contrast is WCAG
-relative-luminance ratio against it (graphical objects need 3:1).
+Each team has two values. **official** is the reference identity, supplied by the user,
+and is never drawn. **solo / dark / light** is what is drawn. The drawn value keeps the
+official hue (within a few degrees), raises lightness until it clears 3:1 against the
+chart surface (`--surface` = oklch(0.19 0.008 285) = #131317), and where two teams would
+collide is spread by lightness and chroma. Both are recorded so the relationship stays
+auditable: do not "correct" a drawn value back to its official hex.
 
-| Team string     | Solo    | Dark    | Light   | Solo vs surface | Dark | Light |
-| --------------- | ------- | ------- | ------- | --------------- | ---- | ----- |
-| Red Bull Racing | #3b89ff | #146ce5 | #bed8ff | 5.47            | 3.77 | 12.68 |
-| Ferrari         | #ee1016 | #d8000d | #ffc6be | 4.15            | 3.46 | 12.38 |
-| Mercedes        | #00c2c7 | #008387 | #70ecf0 | 8.36            | 4.07 | 13.19 |
-| McLaren         | #d68200 | #a36200 | #ffcb96 | 6.19            | 3.77 | 12.49 |
-| Aston Martin    | #23ac6a | #008950 | #8befb2 | 6.35            | 4.15 | 13.29 |
-| Alpine          | #f992c9 | #ac4c82 | #ffc1e0 | 8.80            | 3.60 | 12.25 |
-| Williams        | #2fccfd | #007fa1 | #99e2ff | 9.85            | 4.01 | 12.92 |
-| Haas F1 Team    | #909090 | #737373 | #d6d6d6 | 5.79            | 3.89 | 12.67 |
-| Kick Sauber     | #84d04e | #468600 | #aaec81 | 9.74            | 4.11 | 13.22 |
-| Alfa Romeo      | #d83f68 | #c82e5b | #ffc4cc | 4.24            | 3.51 | 12.33 |
-| AlphaTauri      | #7380c8 | #616cb3 | #cad3ff | 4.97            | 3.80 | 12.59 |
-| RB              | #7380c8 | #616cb3 | #cad3ff | 4.97            | 3.80 | 12.59 |
-| Racing Bulls    | #7380c8 | #616cb3 | #cad3ff | 4.97            | 3.80 | 12.59 |
-| Audi            | #aaaaaa | #737373 | #d6d6d6 | 7.96            | 3.89 | 12.67 |
-| Cadillac        | #f5f5f5 | #737373 | #d6d6d6 | 16.94           | 3.89 | 12.67 |
+Contrast is the WCAG relative-luminance ratio against the surface.
 
-These are a reading of each team's livery, not official brand values. Audi and Cadillac
-are deliberately neutral because their liveries are unverified; they are not a claim
-about the real cars. AlphaTauri, RB and Racing Bulls share one colour (one lineage).
+| Team string     | Official | Official vs surface | Solo    | vs surface | Dark    | vs surface | Light   | vs surface |
+| --------------- | -------- | ------------------- | ------- | ---------- | ------- | ---------- | ------- | ---------- |
+| Red Bull Racing | #3671c6  | 3.81                | #6086d0 | 5.09       | #4d71b9 | 3.84       | #c1d7ff | 12.66      |
+| Ferrari         | #e80020  | 3.92                | #e72531 | 4.15       | #d70223 | 3.46       | #ffc6c0 | 12.37      |
+| Mercedes        | #27f4d2  | 13.16               | #04eabe | 11.88      | #00876c | 4.11       | #62f3cc | 13.38      |
+| McLaren         | #ff8000  | 7.34                | #ef8c32 | 7.44       | #ab5b00 | 3.73       | #ffc9a2 | 12.46      |
+| Aston Martin    | #00665e  | 2.69                | #3c9f9a | 5.83       | #16847f | 4.07       | #98e7e1 | 13.06      |
+| Alpine          | #0090ff  | 5.66                | #59b2fe | 8.08       | #1177c0 | 3.91       | #b4dbff | 12.75      |
+| Williams        | #041e42  | 1.12                | #a0bff2 | 9.88       | #5774a2 | 3.88       | #bfd7ff | 12.67      |
+| Haas F1 Team    | #e6002b  | 3.87                | #bbbbbb | 9.64       | #737373 | 3.89       | #d6d6d6 | 12.67      |
+| Kick Sauber     | #00e701  | 10.94               | #5ad551 | 9.75       | #078c00 | 4.19       | #8ef285 | 13.38      |
+| Alfa Romeo      | #981e32  | 2.26                | #ba4057 | 3.50       | #bc4258 | 3.58       | #ffc4c9 | 12.34      |
+| AlphaTauri      | #1e5bc6  | 2.96                | #6595ff | 6.40       | #3f6bd5 | 3.78       | #c2d6ff | 12.65      |
+| RB              | #6692ff  | 6.27                | #7893fa | 6.48       | #5369cc | 3.76       | #c7d5ff | 12.61      |
+| Racing Bulls    | #6692ff  | 6.27                | #7893fa | 6.48       | #5369cc | 3.76       | #c7d5ff | 12.61      |
+| Audi            | #c8ced4  | 11.65               | #a4a4a4 | 7.45       | #737373 | 3.89       | #d6d6d6 | 12.67      |
+| Cadillac        | #ffffff  | 18.48               | #f5f5f5 | 16.94      | #737373 | 3.89       | #d6d6d6 | 12.67      |
 
-Haas is grey, Ferrari scarlet and Alfa Romeo crimson. Brand red is never drawn on the
-chart; it appears only in verdict text and icons elsewhere on the page.
+Keys are the persisted strings. The supplied list said "Red Bull" and "Haas" and had no
+"RB"; the keys here are "Red Bull Racing" and "Haas F1 Team", and RB (2024) takes the
+Racing Bulls colour.
 
-**Unseen team string.** `NEUTRAL_FALLBACK` = solo #beb7a8, dark #787266, light #dad5cc,
-a warm stone grey that no listed team uses. It never throws and never borrows another
-team's colour. `liveryFor()` is the only lookup.
+Deliberate departures from a plain hue-preserving lift:
 
-### Cross-team separation
+- **Haas is drawn grey, not its official red (#e6002b).** Official Haas and Ferrari
+  (#e80020) are both red (0.9 apart by the OKLab figure used here; the advisor measured 6.1 with another metric), and both sit near the brand and status reds used
+  elsewhere on the page. Ferrari keeps its red. Haas moves to silver grey (it has carried
+  grey too). Haas's official red is recorded but not drawn.
+- **Cadillac #ffffff is drawn #f5f5f5**, so a line never reads as UI chrome. Audi's
+  official #c8ced4 is near-neutral and is drawn as a mid grey (#a4a4a4) so the 2026 greys
+  (Haas, Audi, Cadillac) differ by lightness.
+- **Williams (#041e42, 1.12:1) is drawn as a pale blue** (#a0bff2, hue 260): it is
+  effectively invisible on the surface otherwise. It reads as light blue, not as navy.
+- Aston Martin, Alfa Romeo and AlphaTauri are lifted until they clear 3:1.
 
-Chosen by a search over every pair of lines that can share one chart in one season
-(solo against solo, and a teammate shade against another team's solo), keeping each team
-inside a recognisable hue/lightness band. OKLab distance x100 (ΔE; about 12 is clearly
-different, 8 borderline).
+An unseen team string gets `NEUTRAL_FALLBACK` = solo #beb7a8, dark #787266, light
+#dad5cc, a warm stone grey no listed team uses. It never throws and never borrows a team
+colour. `liveryFor()` is the only lookup; `getTeamColor()` returns the solo shade.
 
-- Floor: ΔE 8.2 normal vision, 4.8 under the worst of protan/deutan/tritan.
-- Weakest pairs: Mercedes/Williams solo (8.2, CVD 5.4), Audi/Haas (8.5), Alfa Romeo/Ferrari
-  (8.7), Haas pair-dark against Alfa Romeo solo (CVD 4.8), Alfa Romeo/Aston Martin (CVD 4.9).
-- These are close in lightness-hue terms by nature of the liveries, so colour is never the
-  only channel: end labels carry each driver code at the line end, pit stops carry the
-  code, and the legend and card headers pair the swatch with the code.
+## Cross-team separation (every pair)
+
+ΔE is OKLab distance x100 (about 12 is clearly different, 8 borderline). Cells are
+solo against solo; a dot marks two teams that never share a season, so they can never be
+drawn together. Teammate shades against other teams' solos are summarised below the
+matrices.
+
+### Normal vision
+
+|               | Red Bull | Ferrari | Mercedes | McLaren | Aston | Alpine | Williams | Haas | Sauber | Alfa | AlphaT | RB   | Rac.Bulls | Audi | Cadillac |
+| ------------- | -------- | ------- | -------- | ------- | ----- | ------ | -------- | ---- | ------ | ---- | ------ | ---- | --------- | ---- | -------- |
+| **Red Bull**  |          | 30.7    | 29.2     | 29.0    | 12.9  | 12.4   | 18.1     | 20.7 | 32.3   | 24.0 | 7.6    | 7.7  | 7.7       | 15.4 | 36.7     |
+| **Ferrari**   | 30.7     |         | 43.9     | 18.4    | 31.7  | 37.0   | 34.4     | 29.7 | 40.7   | 9.2  | 35.1   | 33.3 | 33.3      | 25.5 | 43.5     |
+| **Mercedes**  | 29.2     | 43.9    |          | 28.5    | 20.6  | 20.6   | 18.0     | 16.6 | 11.9   | 42.3 | 27.8   | 28.0 | 28.0      | 19.7 | 21.0     |
+| **McLaren**   | 29.0     | 18.4    | 28.5     |         | 24.3  | 29.4   | 24.1     | 16.7 | 24.8   | 21.7 | 31.5   | 30.0 | 30.0      | 15.6 | 28.5     |
+| **Aston**     | 12.9     | 31.7    | 20.6     | 24.3    |       | 15.2   | 18.4     | 17.4 | 20.6   | 26.6 | 17.1   | 17.3 | 17.3      | 11.9 | 33.8     |
+| **Alpine**    | 12.4     | 37.0    | 20.6     | 29.4    | 15.2  |        | 8.8      | 15.0 | 27.8   | 32.6 | 7.6    | 8.1  | 8.1       | 14.1 | 26.9     |
+| **Williams**  | 18.1     | 34.4    | 18.0     | 24.1    | 18.4  | 8.8    |          | 8.0  | 25.3   | 32.2 | 14.4   | 13.5 | 13.5      | 11.3 | 18.8     |
+| **Haas**      | 20.7     | 29.7    | 16.6     | 16.7    | 17.4  | 15.0   | 8.0      |      | 20.5   | 28.9 | 19.7   | 18.6 | 18.6      | 7.3  | 17.7     |
+| **Sauber**    | 32.3     | 40.7    | 11.9     | 24.8    | 20.6  | 27.8   | 25.3     | 20.5 |        | ·    | ·      | 33.6 | 33.6      | ·    | ·        |
+| **Alfa**      | 24.0     | 9.2     | 42.3     | 21.7    | 26.6  | 32.6   | 32.2     | 28.9 | ·      |      | 29.4   | ·    | ·         | ·    | ·        |
+| **AlphaT**    | 7.6      | 35.1    | 27.8     | 31.5    | 17.1  | 7.6    | 14.4     | 19.7 | ·      | 29.4 |        | ·    | ·         | ·    | ·        |
+| **RB**        | 7.7      | 33.3    | 28.0     | 30.0    | 17.3  | 8.1    | 13.5     | 18.6 | 33.6   | ·    | ·      |      | ·         | ·    | ·        |
+| **Rac.Bulls** | 7.7      | 33.3    | 28.0     | 30.0    | 17.3  | 8.1    | 13.5     | 18.6 | 33.6   | ·    | ·      | ·    |           | 15.8 | 32.0     |
+| **Audi**      | 15.4     | 25.5    | 19.7     | 15.6    | 11.9  | 14.1   | 11.3     | 7.3  | ·      | ·    | ·      | ·    | 15.8      |      | 25.0     |
+| **Cadillac**  | 36.7     | 43.5    | 21.0     | 28.5    | 33.8  | 26.9   | 18.8     | 17.7 | ·      | ·    | ·      | ·    | 32.0      | 25.0 |          |
+
+### Worst of protan, deutan, tritan
+
+|               | Red Bull | Ferrari | Mercedes | McLaren | Aston | Alpine | Williams | Haas | Sauber | Alfa | AlphaT | RB   | Rac.Bulls | Audi | Cadillac |
+| ------------- | -------- | ------- | -------- | ------- | ----- | ------ | -------- | ---- | ------ | ---- | ------ | ---- | --------- | ---- | -------- |
+| **Red Bull**  |          | 23.5    | 24.1     | 24.2    | 4.2   | 11.5   | 17.7     | 18.8 | 16.7   | 18.0 | 6.8    | 6.5  | 6.5       | 13.7 | 34.6     |
+| **Ferrari**   | 23.5     |         | 23.9     | 13.0    | 13.7  | 27.0   | 26.1     | 20.9 | 16.3   | 5.9  | 28.6   | 27.6 | 27.6      | 15.3 | 37.1     |
+| **Mercedes**  | 24.1     | 23.9    |          | 15.6    | 19.4  | 11.2   | 10.0     | 4.1  | 8.0    | 27.4 | 17.7   | 18.2 | 18.2      | 11.3 | 9.4      |
+| **McLaren**   | 24.2     | 13.0    | 15.6     |         | 13.2  | 26.1   | 22.4     | 14.7 | 4.2    | 17.7 | 28.0   | 27.1 | 27.1      | 13.7 | 26.5     |
+| **Aston**     | 4.2      | 13.7    | 19.4     | 13.2    |       | 10.2   | 15.6     | 11.5 | 13.1   | 10.7 | 4.9    | 5.1  | 5.1       | 4.3  | 29.3     |
+| **Alpine**    | 11.5     | 27.0    | 11.2     | 26.1    | 10.2  |        | 5.9      | 11.6 | 5.4    | 24.8 | 6.5    | 5.8  | 5.8       | 12.7 | 22.8     |
+| **Williams**  | 17.7     | 26.1    | 10.0     | 22.4    | 15.6  | 5.9    |          | 6.8  | 6.7    | 26.6 | 12.4   | 12.0 | 12.0      | 10.2 | 17.2     |
+| **Haas**      | 18.8     | 20.9    | 4.1      | 14.7    | 11.5  | 11.6   | 6.8      |      | 11.6   | 23.7 | 16.1   | 15.0 | 15.0      | 7.3  | 17.7     |
+| **Sauber**    | 16.7     | 16.3    | 8.0      | 4.2     | 13.1  | 5.4    | 6.7      | 11.6 |        | ·    | ·      | 11.2 | 11.2      | ·    | ·        |
+| **Alfa**      | 18.0     | 5.9     | 27.4     | 17.7    | 10.7  | 24.8   | 26.6     | 23.7 | ·      |      | 24.5   | ·    | ·         | ·    | ·        |
+| **AlphaT**    | 6.8      | 28.6    | 17.7     | 28.0    | 4.9   | 6.5    | 12.4     | 16.1 | ·      | 24.5 |        | ·    | ·         | ·    | ·        |
+| **RB**        | 6.5      | 27.6    | 18.2     | 27.1    | 5.1   | 5.8    | 12.0     | 15.0 | 11.2   | ·    | ·      |      | ·         | ·    | ·        |
+| **Rac.Bulls** | 6.5      | 27.6    | 18.2     | 27.1    | 5.1   | 5.8    | 12.0     | 15.0 | 11.2   | ·    | ·      | ·    |           | 10.8 | 30.4     |
+| **Audi**      | 13.7     | 15.3    | 11.3     | 13.7    | 4.3   | 12.7   | 10.2     | 7.3  | ·      | ·    | ·      | ·    | 10.8      |      | 25.0     |
+| **Cadillac**  | 34.6     | 37.1    | 9.4      | 26.5    | 29.3  | 22.8   | 17.2     | 17.7 | ·      | ·    | ·      | ·    | 30.4      | 25.0 |          |
+
+### Floors
+
+- Solo against solo: **ΔE 7.3** normal, **4.1** under the worst CVD type.
+- A teammate shade against another team's solo: **ΔE 7.7** normal, **4.2** CVD.
+- Weakest solo pairs:
+
+- Haas F1 Team / Audi: dE 7.3 normal, 7.3 under the worst CVD type
+- Mercedes / Haas F1 Team: dE 16.6 normal, 4.1 under the worst CVD type
+- Red Bull Racing / Aston Martin: dE 12.9 normal, 4.2 under the worst CVD type
+- Alpine / AlphaTauri: dE 7.6 normal, 6.5 under the worst CVD type
+- Red Bull Racing / AlphaTauri: dE 7.6 normal, 6.8 under the worst CVD type
+- McLaren / Kick Sauber: dE 24.8 normal, 4.2 under the worst CVD type
+- Red Bull Racing / RB: dE 7.7 normal, 6.5 under the worst CVD type
+- Red Bull Racing / Racing Bulls: dE 7.7 normal, 6.5 under the worst CVD type
+
+Worst case for each team's shades against any other team that shares a season:
+
+| Shade                 | Against         | ΔE normal | ΔE worst CVD |
+| --------------------- | --------------- | --------- | ------------ |
+| Red Bull Racing light | Williams        | 7.7       | 7.2          |
+| Ferrari dark          | Alfa Romeo      | 7.8       | 6.5          |
+| Mercedes dark         | Alfa Romeo      | 26.0      | 4.3          |
+| McLaren light         | Mercedes        | 21.1      | 4.4          |
+| Aston Martin light    | Mercedes        | 9.9       | 4.7          |
+| Alpine dark           | Red Bull Racing | 8.0       | 4.3          |
+| Williams dark         | Red Bull Racing | 8.0       | 7.2          |
+| Haas F1 Team light    | Mercedes        | 16.6      | 4.2          |
+| Kick Sauber light     | Mercedes        | 9.7       | 5.5          |
+| Alfa Romeo light      | Mercedes        | 22.9      | 4.8          |
+| AlphaTauri light      | Williams        | 7.8       | 7.2          |
+| RB light              | Williams        | 7.9       | 6.9          |
+| Racing Bulls light    | Williams        | 7.9       | 6.9          |
+| Audi light            | Mercedes        | 16.6      | 4.2          |
+| Cadillac light        | Mercedes        | 16.6      | 4.2          |
+
+This is lower than the previous palette's floor (8.2 normal, 4.8 CVD). The official blues
+(Red Bull, Alpine, Williams, AlphaTauri, Racing Bulls) all sit within 14 degrees of hue,
+so only lightness and a little chroma can separate them. Colour is never the only
+channel: end labels, pit labels, the legend and card headers carry the driver code.
 
 ## Same-team shade rule
 
 When two picked drivers are teammates (from `pair.same_team`), the earlier-requested one
 gets the team's **light** shade, the later one the **dark** shade. Everyone else gets
-**solo**. Both must clear 3:1 against the surface and about 3.2:1 against each other,
-which fixes the shades at roughly L 0.555 (dark) and L 0.875 (light) of the same hue.
-A solo colour can sit anywhere in the band; a pair cannot, hence a separate solo.
+**solo**. Both clear 3:1 against the surface and at least 3.2:1 against each other, which
+fixes the shades at roughly L 0.555 (dark) and L 0.875 (light) of the same hue.
 
-| Team                           | Luminance ratio dark/light | ΔE normal | protan | deutan | tritan |
-| ------------------------------ | -------------------------- | --------- | ------ | ------ | ------ |
-| Red Bull Racing                | 3.36                       | 35        | 33     | 36     | 29     |
-| Ferrari                        | 3.57                       | 36        | 42     | 32     | 32     |
-| **Mercedes**                   | **3.24**                   | **32**    | **33** | **32** | **31** |
-| McLaren                        | 3.31                       | 32        | 33     | 32     | 31     |
-| Aston Martin                   | 3.20                       | 32        | 32     | 32     | 31     |
-| Alpine                         | 3.40                       | 33        | 35     | 32     | 32     |
-| Williams                       | 3.22                       | 32        | 31     | 32     | 30     |
-| Haas F1 Team                   | 3.26                       | 32        | 32     | 32     | 32     |
-| Kick Sauber                    | 3.22                       | 32        | 32     | 32     | 32     |
-| Alfa Romeo                     | 3.51                       | 34        | 39     | 31     | 34     |
-| AlphaTauri / RB / Racing Bulls | 3.31                       | 32        | 32     | 33     | 32     |
-| Audi                           | 3.26                       | 32        | 32     | 32     | 32     |
-| Cadillac                       | 3.26                       | 32        | 32     | 32     | 32     |
+| Team            | Luminance ratio dark/light | ΔE normal | protan | deutan | tritan |
+| --------------- | -------------------------- | --------- | ------ | ------ | ------ |
+| Red Bull Racing | 3.30                       | 33        | 32     | 33     | 33     |
+| Ferrari         | 3.57                       | 36        | 42     | 32     | 32     |
+| Mercedes        | 3.25                       | 32        | 33     | 32     | 31     |
+| McLaren         | 3.34                       | 32        | 35     | 32     | 31     |
+| Aston Martin    | 3.21                       | 32        | 32     | 32     | 31     |
+| Alpine          | 3.26                       | 33        | 31     | 34     | 30     |
+| Williams        | 3.27                       | 32        | 32     | 32     | 32     |
+| Haas F1 Team    | 3.26                       | 32        | 32     | 32     | 32     |
+| Kick Sauber     | 3.20                       | 32        | 32     | 32     | 32     |
+| Alfa Romeo      | 3.45                       | 33        | 37     | 31     | 33     |
+| AlphaTauri      | 3.35                       | 34        | 33     | 35     | 31     |
+| RB              | 3.36                       | 33        | 33     | 35     | 33     |
+| Racing Bulls    | 3.36                       | 33        | 33     | 35     | 33     |
+| Audi            | 3.26                       | 32        | 32     | 32     | 32     |
+| Cadillac        | 3.26                       | 32        | 32     | 32     | 32     |
 
-**Verdicts.** Mercedes passes: the pair separates by ΔE 31 or more in every vision
-type, and by 3.24:1 in luminance, so it also separates in greyscale. Williams passes
-(ΔE 30 or more). Haas passes, with the caveat that Haas is grey, so its pair reads as
-silver against white-grey: separable at a glance, but it is a lightness pair rather than
-a hue-faithful one. No team failed; nothing is shipped as a near-miss.
+**Verdicts.** Every team passes: lowest ΔE 30 and lowest luminance ratio 3.20:1.
+Mercedes passes (3.25:1, ΔE 31 or more in every vision type), Williams passes (3.27:1,
+ΔE 32 in every type) and Haas passes (3.26:1, ΔE 32 in every type; a grey lightness pair,
+not a hue pair).
 
 ## Pit-stop markers
 
@@ -109,8 +197,8 @@ ticks when their stack would run below the plot.
 
 Chips only, never free text. The colour is the dot, a border mixed 55% with `--border`,
 and an 11% tint; the name is `--foreground`. Chips are placed in the strategy columns
-(stint rows and pit rows) with the timing value right-aligned at the far end of the
-row, never touching the chip, and never beside a status badge.
+(stint rows and pit rows) with the timing value right-aligned at the far end of the row,
+never touching the chip, and never beside a status badge.
 
 | Compound                               | Token           | Dot         | Dot vs surface |
 | -------------------------------------- | --------------- | ----------- | -------------- |
@@ -122,13 +210,13 @@ row, never touching the chip, and never beside a status badge.
 | UNRECOGNIZED (and any unlisted string) | none            | hollow ring | n/a            |
 
 UNRECOGNIZED uses a dashed grey border, a hollow ring dot, no tint and muted text, so it
-can never be mistaken for a compound. Checked against real data: 2025 R13 ALO vs HUL renders it four times (a stint row and a pit row each), at 1280 and 390 px, on two different liveries. It stays dashed grey with a hollow ring, unlike every real compound's solid dot and tint.
+can never be mistaken for a compound. Checked against real data: 2025 R13 ALO vs HUL
+renders it four times (a stint row and a pit row each), at 1280 and 390 px, on two
+different liveries. It stays dashed grey with a hollow ring, unlike every real compound's
+solid dot and tint.
 
 ## One source for team colour
 
-`src/lib/team-colors.ts` is the only team-colour map in the app. The race-table stripe
-reads `getTeamColor(team)`, which returns the team's **solo** shade (a shape-bounded
-swatch, never text). The old separate map is deleted: it had 10 entries, keyed "Haas"
-rather than the API's "Haas F1 Team", so every Haas stripe had been the grey fallback.
-All 15 strings are now covered. Derive any other treatment from this file; do not add a
-second list. Team colour is presentation, never API data.
+`src/lib/team-colors.ts` is the only team-colour map. The race-table stripe reads
+`getTeamColor(team)` (the solo shade, a shape-bounded swatch, never text). Derive any other
+treatment from it; do not add a second list. Team colour is presentation, never API data.
