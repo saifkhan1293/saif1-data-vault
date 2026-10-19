@@ -23,6 +23,7 @@ import {
   getSeasonSessionEntry,
 } from "@/lib/data-access";
 import { getTeamColor } from "@/lib/team-colors";
+import { TYRE_COLOR, tyreColor } from "@/lib/tyre-colors";
 import { formatLapTime, formatPitTime, formatPositionsGained, formatPosition } from "@/lib/format";
 import type { SessionType } from "@/lib/types";
 import { CitationValue } from "@/components/saif1/citation-value";
@@ -46,24 +47,6 @@ export const Route = createFileRoute("/sessions/$year/$round/$sessionType/")({
   }),
   component: RacePage,
 });
-
-const tyreCompoundClass: Record<string, string> = {
-  SOFT: "bg-tyre-soft",
-  MEDIUM: "bg-tyre-medium",
-  HARD: "bg-tyre-hard",
-  INTERMEDIATE: "bg-tyre-inter",
-  WET: "bg-tyre-wet",
-};
-
-// Pit-entry line colour: the tyre fitted at the stop. A compound we can't name (or no
-// out-lap recorded) gets a neutral grey line, never a compound colour.
-const pitLineColor: Record<string, string> = {
-  SOFT: "var(--tyre-soft)",
-  MEDIUM: "var(--tyre-medium)",
-  HARD: "var(--tyre-hard)",
-  INTERMEDIATE: "var(--tyre-inter)",
-  WET: "var(--tyre-wet)",
-};
 
 function RacePage() {
   const { year, round, sessionType } = Route.useParams();
@@ -356,8 +339,9 @@ function RacePage() {
                           // same rule already applied to grid/finish/status.
                           <span
                             key={s.stint_number}
-                            className={`stint ${tyreCompoundClass[s.compound] ?? ""}`}
+                            className="stint"
                             style={{
+                              background: tyreColor(s.compound),
                               left: `${((s.start_lap - 1) / totalLaps) * 100}%`,
                               width: `${(s.stint_length / totalLaps) * 100}%`,
                             }}
@@ -412,9 +396,7 @@ function RacePage() {
                             style={
                               {
                                 left: `${((p.in_lap - 1) / totalLaps) * 100}%`,
-                                "--pit":
-                                  (p.compound_after && pitLineColor[p.compound_after]) ||
-                                  "var(--muted-foreground)",
+                                "--pit": tyreColor(p.compound_after) ?? "var(--muted-foreground)",
                               } as React.CSSProperties
                             }
                             title={`Fitted at this stop: ${p.compound_after ?? "no out-lap recorded"}`}
@@ -530,9 +512,9 @@ function LapScale({ total }: { total: number }) {
 function CompoundLegend() {
   return (
     <div className="mt-5 flex flex-wrap gap-5">
-      {Object.entries(tyreCompoundClass).map(([k, v]) => (
+      {Object.keys(TYRE_COLOR).map((k) => (
         <span className="compound-key" key={k}>
-          <i className={v} />
+          <i style={{ background: TYRE_COLOR[k] }} />
           {k}
         </span>
       ))}

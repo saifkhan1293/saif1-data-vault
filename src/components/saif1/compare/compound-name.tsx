@@ -6,20 +6,14 @@
  * and status red, medium the caution amber, intermediate the timing/status green).
  * The name always spells the compound, so colour is never the only signal.
  *
- * The data has exactly six compound strings (MEDIUM, HARD, SOFT, INTERMEDIATE, WET,
- * UNRECOGNIZED). UNRECOGNIZED, and any string not listed, is dim italic grey: it
- * carries no compound colour, so it cannot be mistaken for one.
+ * UNRECOGNIZED, and any string with no entry in lib/tyre-colors.ts (the one tyre-colour
+ * source), is dim italic grey: it carries no compound colour, so it cannot be mistaken
+ * for one.
  */
-const COMPOUND_TOKEN: Record<string, string> = {
-  SOFT: "var(--tyre-soft)",
-  MEDIUM: "var(--tyre-medium)",
-  HARD: "var(--tyre-hard)",
-  INTERMEDIATE: "var(--tyre-inter)",
-  WET: "var(--tyre-wet)",
-};
+import { tyreColor } from "@/lib/tyre-colors";
 
 export function CompoundName({ compound }: { compound: string }) {
-  const token = COMPOUND_TOKEN[compound];
+  const token = tyreColor(compound);
   return (
     <span
       className={`compound-name${token ? "" : " is-neutral"}`}

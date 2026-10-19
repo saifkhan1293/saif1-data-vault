@@ -32,11 +32,6 @@
   --color-positive: var(--positive);
   --color-negative: var(--negative);
   --color-sample: var(--sample);
-  --color-tyre-soft: var(--tyre-soft);
-  --color-tyre-medium: var(--tyre-medium);
-  --color-tyre-hard: var(--tyre-hard);
-  --color-tyre-inter: var(--tyre-inter);
-  --color-tyre-wet: var(--tyre-wet);
   --color-caution: var(--caution);
   --shadow-glow: 0 0 20px color-mix(in oklab, var(--primary-glow) 18%, transparent);
 }
@@ -641,6 +636,7 @@ button {
   position: static;
 }
 .stint {
+  background: var(--muted-foreground);
   position: absolute;
   top: 3px;
   height: 24px;

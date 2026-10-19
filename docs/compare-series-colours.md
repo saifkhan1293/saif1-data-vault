@@ -231,11 +231,42 @@ red, medium the caution amber, intermediate the timing/status green); the name m
 the meaning unambiguous. UNRECOGNIZED is italic grey so it cannot be read as a
 compound; checked on 2025 R13 ALO vs HUL (stint and pit rows) at 1280 px.
 
+### Tyre colour on the race page
+
 The race page's pit-stop timeline draws each pit-entry line in the colour of the tyre
 fitted at that stop (`compound_after`), a line shape, not text. A stop with no recorded
 out-lap or an unrecognised compound gets a neutral grey line. The line carries a
 hairline of background colour so a yellow MEDIUM line stays visible on the caution band.
-The strategy tab shows the compound key under the timeline.
+The stint bars (Tyres tab) are filled with the compound colour, with the bar's label in
+the page background colour; both tabs show a compound key.
+
+Unlike the compare page, the race page also carries timing and status colours, and the
+tokens are close (tyre-inter oklch(0.68 0.18 150) against timing-personal-best
+oklch(0.80 0.19 152); tyre-soft against the brand and status reds). Why that is safe,
+checked by counting visible elements per tab on 2025 R13 and 2024 R1:
+
+| Tab          | Tyre-coloured | Timing-coloured | Status badges       |
+| ------------ | ------------- | --------------- | ------------------- |
+| Result       | 0             | 0               | 20 (classification) |
+| Race pace    | 0             | 0               | 0                   |
+| Tyres        | 51            | 0               | 0                   |
+| Strategy     | 31            | 0               | 0                   |
+| Data quality | 0             | 0               | 0                   |
+
+The tabs are mutually exclusive, so tyre colour, timing colour and classification
+badges are never in the same row or visual group. Two things sit near each other and
+are accepted: the hero's fastest-lap time (purple, above the tab bar) is on screen with
+the tab content but separated by the whole header; and a pit marker's label is a pit-lane
+time next to the coloured line, but that time is plain foreground text (a pit-lane time
+is never timing-coloured) and the line is a 2 px shape. If a tyre colour is ever put in
+the Result or Race pace tab, or a timing or status badge in the Tyres or Strategy tab,
+use the pill treatment there instead.
+
+### One tyre-colour source
+
+`src/lib/tyre-colors.ts` is the only compound-colour map (the `--tyre-*` tokens). Stint
+bars, pit lines, the key and the compare page's compound names all read it; UNRECOGNIZED
+has no entry on purpose. Derive any different treatment from it.
 
 ## One source for team colour
 
