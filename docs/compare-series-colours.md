@@ -4,7 +4,7 @@ Display only. Every team and compound string is already persisted by the backend
 frontend never derives a statistic from them. "Same team" comes from the API
 (`pairs[].same_team`), never from comparing team strings in the client.
 
-Source: `src/components/saif1/compare/team-livery.ts`, `compound-chip.tsx`, `progression-chart.tsx`.
+Source: `src/lib/team-colors.ts`, `compound-chip.tsx`, `progression-chart.tsx`.
 
 ## Where colour is allowed
 
@@ -122,11 +122,13 @@ row, never touching the chip, and never beside a status badge.
 | UNRECOGNIZED (and any unlisted string) | none            | hollow ring | n/a            |
 
 UNRECOGNIZED uses a dashed grey border, a hollow ring dot, no tint and muted text, so it
-can never be mistaken for a compound. Its look is covered by the component and CSS but
-was not seen in a stored fixture; the stored fixtures checked show only SOFT, MEDIUM and
-HARD.
+can never be mistaken for a compound. Checked against real data: 2025 R13 ALO vs HUL renders it four times (a stint row and a pit row each), at 1280 and 390 px, on two different liveries. It stays dashed grey with a hollow ring, unlike every real compound's solid dot and tint.
 
-## Known gap, not changed here
+## One source for team colour
 
-`src/lib/team-colors.ts` (race-table stripes only) keys "Haas" rather than "Haas F1
-Team" and has no entry for six of the 15 strings. It is unrelated to the compare chart.
+`src/lib/team-colors.ts` is the only team-colour map in the app. The race-table stripe
+reads `getTeamColor(team)`, which returns the team's **solo** shade (a shape-bounded
+swatch, never text). The old separate map is deleted: it had 10 entries, keyed "Haas"
+rather than the API's "Haas F1 Team", so every Haas stripe had been the grey fallback.
+All 15 strings are now covered. Derive any other treatment from this file; do not add a
+second list. Team colour is presentation, never API data.

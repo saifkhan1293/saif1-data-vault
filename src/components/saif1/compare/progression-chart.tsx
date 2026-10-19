@@ -262,7 +262,7 @@ export function ProgressionChart({
 }: {
   session: SessionFile;
   drivers: CompareDriver[];
-  /** One line colour per driver, in the same order (livery colour, see team-livery.ts). */
+  /** One line colour per driver, in the same order (livery colour, see team-colors.ts). */
   colors: string[];
   reduced: boolean;
 }) {

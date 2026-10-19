@@ -36,7 +36,7 @@ import { PlusMinus } from "@/components/saif1/compare/plus-minus";
 import { SeriesCode } from "@/components/saif1/compare/series-code";
 import { SLOT_LABELS } from "@/components/saif1/compare/series";
 import { SeriesColorsProvider } from "@/components/saif1/compare/series-context";
-import { lineColors } from "@/components/saif1/compare/team-livery";
+import { lineColors } from "@/lib/team-colors";
 import { CompoundChip } from "@/components/saif1/compare/compound-chip";
 import { TeamTag } from "@/components/saif1/compare/team-tag";
 import { ClassificationBadge } from "@/components/saif1/classification-badge";
