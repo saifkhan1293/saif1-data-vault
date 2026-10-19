@@ -4,6 +4,9 @@ Display only. Every team and compound string is already persisted by the backend
 frontend never derives a statistic from them. "Same team" comes from the API
 (`pairs[].same_team`), never from comparing team strings in the client.
 
+**Metric: every ΔE figure in this document is OKLab x 100.** (About 12 is clearly
+different, 8 borderline.) No other colour-difference scale is used here.
+
 Source: `src/lib/team-colors.ts` (the only team-colour map in the app),
 `compare/compound-chip.tsx`, `compare/progression-chart.tsx`.
 
@@ -52,7 +55,7 @@ Racing Bulls colour.
 Deliberate departures from a plain hue-preserving lift:
 
 - **Haas is drawn grey, not its official red (#e6002b).** Official Haas and Ferrari
-  (#e80020) are both red (0.9 apart by the OKLab figure used here; the advisor measured 6.1 with another metric), and both sit near the brand and status reds used
+  (#e80020) are both red (ΔE 0.9, effectively the same colour), and both sit near the brand and status reds used
   elsewhere on the page. Ferrari keeps its red. Haas moves to silver grey (it has carried
   grey too). Haas's official red is recorded but not drawn.
 - **Cadillac #ffffff is drawn #f5f5f5**, so a line never reads as UI chrome. Audi's
@@ -68,7 +71,7 @@ colour. `liveryFor()` is the only lookup; `getTeamColor()` returns the solo shad
 
 ## Cross-team separation (every pair)
 
-ΔE is OKLab distance x100 (about 12 is clearly different, 8 borderline). Cells are
+Cells are
 solo against solo; a dot marks two teams that never share a season, so they can never be
 drawn together. Teammate shades against other teams' solos are summarised below the
 matrices.
@@ -148,10 +151,22 @@ Worst case for each team's shades against any other team that shares a season:
 | Audi light            | Mercedes        | 16.6      | 4.2          |
 | Cadillac light        | Mercedes        | 16.6      | 4.2          |
 
-This is lower than the previous palette's floor (8.2 normal, 4.8 CVD). The official blues
-(Red Bull, Alpine, Williams, AlphaTauri, Racing Bulls) all sit within 14 degrees of hue,
-so only lightness and a little chroma can separate them. Colour is never the only
-channel: end labels, pit labels, the legend and card headers carry the driver code.
+This is lower than the previous palette's floor (8.2 normal, 4.8 CVD), on the same scale.
+The official blues (Red Bull, Alpine, Williams, AlphaTauri, Racing Bulls) all sit within
+14 degrees of hue, so only lightness and a little chroma can separate them. The floor was
+accepted and faithfulness to the official colours is kept: relaxing the blues would
+improve only the 7.3-7.7 normal-vision pairs. The weakest CVD pairs (Mercedes/Haas 4.1,
+Red Bull/Aston Martin 4.2, McLaren/Kick Sauber 4.2) are cross-hue confusions
+(teal/grey, blue/green, orange/green) that collapse under protan and deutan whatever
+the blues do.
+
+### Rule: identification never rests on colour
+
+**Cross-team identification does not rest on colour.** The end labels, the pit-stop
+labels, the legend and the card headers must all keep carrying the driver code. This is
+a rule, not a mitigation: those channels are what make this palette acceptable. Anyone
+removing or hiding one of them is removing that, and any change that would leave a line
+identified by colour alone must go back to the advisor first.
 
 ## Same-team shade rule
 
