@@ -214,17 +214,17 @@ The user chose plain coloured names over pills: the compound's name is set in th
 compound's colour, with no box, border, tint or dot. This supersedes the earlier
 "chips only, never text" rule for compounds (team colour is unchanged: never text).
 The name always spells the compound, so colour is never the only signal. Colour is
-floored at lightness 0.68 so each reads at 4.5:1 or better on the panel. The timing
+floored at lightness 0.68 so each reads at 4.5:1 or better on the panel (measured below). The timing
 value stays right-aligned at the far end of the row.
 
 | Compound                               | Token           | Colour                              | Name vs surface |
 | -------------------------------------- | --------------- | ----------------------------------- | --------------- |
-| SOFT                                   | `--tyre-soft`   | lifted to L 0.68                    | 5.6 or more     |
+| SOFT                                   | `--tyre-soft`   | lifted to L 0.68                    | 5.83            |
 | MEDIUM                                 | `--tyre-medium` | #f4cf00                             | 12.11           |
 | HARD                                   | `--tyre-hard`   | #e0e1e6                             | 14.13           |
 | INTERMEDIATE                           | `--tyre-inter`  | #1cb657                             | 6.90            |
-| WET                                    | `--tyre-wet`    | #2389e2                             | 5.08            |
-| UNRECOGNIZED (and any unlisted string) | none            | dim italic grey, no compound colour | 7.0 or more     |
+| WET                                    | `--tyre-wet`    | lifted to L 0.68                    | 6.42            |
+| UNRECOGNIZED (and any unlisted string) | none            | dim italic grey, no compound colour | 6.90            |
 
 Three compound colours also mean something else on the page (soft near brand and status
 red, medium the caution amber, intermediate the timing/status green); the name makes
