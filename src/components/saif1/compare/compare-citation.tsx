@@ -37,7 +37,6 @@ export function CompareCitationValue({
   policyDescription,
   a,
   b,
-  slots = [0, 1],
 }: {
   children: React.ReactNode;
   label: string;
@@ -45,8 +44,6 @@ export function CompareCitationValue({
   policyDescription: string | undefined;
   a: CompareDriver;
   b: CompareDriver;
-  /** Series slot of each driver (0-2), so a driver keeps its colour in a 3-driver view. */
-  slots?: [number, number];
 }) {
   return (
     <Popover.Root>
@@ -81,7 +78,7 @@ export function CompareCitationValue({
               return (
                 <div key={d.driver}>
                   <p className="cmp-col-head">
-                    <SeriesCode code={d.driver} slot={slots[i] ?? i} />
+                    <SeriesCode code={d.driver} />
                   </p>
                   {pace ? (
                     <>

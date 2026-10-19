@@ -34,7 +34,10 @@ import { CompareCitationValue, policyLabel } from "@/components/saif1/compare/co
 import { MethodNote } from "@/components/saif1/compare/method-note";
 import { PlusMinus } from "@/components/saif1/compare/plus-minus";
 import { SeriesCode } from "@/components/saif1/compare/series-code";
-import { SERIES_COLORS, SLOT_LABELS } from "@/components/saif1/compare/series";
+import { SLOT_LABELS } from "@/components/saif1/compare/series";
+import { SeriesColorsProvider } from "@/components/saif1/compare/series-context";
+import { lineColors } from "@/components/saif1/compare/team-livery";
+import { CompoundChip } from "@/components/saif1/compare/compound-chip";
 import { TeamTag } from "@/components/saif1/compare/team-tag";
 import { ClassificationBadge } from "@/components/saif1/classification-badge";
 import { ProgressionChart } from "@/components/saif1/compare/progression-chart";
@@ -304,100 +307,105 @@ function CompareBody({
   const b = drivers[1];
   if (!a || !b) return null;
   const headline = only?.policies[primary];
+  const colors = lineColors(drivers, pairs);
+  const colorByCode = Object.fromEntries(drivers.map((d, i) => [d.driver, colors[i] ?? ""]));
 
   return (
-    <div className="mt-8 grid gap-10">
-      {three ? (
-        <>
-          {ranking && (
-            <RankingSection ranking={ranking} drivers={drivers} pairs={pairs} policy={primary} />
-          )}
+    <SeriesColorsProvider value={colorByCode}>
+      <div className="mt-8 grid gap-10">
+        {three ? (
+          <>
+            {ranking && (
+              <RankingSection ranking={ranking} drivers={drivers} pairs={pairs} policy={primary} />
+            )}
+            <section>
+              <h2 className="panel-title">
+                <Gauge /> Pace difference, pair by pair
+              </h2>
+              <div className="cmp-pairs mt-4">
+                {pairs.map((pair) => {
+                  const first = driverByCode(drivers, pair.first);
+                  const second = driverByCode(drivers, pair.second);
+                  const policy = pair.policies[primary];
+                  if (!first || !second || !policy) return null;
+                  return (
+                    <div
+                      className="panel cmp-policy cmp-pair p-5"
+                      key={`${pair.first}-${pair.second}`}
+                    >
+                      <PolicyBlock
+                        eyebrow={`${pair.first} vs ${pair.second}`}
+                        policy={policy}
+                        a={first}
+                        b={second}
+                        kind={pair.caveat.kind}
+                        description={definitions?.[policy.policy]}
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+              <MethodNote pairs={pairs} />
+            </section>
+          </>
+        ) : (
           <section>
             <h2 className="panel-title">
-              <Gauge /> Pace difference, pair by pair
+              <Gauge /> Pace difference
             </h2>
-            <div className="cmp-pairs mt-4">
-              {pairs.map((pair) => {
-                const first = driverByCode(drivers, pair.first);
-                const second = driverByCode(drivers, pair.second);
-                const policy = pair.policies[primary];
-                if (!first || !second || !policy) return null;
-                return (
-                  <div
-                    className="panel cmp-policy cmp-pair p-5"
-                    key={`${pair.first}-${pair.second}`}
-                  >
-                    <PolicyBlock
-                      eyebrow={`${pair.first} vs ${pair.second}`}
-                      policy={policy}
-                      a={first}
-                      b={second}
-                      slots={[drivers.indexOf(first), drivers.indexOf(second)]}
-                      tintWinner
-                      kind={pair.caveat.kind}
-                      description={definitions?.[policy.policy]}
-                    />
-                  </div>
-                );
-              })}
+            <div className="panel cmp-policy is-primary mt-4 p-6">
+              {headline && (
+                <PolicyBlock
+                  eyebrow={`MEDIAN · ${policyLabel(headline.policy)}`}
+                  policy={headline}
+                  a={a}
+                  b={b}
+                  kind={only?.caveat.kind}
+                  description={definitions?.[headline.policy]}
+                />
+              )}
             </div>
             <MethodNote pairs={pairs} />
           </section>
-        </>
-      ) : (
+        )}
+
         <section>
           <h2 className="panel-title">
-            <Gauge /> Pace difference
+            <GitCompareArrows /> Side by side
           </h2>
-          <div className="panel cmp-policy is-primary mt-4 p-6">
-            {headline && (
-              <PolicyBlock
-                eyebrow={`MEDIAN · ${policyLabel(headline.policy)}`}
-                policy={headline}
-                a={a}
-                b={b}
-                slots={[0, 1]}
-                tintWinner={false}
-                kind={only?.caveat.kind}
-                description={definitions?.[headline.policy]}
+          <SideBySide drivers={drivers} primary={primary} />
+        </section>
+
+        <section>
+          <h2 className="panel-title">
+            <TimerReset /> Stints and pit stops
+          </h2>
+          <div
+            className={`mt-4 grid gap-4 ${three ? "lg:grid-cols-3 md:grid-cols-2" : "md:grid-cols-2"}`}
+          >
+            {drivers.map((d, i) => (
+              <StrategyColumn key={d.driver} d={d} slot={i} />
+            ))}
+          </div>
+        </section>
+
+        <section>
+          <h2 className="panel-title">Lap by lap</h2>
+          <div className="panel mt-4 p-5">
+            {session ? (
+              <ProgressionChart
+                session={session}
+                drivers={drivers}
+                colors={colors}
+                reduced={reduced}
               />
+            ) : (
+              <LoadingState label="Loading lap-by-lap data…" />
             )}
           </div>
-          <MethodNote pairs={pairs} />
         </section>
-      )}
-
-      <section>
-        <h2 className="panel-title">
-          <GitCompareArrows /> Side by side
-        </h2>
-        <SideBySide drivers={drivers} primary={primary} />
-      </section>
-
-      <section>
-        <h2 className="panel-title">
-          <TimerReset /> Stints and pit stops
-        </h2>
-        <div
-          className={`mt-4 grid gap-4 ${three ? "lg:grid-cols-3 md:grid-cols-2" : "md:grid-cols-2"}`}
-        >
-          {drivers.map((d, i) => (
-            <StrategyColumn key={d.driver} d={d} slot={i} />
-          ))}
-        </div>
-      </section>
-
-      <section>
-        <h2 className="panel-title">Lap by lap</h2>
-        <div className="panel mt-4 p-5">
-          {session ? (
-            <ProgressionChart session={session} drivers={drivers} reduced={reduced} />
-          ) : (
-            <LoadingState label="Loading lap-by-lap data…" />
-          )}
-        </div>
-      </section>
-    </div>
+      </div>
+    </SeriesColorsProvider>
   );
 }
 
@@ -428,11 +436,6 @@ function RankingSection({
     formatLapTime(driverByCode(drivers, code)?.pace[policy]?.median_lap_time_s ?? null);
   const mean = (code: string) =>
     formatLapTime(driverByCode(drivers, code)?.pace[policy]?.mean_lap_time_s ?? null);
-  const slotOf = (code: string) =>
-    Math.max(
-      0,
-      drivers.findIndex((d) => d.driver === code),
-    );
   return (
     <section>
       <h2 className="panel-title">
@@ -460,7 +463,7 @@ function RankingSection({
             <li key={code}>
               <span className="cmp-order-n">{i + 1}</span>
               <b>
-                <SeriesCode code={code} slot={slotOf(code)} />
+                <SeriesCode code={code} />
               </b>
               <span className="cmp-order-t">{median(code)}</span>
             </li>
@@ -485,8 +488,6 @@ function PolicyBlock({
   policy,
   a,
   b,
-  slots,
-  tintWinner,
   kind,
   description,
 }: {
@@ -494,9 +495,6 @@ function PolicyBlock({
   policy: ComparePolicy;
   a: CompareDriver;
   b: CompareDriver;
-  slots: [number, number];
-  /** Three-driver view only: colour the winner by series so identity carries across pairs. */
-  tintWinner: boolean;
   /** This pair's own caveat.kind: the backend decides same car / different cars. */
   kind: CompareCaveatKind | undefined;
   description: string | undefined;
@@ -505,7 +503,6 @@ function PolicyBlock({
   const fasterMedian = policy.faster_by_median;
   const level = fasterMedian === "level";
   const name = (code: string) => (code === a.driver ? a : b).full_name;
-  const winnerSlot = (code: string) => (code === a.driver ? slots[0] : slots[1]);
   return (
     <div>
       <span className="eyebrow">{eyebrow}</span>
@@ -536,17 +533,13 @@ function PolicyBlock({
       ) : fasterMedian !== null && policy.margin_by_median_s !== null ? (
         <>
           <p className="cmp-verdict mt-4">
-            <b style={tintWinner ? { color: SERIES_COLORS[winnerSlot(fasterMedian)] } : undefined}>
-              {fasterMedian}
-            </b>{" "}
-            faster by{" "}
+            <b>{fasterMedian}</b> faster by{" "}
             <CompareCitationValue
               label={`${policyLabel(policy.policy)} · ${a.driver} vs ${b.driver} median difference`}
               policy={policy.policy}
               policyDescription={description}
               a={a}
               b={b}
-              slots={slots}
             >
               {formatMargin(policy.margin_by_median_s)}
             </CompareCitationValue>
@@ -621,7 +614,7 @@ function SideBySide({ drivers, primary }: { drivers: CompareDriver[]; primary: s
         <span />
         {drivers.map((d, i) => (
           <span key={d.driver}>
-            <SeriesCode code={d.driver} slot={i} />
+            <SeriesCode code={d.driver} />
           </span>
         ))}
       </div>
@@ -647,13 +640,13 @@ function StrategyColumn({ d, slot }: { d: CompareDriver; slot: number }) {
   return (
     <div className="panel p-5">
       <p className="cmp-col-head">
-        <SeriesCode code={d.driver} slot={slot} />
+        <SeriesCode code={d.driver} />
       </p>
       <p className="eyebrow mt-3">STINTS · {d.stints.count}</p>
       {d.stints.items.map((s) => (
         <div className="detail-row" key={s.stint_number}>
-          <span>
-            {s.stint_number} · {s.compound}
+          <span className="cmp-stint-name">
+            {s.stint_number} <CompoundChip compound={s.compound} />
           </span>
           <span>
             L{s.start_lap}–{s.end_lap} · {s.stint_length} laps
@@ -666,8 +659,14 @@ function StrategyColumn({ d, slot }: { d: CompareDriver; slot: number }) {
       )}
       {d.pit_stops.items.map((p) => (
         <div className="detail-row" key={p.in_lap}>
-          <span>
-            Lap {p.in_lap} · {p.compound_before} → {p.compound_after ?? "no out-lap recorded"}
+          <span className="cmp-pit-name">
+            Lap {p.in_lap} <CompoundChip compound={p.compound_before} />
+            <span aria-hidden="true">→</span>
+            {p.compound_after ? (
+              <CompoundChip compound={p.compound_after} />
+            ) : (
+              <span className="text-muted-foreground">no out-lap recorded</span>
+            )}
           </span>
           <span>{formatPitTime(p.pit_lane_time_s)}</span>
         </div>

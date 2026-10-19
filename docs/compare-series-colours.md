@@ -1,107 +1,132 @@
-# Compare page: series colours
+# Compare page: line colours, pit markers and compound chips
 
-The compare page draws two or three drivers. Each driver slot (A, B, optional C) gets a
-**series colour**, used in the lap-by-lap chart, the table headers, the strategy column
-headers, the order list and the winner of a pair. A series colour means one thing: "this
-is the first/second/third driver you picked". It carries no timing, status or brand
-meaning.
+Display only. Every team and compound string is already persisted by the backend; the
+frontend never derives a statistic from them. "Same team" comes from the API
+(`pairs[].same_team`), never from comparing team strings in the client.
 
-## The three colours
+Source: `src/components/saif1/compare/team-livery.ts`, `compound-chip.tsx`, `progression-chart.tsx`.
 
-| Slot | Token        | Value                                | Why                                                 |
-| ---- | ------------ | ------------------------------------ | --------------------------------------------------- |
-| A    | `--series-1` | `var(--primary)`, brand red          | What the two-driver page has always used; unchanged |
-| B    | `--series-2` | `var(--foreground)`, near-white      | Same; unchanged                                     |
-| C    | `--series-3` | `oklch(0.78 0.11 230)`, a light blue | New. Clear of every meaning below                   |
+## Where colour is allowed
 
-All three series are solid lines (the third was dashed at first; solid was preferred).
-Colour alone is **not** a strong enough channel for them, so there is a second one, below.
+| Colour      | Allowed                                                                               | Never                                                  |
+| ----------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Team livery | chart lines, pit-stop lines, shape-bounded swatches (legend bar, `SeriesCode` square) | running text, tags, badges, chips, borders elsewhere   |
+| Compound    | the dot, the border and a faint tint of a chip                                        | running text, free-standing words, bars, timing values |
 
-## Luminance, and why the three-driver chart carries end labels
+Names beside a swatch or inside a chip are always `--foreground` text. A scan of the
+rendered compare page (844 text elements over three fixtures, HTML `color` and SVG
+`fill`) found 0 elements whose text colour is a livery or compound colour.
 
-Relative-luminance contrast between the three line colours, computed from the real tokens:
+## Team colours (15 strings)
 
-| Pair                      | Greyscale  | Protan     | Deutan     | Tritan     |
-| ------------------------- | ---------- | ---------- | ---------- | ---------- |
-| A (red) vs B (white)      | 4.58:1     | -          | -          | -          |
-| A (red) vs C (blue)       | 2.56:1     | -          | -          | -          |
-| **B (white) vs C (blue)** | **1.79:1** | **1.64:1** | **1.91:1** | **1.75:1** |
+Surface: the chart panel, `--surface` = oklch(0.19 0.008 285). Contrast is WCAG
+relative-luminance ratio against it (graphical objects need 3:1).
 
-(Under each simulation the worst luminance pair is white vs blue.) 1.79:1 is weak for a
-2px line; hue separates the pair for most colour-vision types, but not for greyscale or
-print. Rebalancing the blue's lightness cannot fix this: red is dark and white is very
-bright, so any blue lands closer to one of them (at L 0.72 the two pairs even out at about
-2.1-2.2:1, still weak, and red-vs-blue drops to 1.58:1 under deuteranopia).
+| Team string     | Solo    | Dark    | Light   | Solo vs surface | Dark | Light |
+| --------------- | ------- | ------- | ------- | --------------- | ---- | ----- |
+| Red Bull Racing | #3b89ff | #146ce5 | #bed8ff | 5.47            | 3.77 | 12.68 |
+| Ferrari         | #ee1016 | #d8000d | #ffc6be | 4.15            | 3.46 | 12.38 |
+| Mercedes        | #00c2c7 | #008387 | #70ecf0 | 8.36            | 4.07 | 13.19 |
+| McLaren         | #d68200 | #a36200 | #ffcb96 | 6.19            | 3.77 | 12.49 |
+| Aston Martin    | #23ac6a | #008950 | #8befb2 | 6.35            | 4.15 | 13.29 |
+| Alpine          | #f992c9 | #ac4c82 | #ffc1e0 | 8.80            | 3.60 | 12.25 |
+| Williams        | #2fccfd | #007fa1 | #99e2ff | 9.85            | 4.01 | 12.92 |
+| Haas F1 Team    | #909090 | #737373 | #d6d6d6 | 5.79            | 3.89 | 12.67 |
+| Kick Sauber     | #84d04e | #468600 | #aaec81 | 9.74            | 4.11 | 13.22 |
+| Alfa Romeo      | #d83f68 | #c82e5b | #ffc4cc | 4.24            | 3.51 | 12.33 |
+| AlphaTauri      | #7380c8 | #616cb3 | #cad3ff | 4.97            | 3.80 | 12.59 |
+| RB              | #7380c8 | #616cb3 | #cad3ff | 4.97            | 3.80 | 12.59 |
+| Racing Bulls    | #7380c8 | #616cb3 | #cad3ff | 4.97            | 3.80 | 12.59 |
+| Audi            | #aaaaaa | #737373 | #d6d6d6 | 7.96            | 3.89 | 12.67 |
+| Cadillac        | #f5f5f5 | #737373 | #d6d6d6 | 16.94           | 3.89 | 12.67 |
 
-So with three drivers each line also carries its **driver code at its right-hand end**, in
-foreground text. That identifies the line independent of colour, in greyscale and print.
-Labels are nudged apart so lines that finish close together do not overprint. With two
-drivers (red vs white at 4.58:1) the chart is unchanged and has no end labels.
+These are a reading of each team's livery, not official brand values. Audi and Cadillac
+are deliberately neutral because their liveries are unverified; they are not a claim
+about the real cars. AlphaTauri, RB and Racing Bulls share one colour (one lineage).
 
-Every series is also named by its driver code in the legend, tooltip, table header and
-strategy header.
+Haas is grey, Ferrari scarlet and Alfa Romeo crimson. Brand red is never drawn on the
+chart; it appears only in verdict text and icons elsewhere on the page.
 
-## What the third colour had to avoid
+**Unseen team string.** `NEUTRAL_FALLBACK` = solo #beb7a8, dark #787266, light #dad5cc,
+a warm stone grey that no listed team uses. It never throws and never borrows another
+team's colour. `liveryFor()` is the only lookup.
 
-Distances are OKLab (x100); about 12 or more reads as clearly different. Contrast is
-against the panel surface (`--surface`).
+### Cross-team separation
 
-| Existing meaning      | Colour                              | Distance from series 3 | Note                                                  |
-| --------------------- | ----------------------------------- | ---------------------- | ----------------------------------------------------- |
-| Timing: fastest lap   | purple `oklch(0.62 0.24 307)`       | 28.9                   | Never reused for a driver                             |
-| Timing: personal best | green `oklch(0.8 0.19 152)`         | 20.0                   |                                                       |
-| Status: finished      | muted green `oklch(0.66 0.075 145)` | 17.5                   | Nearest status colour                                 |
-| Status: DNF/DNS       | red `oklch(0.62 0.23 8)`            | 35.8                   |                                                       |
-| Brand red             | `oklch(0.57 0.225 29)`              | 39.1                   | Is series 1 itself                                    |
-| Caution amber         | `oklch(0.82 0.16 90)`               | 25.7                   | Disagreement notes, DSQ                               |
-| Wet-tyre blue         | `oklch(0.62 0.16 250)`              | 17.4                   | Nearest overall; wet tyres are not drawn on this page |
+Chosen by a search over every pair of lines that can share one chart in one season
+(solo against solo, and a teammate shade against another team's solo), keeping each team
+inside a recognisable hue/lightness band. OKLab distance x100 (ΔE; about 12 is clearly
+different, 8 borderline).
 
-Series 3 on the panel surface: **9.45:1** (background 10.12:1). It sits clear of all of the above.
+- Floor: ΔE 8.2 normal vision, 4.8 under the worst of protan/deutan/tritan.
+- Weakest pairs: Mercedes/Williams solo (8.2, CVD 5.4), Audi/Haas (8.5), Alfa Romeo/Ferrari
+  (8.7), Haas pair-dark against Alfa Romeo solo (CVD 4.8), Alfa Romeo/Aston Martin (CVD 4.9).
+- These are close in lightness-hue terms by nature of the liveries, so colour is never the
+  only channel: end labels carry each driver code at the line end, pit stops carry the
+  code, and the legend and card headers pair the swatch with the code.
 
-## Colour-vision-deficiency check
+## Same-team shade rule
 
-Simulated (Machado et al. 2009, severity 1.0). Closest pair among the three series:
+When two picked drivers are teammates (from `pair.same_team`), the earlier-requested one
+gets the team's **light** shade, the later one the **dark** shade. Everyone else gets
+**solo**. Both must clear 3:1 against the surface and about 3.2:1 against each other,
+which fixes the shades at roughly L 0.555 (dark) and L 0.875 (light) of the same hue.
+A solo colour can sit anywhere in the band; a pair cannot, hence a separate solo.
 
-| Condition    | Closest pair         | OKLab distance |
-| ------------ | -------------------- | -------------- |
-| Protanopia   | series 2 vs series 3 | 16.9           |
-| Deuteranopia | series 2 vs series 3 | 21.8           |
-| Tritanopia   | series 2 vs series 3 | 23.2           |
+| Team                           | Luminance ratio dark/light | ΔE normal | protan | deutan | tritan |
+| ------------------------------ | -------------------------- | --------- | ------ | ------ | ------ |
+| Red Bull Racing                | 3.36                       | 35        | 33     | 36     | 29     |
+| Ferrari                        | 3.57                       | 36        | 42     | 32     | 32     |
+| **Mercedes**                   | **3.24**                   | **32**    | **33** | **32** | **31** |
+| McLaren                        | 3.31                       | 32        | 33     | 32     | 31     |
+| Aston Martin                   | 3.20                       | 32        | 32     | 32     | 31     |
+| Alpine                         | 3.40                       | 33        | 35     | 32     | 32     |
+| Williams                       | 3.22                       | 32        | 31     | 32     | 30     |
+| Haas F1 Team                   | 3.26                       | 32        | 32     | 32     | 32     |
+| Kick Sauber                    | 3.22                       | 32        | 32     | 32     | 32     |
+| Alfa Romeo                     | 3.51                       | 34        | 39     | 31     | 34     |
+| AlphaTauri / RB / Racing Bulls | 3.31                       | 32        | 32     | 33     | 32     |
+| Audi                           | 3.26                       | 32        | 32     | 32     | 32     |
+| Cadillac                       | 3.26                       | 32        | 32     | 32     | 32     |
 
-The three also differ in lightness (L 0.57, 0.97, 0.78), so they separate in greyscale.
+**Verdicts.** Mercedes passes: the pair separates by ΔE 31 or more in every vision
+type, and by 3.24:1 in luminance, so it also separates in greyscale. Williams passes
+(ΔE 30 or more). Haas passes, with the caveat that Haas is grey, so its pair reads as
+silver against white-grey: separable at a glance, but it is a lightness pair rather than
+a hue-faithful one. No team failed; nothing is shipped as a near-miss.
 
-## Driver-code text (the former known limitation, now resolved)
+## Pit-stop markers
 
-Series 1 is the brand red, which measures 3.70:1 on the panel: enough for lines and large
-text (3:1) but below 4.5:1 for small bold driver codes. The driver CODE is therefore always
-rendered in the foreground colour with a small swatch (9px square) in the series colour
-carrying identity. The chart LINE keeps the series colour, so the charts are unchanged
-(verified pixel-identical against the previous version for two and three drivers).
+One dashed line per stop in the driver's line colour. Stops on the same lap fan out
+sideways by `clamp(pxPerLap x 0.45, 2.5, 4)` px in slot order, so none hides another. Each
+stop carries its driver code in foreground text (with a surface-coloured halo) in a row
+reserved for that driver above the plot, rows running top-down with slot so a line never
+crosses another driver's label. Checked at 1280 and 390 px, including three drivers
+stopping on one lap (2024 R1 BOT, GAS, HAM). End labels are pushed up off the x-axis
+ticks when their stack would run below the plot.
 
-| Element                                  | Rendered contrast |
-| ---------------------------------------- | ----------------- |
-| Driver code, table header (13px bold)    | 15.4:1            |
-| Driver code, strategy header (13px bold) | 17.03:1           |
-| Driver code, order list (18px bold)      | 17.03:1           |
+## Compound chips
 
-## Quiet markers on the compare page
+Chips only, never free text. The colour is the dot, a border mixed 55% with `--border`,
+and an 11% tint; the name is `--foreground`. Chips are placed in the strategy columns
+(stint rows and pit rows) with the timing value right-aligned at the far end of the
+row, never touching the chip, and never beside a status badge.
 
-The page carries no caution-coloured panels. Two small, muted markers replace them, and
-neither reuses a timing, status or series colour: both use `--muted-foreground`.
+| Compound                               | Token           | Dot         | Dot vs surface |
+| -------------------------------------- | --------------- | ----------- | -------------- |
+| SOFT                                   | `--tyre-soft`   | #ea3037     | 4.37           |
+| MEDIUM                                 | `--tyre-medium` | #f4cf00     | 12.11          |
+| HARD                                   | `--tyre-hard`   | #e0e1e6     | 14.13          |
+| INTERMEDIATE                           | `--tyre-inter`  | #1cb657     | 6.90           |
+| WET                                    | `--tyre-wet`    | #2389e2     | 5.08           |
+| UNRECOGNIZED (and any unlisted string) | none            | hollow ring | n/a            |
 
-| Marker                        | What it is                                                                                                | Colour                                      | Contrast on the card |
-| ----------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------- | -------------------- |
-| `same car` / `different cars` | Two-word tag per pair, from that pair's `caveat.kind`                                                     | `--muted-foreground`                        | 6.9:1                |
-| `±`                           | Button beside a figure when `median_and_mean_agree` is false (and on the order when the orderings differ) | `--muted-foreground`                        | 6.9:1                |
-| Method line (one per section) | What the tags mean, with the API's full note under "Full note"                                            | `--muted-foreground` on the page background | 7.36:1               |
+UNRECOGNIZED uses a dashed grey border, a hollow ring dot, no tint and muted text, so it
+can never be mistaken for a compound. Its look is covered by the component and CSS but
+was not seen in a stored fixture; the stored fixtures checked show only SOFT, MEDIUM and
+HARD.
 
-Measured on the rendered page at 1280px and 390px, text hidden while sampling so only the
-backdrop is read, against the brightest backdrop pixel. All pass the 4.5:1 AA bar for
-normal text.
+## Known gap, not changed here
 
-The `±` is a real button: it is reachable with Tab, opens with Enter or Space or a tap,
-previews on mouse hover, pins on click, and closes with Escape or an outside click. Its
-accessible name states the fact on its own ("The median and the mean disagree on who was
-faster"), and the detail (which driver each statistic favours, and both mean lap times)
-lives in the popover. Its hit area is 24x24px: the WCAG 2.2 AA minimum, but smaller than
-the 44px comfort target.
+`src/lib/team-colors.ts` (race-table stripes only) keys "Haas" rather than "Haas F1
+Team" and has no entry for six of the 15 strings. It is unrelated to the compare chart.

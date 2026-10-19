@@ -3,14 +3,12 @@ import {
   Customized,
   Line,
   LineChart,
-  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
 import { GAP_DEFINITION } from "@/lib/gap-definition";
-import { SERIES_COLORS, SERIES_DASH } from "@/components/saif1/compare/series";
 import type { CompareDriver, SessionFile } from "@/lib/types";
 
 // Element i of a progression array is lap first_lap + i (contract).
@@ -92,6 +90,21 @@ function EndLabels({
     const cur = pts[i];
     if (prev && cur && cur.y - prev.y < MIN_GAP) cur.y = prev.y + MIN_GAP;
   }
+  // Labels pushed below the plot would sit on the x-axis ticks: shift the stack back up.
+  const axis = yAxisMap
+    ? (Object.values(yAxisMap)[0] as { y?: number; height?: number })
+    : undefined;
+  const floor =
+    axis?.y !== undefined && axis.height !== undefined ? axis.y + axis.height - 6 : null;
+  if (floor !== null) {
+    for (let i = pts.length - 1; i >= 0; i--) {
+      const cur = pts[i];
+      const next = pts[i + 1];
+      if (!cur) continue;
+      const limit = next ? next.y - MIN_GAP : floor;
+      if (cur.y > limit) cur.y = limit;
+    }
+  }
   return (
     <g>
       {pts.map((p) => (
@@ -112,6 +125,128 @@ function EndLabels({
   );
 }
 
+/**
+ * Pit-in stops, drawn so two or three simultaneous stops all stay visible and each is
+ * attributable to its driver without a hover.
+ *
+ *  - One dashed line per stop in the driver's line colour (on the chart, so livery
+ *    colour is allowed here).
+ *  - Drivers who pit on the SAME lap are fanned out sideways a few px apart, in slot
+ *    order, instead of being drawn on one x where the later one hid the earlier.
+ *  - Each stop carries its driver's code, in plain foreground text, in a row reserved
+ *    for that driver above the plot (slot 0 on the top row), so identity never rests on
+ *    colour. Offsets grow with slot and rows run top-down with slot, so a line never
+ *    runs through a neighbouring label of a simultaneous stop.
+ */
+const PIT_ROW = 10;
+function pitGeometry(
+  xAxisMap: AxisMap | undefined,
+  yAxisMap: YAxisMap | undefined,
+  drivers: CompareDriver[],
+) {
+  const xs = xAxisMap ? Object.values(xAxisMap)[0]?.scale : undefined;
+  const yAxis = yAxisMap ? Object.values(yAxisMap)[0] : undefined;
+  if (!xs || !yAxis) return null;
+  const top = yAxis.y;
+  const bottom = yAxis.y + yAxis.height;
+  const pxPerLap = Math.abs(xs(2) - xs(1)) || 6;
+  const step = Math.min(4, Math.max(2.5, pxPerLap * 0.45));
+  const byLap = new Map<number, number[]>();
+  drivers.forEach((d, i) =>
+    d.pit_stops.in_laps.forEach((lap) => byLap.set(lap, [...(byLap.get(lap) ?? []), i])),
+  );
+  const stops: { slot: number; code: string; lap: number; x: number; rowY: number }[] = [];
+  for (const [lap, slots] of byLap) {
+    slots.sort((a, b) => a - b);
+    slots.forEach((slot, k) => {
+      const d = drivers[slot];
+      if (!d) return;
+      stops.push({
+        slot,
+        code: d.driver,
+        lap,
+        x: xs(lap) + (k - (slots.length - 1) / 2) * step,
+        rowY: top - 5 - (drivers.length - 1 - slot) * PIT_ROW,
+      });
+    });
+  }
+  return { stops, bottom, top };
+}
+
+type YAxisMap = Record<string, { scale: (v: number) => number; y: number; height: number }>;
+
+function PitLines({
+  xAxisMap,
+  yAxisMap,
+  drivers,
+  colors,
+}: {
+  xAxisMap?: AxisMap;
+  yAxisMap?: YAxisMap;
+  drivers: CompareDriver[];
+  colors: string[];
+}) {
+  const g = pitGeometry(xAxisMap, yAxisMap, drivers);
+  if (!g) return null;
+  return (
+    <g>
+      {g.stops.map((p) => (
+        <line
+          key={`${p.code}-${p.lap}`}
+          x1={p.x}
+          x2={p.x}
+          y1={p.rowY + 1}
+          y2={g.bottom}
+          stroke={colors[p.slot]}
+          strokeWidth={1.5}
+          strokeDasharray="3 4"
+          opacity={0.7}
+        />
+      ))}
+    </g>
+  );
+}
+
+function PitLabels({
+  xAxisMap,
+  yAxisMap,
+  drivers,
+}: {
+  xAxisMap?: AxisMap;
+  yAxisMap?: YAxisMap;
+  drivers: CompareDriver[];
+}) {
+  const g = pitGeometry(xAxisMap, yAxisMap, drivers);
+  if (!g) return null;
+  const xs = xAxisMap ? Object.values(xAxisMap)[0]?.scale : undefined;
+  const right = xs ? xs(Math.max(...drivers.flatMap((d) => d.pit_stops.in_laps), 1)) : 0;
+  return (
+    <g>
+      {g.stops.map((p) => {
+        const flip = p.x > right - 4 && p.lap > 40;
+        return (
+          <text
+            key={`${p.code}-${p.lap}`}
+            x={flip ? p.x - 3 : p.x + 3}
+            y={p.rowY}
+            textAnchor={flip ? "end" : "start"}
+            dy="0.35em"
+            fontSize={9}
+            fontWeight={700}
+            fill="var(--foreground)"
+            stroke="var(--surface)"
+            strokeWidth={3}
+            paintOrder="stroke"
+            fontFamily='"JetBrains Mono Variable", "JetBrains Mono", monospace'
+          >
+            {p.code}
+          </text>
+        );
+      })}
+    </g>
+  );
+}
+
 const tooltipStyle = {
   background: "var(--elevated)",
   border: "1px solid var(--border)",
@@ -122,10 +257,13 @@ const tick = { fill: "var(--muted-foreground)", fontSize: 11 };
 export function ProgressionChart({
   session,
   drivers,
+  colors,
   reduced,
 }: {
   session: SessionFile;
   drivers: CompareDriver[];
+  /** One line colour per driver, in the same order (livery colour, see team-livery.ts). */
+  colors: string[];
   reduced: boolean;
 }) {
   const codes = drivers.map((d) => d.driver);
@@ -137,19 +275,14 @@ export function ProgressionChart({
       </p>
     );
   }
-  const stops = drivers.flatMap((d, i) =>
-    d.pit_stops.in_laps.map((lap) => (
-      <ReferenceLine
-        key={`${d.driver}-${lap}`}
-        x={lap}
-        stroke={SERIES_COLORS[i]}
-        strokeDasharray="3 4"
-        opacity={0.45}
-      />
-    )),
-  );
-  const endLabels = drivers.length === 3;
-  const margin = { left: 0, right: endLabels ? 46 : 16, top: 8, bottom: 0 };
+  const endLabels = drivers.length >= 2;
+  // The top margin holds one row of pit-stop labels per driver.
+  const margin = {
+    left: 0,
+    right: endLabels ? 46 : 16,
+    top: 8 + PIT_ROW * drivers.length,
+    bottom: 0,
+  };
   const lines = (prefix: "pos" | "gap", type: "stepAfter" | "monotone") =>
     drivers.map((d, i) => (
       <Line
@@ -157,9 +290,8 @@ export function ProgressionChart({
         type={type}
         dataKey={`${prefix}_${d.driver}`}
         name={d.driver}
-        stroke={SERIES_COLORS[i]}
+        stroke={colors[i]}
         strokeWidth={2}
-        strokeDasharray={SERIES_DASH[i]}
         dot={false}
         connectNulls={false}
         isAnimationActive={!reduced}
@@ -170,18 +302,7 @@ export function ProgressionChart({
       <div className="cmp-legend">
         {drivers.map((d, i) => (
           <span key={d.driver}>
-            <i
-              style={
-                SERIES_DASH[i]
-                  ? {
-                      height: 0,
-                      background: "transparent",
-                      borderTop: `3px dashed ${SERIES_COLORS[i]}`,
-                    }
-                  : { background: SERIES_COLORS[i] }
-              }
-            />{" "}
-            {d.driver}
+            <i style={{ background: colors[i] }} /> {d.driver}
           </span>
         ))}
         <span>
@@ -196,11 +317,12 @@ export function ProgressionChart({
             <XAxis dataKey="lap" tick={tick} />
             <YAxis reversed allowDecimals={false} domain={[1, "dataMax"]} tick={tick} width={34} />
             <Tooltip contentStyle={tooltipStyle} labelFormatter={(l) => `Lap ${String(l)}`} />
-            {stops}
+            <Customized component={<PitLines drivers={drivers} colors={colors} />} />
             {lines("pos", "stepAfter")}
             {endLabels && (
               <Customized component={<EndLabels rows={rows} prefix="pos" codes={codes} />} />
             )}
+            <Customized component={<PitLabels drivers={drivers} />} />
           </LineChart>
         </ResponsiveContainer>
       </div>
@@ -212,11 +334,12 @@ export function ProgressionChart({
             <XAxis dataKey="lap" tick={tick} />
             <YAxis tick={tick} width={34} />
             <Tooltip contentStyle={tooltipStyle} labelFormatter={(l) => `Lap ${String(l)}`} />
-            {stops}
+            <Customized component={<PitLines drivers={drivers} colors={colors} />} />
             {lines("gap", "monotone")}
             {endLabels && (
               <Customized component={<EndLabels rows={rows} prefix="gap" codes={codes} />} />
             )}
+            <Customized component={<PitLabels drivers={drivers} />} />
           </LineChart>
         </ResponsiveContainer>
       </div>
