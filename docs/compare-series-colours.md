@@ -262,6 +262,47 @@ is never timing-coloured) and the line is a 2 px shape. If a tyre colour is ever
 the Result or Race pace tab, or a timing or status badge in the Tyres or Strategy tab,
 use the pill treatment there instead.
 
+### Session conditions readout above the tabs (re-run with it present)
+
+The race page shows a session-conditions readout above the tab bar on Result, Race pace,
+Tyres and Strategy, and not on Data quality (which is ingestion accounting). Because it
+is persistent it is in frame with every tab at once, so the per-tab count above was
+re-run with it present (2025 R13). The readout carries NO colour: foreground and muted
+text, a monochrome icon and the standard border colour only (audited from computed
+styles: foreground oklch(0.97 0.004 286), muted oklch(0.70 0.015 286), border, and
+transparent; nothing else). It does not reuse timing purple or green, status colours,
+livery colours, or the tyre-wet blue (a wet session is not a wet-tyre compound).
+
+| Tab          | Readout | Tyre-coloured | Timing-coloured | Status badges |
+| ------------ | ------- | ------------- | --------------- | ------------- |
+| Result       | 1       | 0             | 0               | 20            |
+| Race pace    | 1       | 0             | 0               | 0             |
+| Tyres        | 1       | 51            | 0               | 0             |
+| Strategy     | 1       | 31            | 0               | 0             |
+| Data quality | 0       | 0             | 0               | 0             |
+
+The hero's fastest-lap purple is on screen with every tab, as before. Readout contrast on
+the page background oklch(0.145 0.006 285): foreground text 18.14:1, muted text 7.39:1.
+
+What it shows: the dry / mixed / wet word with an icon, and the air, track and humidity
+RANGES (min to max). There is no weather time series in the data, so nothing implies a
+trend over the race. The ranges include the half hour before the start (`stats_window`
+is `race_window_with_lead_in`), and the line beside them says so; when `stats_window` is
+`weather_feed` it says the ranges cover the whole feed. A range that is null reads "not
+recorded".
+
+Unknown or unavailable: `available: false`, `classification: "unknown"`, or a missing
+`weather` block all render "Conditions not recorded" (with the backend's
+`unavailable_detail` when present), never as dry and never as blank. Checked through the
+real code path by rewriting the 2025 R13 response to each shape (the unavailable shape
+is taken from the backend's own `_unavailable`), since no persisted session produces
+one today.
+
+It is deliberately unlike the compare page's conditions caveat: that is a left-bordered
+prose WARNING on 18 of 111 sessions; this is a one-line CONTEXT strip with hairline rules
+above and below, on all of them. Keep them visually distinct so the warning does not
+become furniture.
+
 ### One tyre-colour source
 
 `src/lib/tyre-colors.ts` is the only compound-colour map (the `--tyre-*` tokens). Stint

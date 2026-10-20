@@ -276,8 +276,30 @@ export type QualityPolicyDefinitions = Record<LapQualityPolicy, string>;
 
 // ---- the full session file ----
 
+/**
+ * Session-level weather (schema 1.5). A range per quantity, NEVER a time series: do not
+ * show or imply a trend over the race. `stats_window` says what the ranges cover; with
+ * "race_window_with_lead_in" they include the half hour before the start. When
+ * `available` is false the block still exists, classification is "unknown" and the
+ * range fields are absent. Never read unknown as dry.
+ */
+export type WeatherRange = { min: number; max: number; mean: number };
+
+export type SessionWeather = {
+  available: boolean;
+  classification: "dry" | "wet" | "mixed" | "unknown";
+  unavailable_reason?: "no_weather_data" | "no_usable_samples" | null;
+  unavailable_detail?: string;
+  window?: { lead_in_s: number };
+  air_temp_c?: WeatherRange | null;
+  track_temp_c?: WeatherRange | null;
+  humidity_pct?: WeatherRange | null;
+  stats_window?: "race_window_with_lead_in" | "weather_feed";
+};
+
 export type SessionFile = {
   schema_version: string;
+  weather: SessionWeather;
   provenance: Provenance;
   session: SessionMeta;
   drivers: Driver[];

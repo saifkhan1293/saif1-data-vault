@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
 import * as Tabs from "@radix-ui/react-tabs";
 import {
   ArrowDown,
@@ -27,6 +28,7 @@ import { TYRE_COLOR, tyreColor } from "@/lib/tyre-colors";
 import { formatLapTime, formatPitTime, formatPositionsGained, formatPosition } from "@/lib/format";
 import type { SessionType } from "@/lib/types";
 import { CitationValue } from "@/components/saif1/citation-value";
+import { SessionWeatherReadout } from "@/components/saif1/session-weather";
 import { ClassificationBadge } from "@/components/saif1/classification-badge";
 import { TimingBadge, lapTimingKind } from "@/components/saif1/timing-color";
 import { PageMotion } from "@/components/saif1/page-motion";
@@ -54,6 +56,7 @@ function RacePage() {
   const roundNum = Number(round);
   const type = sessionType as SessionType;
   const reduced = useReducedMotion();
+  const [tab, setTab] = useState("result");
   const { data: session, isPending, isError, error } = useSession(yearNum, roundNum, type);
   const { data: seasonSessions } = useSeasonSessions(yearNum);
   const classification = useClassification(yearNum, roundNum, type);
@@ -133,7 +136,9 @@ function RacePage() {
           </div>
         </div>
       </section>
-      <Tabs.Root defaultValue="result" className="page-width mt-8">
+      <Tabs.Root value={tab} onValueChange={setTab} className="page-width mt-8">
+        {/* Context for every section except Data quality, which is ingestion accounting. */}
+        {tab !== "quality" && <SessionWeatherReadout weather={session.weather} />}
         <Tabs.List className="tab-list" aria-label="Race analysis sections">
           {(
             [
