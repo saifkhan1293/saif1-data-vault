@@ -3,12 +3,14 @@ import type { SessionWeather, WeatherRange } from "@/lib/types";
 
 /**
  * Session conditions as persistent context on the race page (every section except Data
- * quality). CONTEXT, not a warning, so it is deliberately colourless: ordinary
- * foreground and muted text with a monochrome icon. The page already carries tyre
- * colours, status badges and the fastest-lap purple; a persistent element is the worst
- * place to spend a colour, and the wet-tyre blue means a compound, not a wet session.
- * It is also visually unlike the compare page's conditions caveat (a left-bordered
- * paragraph), which stays a warning.
+ * quality), styled as a small timing-screen panel.
+ *
+ * Colour is deliberate and restrained, and NEVER the only signal: every value keeps its
+ * text label (AIR / TRACK / HUMIDITY) and the status keeps its word and icon. The accents
+ * (racing-red rule and icon, cool tint for air, orange for track, cyan for humidity) are
+ * defined as --wx-* tokens in styles.css. Do not reuse timing purple/green, status
+ * colours, livery colours or the tyre colours here. It is also unlike the compare page's
+ * conditions caveat (a left-bordered paragraph), which stays a warning.
  *
  * It shows RANGES only: the backend has no weather time series, so nothing here may
  * imply a trend over the race. The ranges include the half hour before the start (see
@@ -25,16 +27,33 @@ const MEANING = {
 
 const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
 
-function range(r: WeatherRange | null | undefined, unit: string): string | null {
-  return r ? `${fmt(r.min)}–${fmt(r.max)} ${unit}` : null;
+function range(r: WeatherRange | null | undefined): string | null {
+  return r ? `${fmt(r.min)}–${fmt(r.max)}` : null;
 }
 
-function Reading({ label, value }: { label: string; value: string | null }) {
+function Reading({
+  kind,
+  label,
+  value,
+  unit,
+}: {
+  kind: "air" | "track" | "humidity";
+  label: string;
+  value: string | null;
+  unit: string;
+}) {
   return (
-    <span className="wx-reading">
-      <span>{label}</span>
-      <b>{value ?? "not recorded"}</b>
-    </span>
+    <div className="wx-metric" data-kind={kind}>
+      <span className="wx-label">{label}</span>
+      {value ? (
+        <b className="wx-value">
+          {value}
+          <small>{unit}</small>
+        </b>
+      ) : (
+        <b className="wx-value is-missing">not recorded</b>
+      )}
+    </div>
   );
 }
 
@@ -51,9 +70,7 @@ export function SessionWeatherReadout({ weather }: { weather: SessionWeather | u
           <CloudOff aria-hidden="true" />
           Conditions not recorded
         </span>
-        {weather?.unavailable_detail && (
-          <span className="wx-note">{weather.unavailable_detail}</span>
-        )}
+        {weather?.unavailable_detail && <p className="wx-note">{weather.unavailable_detail}</p>}
       </div>
     );
   }
@@ -74,10 +91,10 @@ export function SessionWeatherReadout({ weather }: { weather: SessionWeather | u
         <Icon aria-hidden="true" />
         {LABEL[known]}
       </span>
-      <Reading label="Air" value={range(weather.air_temp_c, "°C")} />
-      <Reading label="Track" value={range(weather.track_temp_c, "°C")} />
-      <Reading label="Humidity" value={range(weather.humidity_pct, "%")} />
-      {scope && <span className="wx-note">{scope}</span>}
+      <Reading kind="air" label="Air" value={range(weather.air_temp_c)} unit="°C" />
+      <Reading kind="track" label="Track" value={range(weather.track_temp_c)} unit="°C" />
+      <Reading kind="humidity" label="Humidity" value={range(weather.humidity_pct)} unit="%" />
+      {scope && <p className="wx-note">{scope}</p>}
     </div>
   );
 }

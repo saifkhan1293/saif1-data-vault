@@ -264,25 +264,34 @@ use the pill treatment there instead.
 
 ### Session conditions readout above the tabs (re-run with it present)
 
-The race page shows a session-conditions readout above the tab bar on Result, Race pace,
+The race page shows a session-conditions panel above the tab bar on Result, Race pace,
 Tyres and Strategy, and not on Data quality (which is ingestion accounting). Because it
 is persistent it is in frame with every tab at once, so the per-tab count above was
-re-run with it present (2025 R13). The readout carries NO colour: foreground and muted
-text, a monochrome icon and the standard border colour only (audited from computed
-styles: foreground oklch(0.97 0.004 286), muted oklch(0.70 0.015 286), border, and
-transparent; nothing else). It does not reuse timing purple or green, status colours,
-livery colours, or the tyre-wet blue (a wet session is not a wet-tyre compound).
+re-run with it present (2025 R13).
 
-| Tab          | Readout | Tyre-coloured | Timing-coloured | Status badges |
-| ------------ | ------- | ------------- | --------------- | ------------- |
-| Result       | 1       | 0             | 0               | 20            |
-| Race pace    | 1       | 0             | 0               | 0             |
-| Tyres        | 1       | 51            | 0               | 0             |
-| Strategy     | 1       | 31            | 0               | 0             |
-| Data quality | 0       | 0             | 0               | 0             |
+**The panel carries restrained colour (user decision, replacing an earlier colourless
+version the advisor had recommended).** The accents, all `--wx-*` tokens in styles.css:
+the page's own racing red for the left rule and the status icon (oklch(0.57 0.225 29),
+3.70:1 against the panel for the icon), a cool tint for air oklch(0.82 0.06 240), orange
+for track oklch(0.8 0.14 62) and cyan for humidity oklch(0.8 0.08 200). Value contrast
+against the panel surface oklch(0.19 0.008 285): air 10.68:1, track 9.59:1, humidity
+10.20:1; white text 16.93:1; muted labels 6.90:1. Colour is never the only signal: every
+value keeps its AIR / TRACK / HUMIDITY label and the status keeps its word and icon.
+Near-collisions to know about: the orange sits close to the caution band and the MEDIUM
+tyre yellow, the red is the brand red already used for icons and the active tab, and the
+panel's colours are text colours on a page where tyre colours are not (the Tyres and
+Strategy tabs colour fills and lines). It reuses no timing purple or green, no status
+colour, no livery colour and not the tyre-wet blue. Do not add more colour here.
 
-The hero's fastest-lap purple is on screen with every tab, as before. Readout contrast on
-the page background oklch(0.145 0.006 285): foreground text 18.14:1, muted text 7.39:1.
+| Tab          | Panel | Tyre-coloured | Timing-coloured | Status badges |
+| ------------ | ----- | ------------- | --------------- | ------------- |
+| Result       | 1     | 0             | 0               | 20            |
+| Race pace    | 1     | 0             | 0               | 0             |
+| Tyres        | 1     | 51            | 0               | 0             |
+| Strategy     | 1     | 31            | 0               | 0             |
+| Data quality | 0     | 0             | 0               | 0             |
+
+The hero's fastest-lap purple is on screen with every tab, as before.
 
 What it shows: the dry / mixed / wet word with an icon, and the air, track and humidity
 RANGES (min to max). There is no weather time series in the data, so nothing implies a

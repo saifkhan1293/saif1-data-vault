@@ -393,50 +393,131 @@ button {
     700 30px "JetBrains Mono Variable",
     "JetBrains Mono";
 }
-/* Session conditions readout above the race-page tabs. Colourless on purpose: foreground
-   and muted text only, and not styled like the compare caveat (a left-bordered note). */
+/* Session conditions panel above the race-page tabs: a small timing-screen strip.
+   Accents are restrained and never the only signal (every value has its text label).
+   Do not reuse timing purple/green, status, livery or tyre colours for these. */
 .wx {
+  --wx-accent: var(--primary);
+  --wx-air: oklch(0.82 0.06 240);
+  --wx-track: oklch(0.8 0.14 62);
+  --wx-humidity: oklch(0.8 0.08 200);
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 22px;
-  margin-bottom: 18px;
-  border-block: 1px solid var(--border);
-  padding: 10px 0;
+  align-items: stretch;
+  margin-bottom: 20px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--wx-accent);
+  background: var(--surface);
   color: var(--muted-foreground);
-  font:
-    500 11px/1.5 "JetBrains Mono Variable",
-    "JetBrains Mono";
-  letter-spacing: 0.03em;
+  font-family: "JetBrains Mono Variable", "JetBrains Mono", monospace;
+}
+.wx[data-state="unrecorded"] {
+  --wx-accent: var(--muted-foreground);
 }
 .wx-state {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
+  padding: 18px 26px 18px 22px;
   color: var(--foreground);
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  line-height: 1;
   text-transform: uppercase;
 }
 .wx-state svg {
-  width: 15px;
-  height: 15px;
-  color: var(--muted-foreground);
+  flex: none;
+  width: 26px;
+  height: 26px;
+  color: var(--wx-accent);
 }
-.wx-reading b {
-  margin-left: 6px;
-  color: var(--foreground);
+.wx-metric {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  border-left: 1px solid var(--border);
+  padding: 14px 26px;
+}
+.wx-label {
+  font-size: 10px;
   font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.wx-value {
+  color: var(--foreground);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.wx-value small {
+  margin-left: 6px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+.wx-value.is-missing {
+  color: var(--muted-foreground);
+  font-size: 13px;
+  font-weight: 500;
+}
+.wx-metric[data-kind="air"] .wx-value:not(.is-missing) {
+  color: var(--wx-air);
+}
+.wx-metric[data-kind="track"] .wx-value:not(.is-missing) {
+  color: var(--wx-track);
+}
+.wx-metric[data-kind="humidity"] .wx-value:not(.is-missing) {
+  color: var(--wx-humidity);
 }
 .wx-note {
-  flex-basis: 100%;
-  font-size: 10.5px;
-  letter-spacing: 0;
+  display: flex;
+  flex: 1 1 260px;
+  align-items: center;
+  justify-content: flex-end;
+  margin: 0;
+  border-left: 1px solid var(--border);
+  padding: 14px 24px;
+  font-size: 11px;
+  line-height: 1.55;
+  text-align: right;
 }
-@media (min-width: 900px) {
+.wx[data-state="unrecorded"] .wx-note {
+  justify-content: flex-start;
+  border-left: 0;
+  text-align: left;
+}
+@media (max-width: 899px) {
   .wx-note {
-    flex-basis: auto;
-    margin-left: auto;
+    flex-basis: 100%;
+    border-top: 1px solid var(--border);
+    border-left: 0;
+    padding: 12px 22px;
+    justify-content: flex-start;
+    text-align: left;
+  }
+}
+@media (max-width: 640px) {
+  .wx-state {
+    flex-basis: 100%;
+    padding: 16px 20px 14px;
+    font-size: 18px;
+  }
+  .wx-metric {
+    flex: 1 1 45%;
+    border-top: 1px solid var(--border);
+    padding: 12px 20px;
+  }
+  .wx-metric:nth-of-type(odd) {
+    border-left: 0;
+  }
+  .wx-value {
+    font-size: 19px;
   }
 }
 .tab-list {
