@@ -511,6 +511,25 @@ export type CompareRanking = {
   not_ranked: string[];
 };
 
+/**
+ * Session-level "did the track change state?" warning (docs/api_contract.md, `conditions`).
+ * It is ONE object for the whole comparison, not per pair. Render `caveat.text`
+ * verbatim, once, when `caveat` is not null; never write your own, decide whether it
+ * applies, or repeat it per pair. `caveat.kind` is for styling only, not logic.
+ */
+export type CompareConditionsKind =
+  "track_changed_state" | "wet_session" | "wet_tyres_in_dry_classification" | "conditions_unknown";
+
+export type CompareConditions = {
+  weather_available: boolean;
+  weather_classification: "dry" | "wet" | "mixed" | "unknown";
+  weather_unavailable_reason: string | null;
+  wet_tyre_stints: number;
+  wet_tyre_drivers: string[];
+  requested_drivers_on_wet_tyres: string[];
+  caveat: { kind: CompareConditionsKind; text: string } | null;
+};
+
 export type CompareResponse = {
   session: {
     year: number;
@@ -519,6 +538,7 @@ export type CompareResponse = {
     event_name: string;
     session_date: string;
   };
+  conditions: CompareConditions;
   /** The codes asked for, in order (upper-cased by the server). */
   requested: string[];
   /** One full block per driver, in `requested` order. */

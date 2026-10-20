@@ -1873,6 +1873,25 @@ button {
 .cmp-pm-body p + p {
   margin-top: 6px;
 }
+/* Session-level conditions warning: the server's text, verbatim, once at the top. Neutral
+   on purpose (no livery, status or timing colour); data-kind is a styling hook only. */
+.cmp-conditions {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  border-left: 2px solid var(--muted-foreground);
+  padding: 2px 0 2px 14px;
+  color: var(--foreground);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.cmp-conditions svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+  color: var(--muted-foreground);
+}
 /* One method line per section, with the server's full note one click away. */
 .cmp-method {
   margin-top: 14px;

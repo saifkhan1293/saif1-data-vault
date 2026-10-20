@@ -32,6 +32,7 @@ import type {
 } from "@/lib/types";
 import { CompareCitationValue, policyLabel } from "@/components/saif1/compare/compare-citation";
 import { MethodNote } from "@/components/saif1/compare/method-note";
+import { ConditionsNote } from "@/components/saif1/compare/conditions-note";
 import { PlusMinus } from "@/components/saif1/compare/plus-minus";
 import { SeriesCode } from "@/components/saif1/compare/series-code";
 import { SLOT_LABELS } from "@/components/saif1/compare/series";
@@ -313,6 +314,7 @@ function CompareBody({
   return (
     <SeriesColorsProvider value={colorByCode}>
       <div className="mt-8 grid gap-10">
+        <ConditionsNote conditions={data.conditions} />
         {three ? (
           <>
             {ranking && (
