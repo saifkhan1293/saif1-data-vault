@@ -271,13 +271,16 @@ re-run with it present (2025 R13).
 
 **The panel carries restrained colour (user decision, replacing an earlier colourless
 version the advisor had recommended).** The accents, all `--wx-*` tokens in styles.css:
-the page's own racing red for the left rule and the status icon (oklch(0.57 0.225 29),
-3.70:1 against the panel for the icon), a cool tint for air oklch(0.82 0.06 240), orange
+the page's own racing red for the left rule only (oklch(0.57 0.225 29)), a colour-coded
+two-tone weather glyph (dry = warm sun oklch(0.84 0.15 80); mixed = cool cloud
+oklch(0.8 0.03 250) with the sun; wet = the cloud with blue rain oklch(0.74 0.13 245)), a cool tint for air oklch(0.82 0.06 240), orange
 for track oklch(0.8 0.14 62) and cyan for humidity oklch(0.8 0.08 200). Value contrast
 against the panel surface oklch(0.19 0.008 285): air 10.68:1, track 9.59:1, humidity
-10.20:1; white text 16.93:1; muted labels 6.90:1. Colour is never the only signal: every
+10.20:1; glyph sun 11.15:1, cloud 9.92:1, rain 8.10:1; white text 16.93:1; muted labels 6.90:1. Colour is never the only signal: every
 value keeps its AIR / TRACK / HUMIDITY label and the status keeps its word and icon.
-Near-collisions to know about: the orange sits close to the caution band and the MEDIUM
+Near-collisions to know about: the sun yellow sits next to the MEDIUM tyre yellow and the
+rain blue next to the WET tyre blue (different lightness, same family; the word beside the
+glyph carries the state); the orange sits close to the caution band and the MEDIUM
 tyre yellow, the red is the brand red already used for icons and the active tab, and the
 panel's colours are text colours on a page where tyre colours are not (the Tyres and
 Strategy tabs colour fills and lines). It reuses no timing purple or green, no status

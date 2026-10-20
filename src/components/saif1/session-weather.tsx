@@ -1,4 +1,4 @@
-import { CloudOff, CloudRain, CloudSun, Sun } from "lucide-react";
+import { CloudOff } from "lucide-react";
 import type { SessionWeather, WeatherRange } from "@/lib/types";
 
 /**
@@ -24,6 +24,48 @@ const MEANING = {
     "Sustained rain was recorded, but over less than half of the race itself: the track changed state, so laps were not all run in the same conditions.",
   wet: "Rain was recorded for at least half of the race.",
 } as const;
+
+/**
+ * Two-tone weather glyphs (outlines from the lucide sun / cloud-sun / cloud-rain icons,
+ * split so each part can take its own colour): the sun is warm, the cloud is a cool
+ * neutral and the rain is blue. Dry is the sun, mixed is cloud and sun, wet is cloud and
+ * rain. The word beside it carries the state, so colour is never the only signal.
+ */
+function WeatherGlyph({ state }: { state: "dry" | "mixed" | "wet" }) {
+  return (
+    <svg
+      className="wx-glyph"
+      viewBox="0 0 24 24"
+      fill="none"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {state === "dry" && (
+        <g className="wx-sun">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M2 12h2M20 12h2m-15.07-7.07 1.41 1.41m11.32 11.32 1.41 1.41M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+        </g>
+      )}
+      {state === "mixed" && (
+        <>
+          <path
+            className="wx-sun"
+            d="M12 2v2m-7.07.93 1.41 1.41M20 12h2m-2.93-7.07-1.41 1.41M15.947 12.65a4 4 0 0 0-5.925-4.128"
+          />
+          <path className="wx-cloud" d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z" />
+        </>
+      )}
+      {state === "wet" && (
+        <>
+          <path className="wx-cloud" d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" />
+          <path className="wx-rain" d="M16 14v6M8 14v6M12 16v6" />
+        </>
+      )}
+    </svg>
+  );
+}
 
 const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
 
@@ -75,7 +117,6 @@ export function SessionWeatherReadout({ weather }: { weather: SessionWeather | u
     );
   }
 
-  const Icon = known === "dry" ? Sun : known === "wet" ? CloudRain : CloudSun;
   const leadIn = weather.window?.lead_in_s;
   const scope =
     weather.stats_window === "race_window_with_lead_in"
@@ -88,7 +129,7 @@ export function SessionWeatherReadout({ weather }: { weather: SessionWeather | u
   return (
     <div className="wx" role="note" data-state={known}>
       <span className="wx-state" title={MEANING[known]}>
-        <Icon aria-hidden="true" />
+        <WeatherGlyph state={known} />
         {LABEL[known]}
       </span>
       <Reading kind="air" label="Air" value={range(weather.air_temp_c)} unit="°C" />

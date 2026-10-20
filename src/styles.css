@@ -401,6 +401,9 @@ button {
   --wx-air: oklch(0.82 0.06 240);
   --wx-track: oklch(0.8 0.14 62);
   --wx-humidity: oklch(0.8 0.08 200);
+  --wx-sun: oklch(0.84 0.15 80);
+  --wx-cloud: oklch(0.8 0.03 250);
+  --wx-rain: oklch(0.74 0.13 245);
   display: flex;
   flex-wrap: wrap;
   align-items: stretch;
@@ -428,9 +431,19 @@ button {
 }
 .wx-state svg {
   flex: none;
-  width: 26px;
-  height: 26px;
+  width: 30px;
+  height: 30px;
   color: var(--wx-accent);
+}
+.wx-glyph .wx-sun,
+.wx-glyph .wx-sun * {
+  stroke: var(--wx-sun);
+}
+.wx-glyph .wx-cloud {
+  stroke: var(--wx-cloud);
+}
+.wx-glyph .wx-rain {
+  stroke: var(--wx-rain);
 }
 .wx-metric {
   display: flex;
