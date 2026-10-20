@@ -397,7 +397,12 @@ button {
    Accents are restrained and never the only signal (every value has its text label).
    Do not reuse timing purple/green, status, livery or tyre colours for these. */
 .wx {
-  --wx-accent: var(--primary);
+  /* Neutral on purpose, NOT the brand red. This panel is CONTEXT and shows on
+     every session; the compare page's conditions caveat is a WARNING and shows
+     on 18 of 111. A red left rule is the grammar of "pay attention", so
+     spending it here made the quiet thing louder than the loud one and turned
+     the warning into furniture. If either element earns red, it is the caveat. */
+  --wx-accent: var(--muted-foreground);
   --wx-air: oklch(0.82 0.06 240);
   --wx-track: oklch(0.8 0.14 62);
   --wx-humidity: oklch(0.8 0.08 200);
