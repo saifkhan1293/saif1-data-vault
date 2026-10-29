@@ -12,7 +12,7 @@ import {
   TimerReset,
   Trophy as TrophyIcon,
 } from "lucide-react";
-import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { motion } from "motion/react";
 import { useSafeReducedMotion as useReducedMotion } from "@/hooks/use-safe-reduced-motion";
 import {
@@ -248,13 +248,13 @@ function RacePage() {
                 <BarChart
                   data={chartablePace}
                   layout="vertical"
-                  margin={{ left: 0, right: 30, bottom: 22 }}
+                  margin={{ left: 0, right: 64, bottom: 22 }}
                   barCategoryGap="28%"
                 >
                   <CartesianGrid stroke="var(--border)" horizontal={false} />
                   <XAxis
                     type="number"
-                    domain={["dataMin - 0.1", "dataMax + 0.1"]}
+                    domain={[0, "dataMax"]}
                     tickFormatter={(v: number) => v.toFixed(1)}
                     tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
                     label={{
@@ -293,6 +293,12 @@ function RacePage() {
                     {chartablePace.map((p) => (
                       <Cell key={p.driver} fill={paceBarColor(p.driver)} />
                     ))}
+                    <LabelList
+                      dataKey="median_lap_time_s"
+                      position="right"
+                      formatter={(v: number) => formatLapTime(v)}
+                      style={{ fill: "var(--muted-foreground)", fontSize: 11 }}
+                    />
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>
