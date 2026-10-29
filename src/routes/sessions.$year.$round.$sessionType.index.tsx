@@ -12,7 +12,7 @@ import {
   TimerReset,
   Trophy as TrophyIcon,
 } from "lucide-react";
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { motion } from "motion/react";
 import { useSafeReducedMotion as useReducedMotion } from "@/hooks/use-safe-reduced-motion";
 import {
@@ -90,6 +90,16 @@ function RacePage() {
     return a.median_lap_time_s - b.median_lap_time_s;
   });
   const chartablePace = sortedPace.filter((p) => p.median_lap_time_s !== null);
+  // Row rhythm is constant: height follows the number of bars (rows + gap),
+  // plus room for the x axis and its unit label.
+  const PACE_ROW_PX = 30;
+  const paceChartHeight = chartablePace.length * PACE_ROW_PX + 90;
+  // Teammates share the team colour; each row is labelled, so the label
+  // identifies the driver and the colour the team (no same-team shade split).
+  const paceBarColor = (driver: string) => {
+    const team = session.drivers.find((r) => r.driver === driver)?.team;
+    return team ? getTeamColor(team) : "var(--chart-neutral)";
+  };
 
   // session_lap_count is server-computed (max(drivers[*].laps_completed))
   // and lives only on /seasons/{year}/sessions, not on the session file --
@@ -233,22 +243,35 @@ function RacePage() {
             description="Median lap time from laps retained by the representative-pace policy."
           />
           <div className="grid gap-5 lg:grid-cols-[1.5fr_.8fr]">
-            <div className="panel h-[390px] p-5">
+            <div className="panel p-5" style={{ height: paceChartHeight }}>
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={chartablePace} layout="vertical" margin={{ left: 0, right: 30 }}>
+                <BarChart
+                  data={chartablePace}
+                  layout="vertical"
+                  margin={{ left: 0, right: 30, bottom: 22 }}
+                  barCategoryGap="28%"
+                >
                   <CartesianGrid stroke="var(--border)" horizontal={false} />
                   <XAxis
                     type="number"
                     domain={["dataMin - 0.1", "dataMax + 0.1"]}
                     tickFormatter={(v: number) => v.toFixed(1)}
                     tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
+                    label={{
+                      value: "Median lap time (s), representative-pace laps",
+                      position: "insideBottom",
+                      offset: -14,
+                      fill: "var(--muted-foreground)",
+                      fontSize: 11,
+                    }}
                   />
                   <YAxis
                     type="category"
                     dataKey="driver"
+                    interval={0}
                     tick={{
                       fill: "var(--foreground)",
-                      fontFamily: "JetBrains Mono",
+                      fontFamily: "'JetBrains Mono', ui-monospace, monospace",
                       fontWeight: 700,
                     }}
                     width={45}
@@ -266,7 +289,11 @@ function RacePage() {
                     radius={[0, 3, 3, 0]}
                     isAnimationActive={!reduced}
                     animationDuration={320}
-                  />
+                  >
+                    {chartablePace.map((p) => (
+                      <Cell key={p.driver} fill={paceBarColor(p.driver)} />
+                    ))}
+                  </Bar>
                 </BarChart>
               </ResponsiveContainer>
             </div>
