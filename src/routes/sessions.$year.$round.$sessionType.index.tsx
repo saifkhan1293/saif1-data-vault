@@ -12,7 +12,7 @@ import {
   TimerReset,
   Trophy as TrophyIcon,
 } from "lucide-react";
-import { Bar, BarChart, CartesianGrid, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, Cell, LabelList, ResponsiveContainer, XAxis, YAxis } from "recharts";
 import { motion } from "motion/react";
 import { useSafeReducedMotion as useReducedMotion } from "@/hooks/use-safe-reduced-motion";
 import {
@@ -49,6 +49,13 @@ export const Route = createFileRoute("/sessions/$year/$round/$sessionType/")({
   }),
   component: RacePage,
 });
+
+// A dot, not a bar: lap times cluster far from zero, and a bar's length would
+// claim a zero baseline. The dot sits at the value; the axis is fitted to the data.
+function PaceDot(props: { x?: number; y?: number; width?: number; height?: number; fill?: string }) {
+  const { x = 0, y = 0, width = 0, height = 0, fill } = props;
+  return <circle cx={x + width} cy={y + height / 2} r={5.5} fill={fill} />;
+}
 
 function RacePage() {
   const { year, round, sessionType } = Route.useParams();
@@ -251,7 +258,7 @@ function RacePage() {
                   margin={{ left: 0, right: 64, bottom: 22 }}
                   barCategoryGap="28%"
                 >
-                  <CartesianGrid stroke="var(--border)" horizontal={false} />
+                  <CartesianGrid stroke="var(--border)" strokeDasharray="2 4" />
                   <XAxis
                     type="number"
                     domain={[(min: number) => Math.floor(min) - 1, (max: number) => Math.ceil(max)]}
@@ -259,7 +266,7 @@ function RacePage() {
                     allowDecimals={false}
                     tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
                     label={{
-                      value: "Median lap time (s) · axis not from zero",
+                      value: "Median lap time (s)",
                       position: "insideBottom",
                       offset: -14,
                       fill: "var(--muted-foreground)",
@@ -277,17 +284,10 @@ function RacePage() {
                     }}
                     width={45}
                   />
-                  <Tooltip
-                    contentStyle={{
-                      background: "var(--elevated)",
-                      border: "1px solid var(--border)",
-                      borderRadius: 4,
-                    }}
-                  />
                   <Bar
                     dataKey="median_lap_time_s"
                     fill="var(--chart-neutral)"
-                    radius={[0, 3, 3, 0]}
+                    shape={PaceDot}
                     isAnimationActive={!reduced}
                     animationDuration={320}
                   >
@@ -297,6 +297,7 @@ function RacePage() {
                     <LabelList
                       dataKey="median_lap_time_s"
                       position="right"
+                      offset={12}
                       formatter={(v: number) => formatLapTime(v)}
                       style={{ fill: "var(--muted-foreground)", fontSize: 11 }}
                     />
