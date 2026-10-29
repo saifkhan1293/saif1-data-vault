@@ -254,11 +254,12 @@ function RacePage() {
                   <CartesianGrid stroke="var(--border)" horizontal={false} />
                   <XAxis
                     type="number"
-                    domain={[0, "dataMax"]}
-                    tickFormatter={(v: number) => v.toFixed(1)}
+                    domain={[(min: number) => Math.floor(min) - 1, (max: number) => Math.ceil(max)]}
+                    tickFormatter={(v: number) => v.toFixed(0)}
+                    allowDecimals={false}
                     tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
                     label={{
-                      value: "Median lap time (s), representative-pace laps",
+                      value: "Median lap time (s) · axis not from zero",
                       position: "insideBottom",
                       offset: -14,
                       fill: "var(--muted-foreground)",
