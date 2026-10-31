@@ -150,7 +150,7 @@ export function SpeedTrapsTable({ speedTraps }: { speedTraps: SpeedTraps | undef
                 sessions, so this has never fired on real data. It exists because i2.laps does
                 differ from policy_laps in 36 entries: a trap can be counted over fewer laps than
                 the policy offers, and then the count beside the figure must be its own. Covered
-                by a synthetic fixture (.car-work/traps.mjs, "i1laps"), not by live data. */}
+                by a synthetic fixture (a hand-run puppeteer script, case "i1laps", kept outside the repo), not by live data. */}
             {d.i1.laps !== d.st.laps && d.i1.laps > 0 && (
               <span className="trap-laps"> ({d.i1.laps} laps)</span>
             )}
