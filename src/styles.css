@@ -2097,7 +2097,7 @@ button {
    the shared .cmp-pm button; only the layout is specific to this table. */
 .trap-row {
   display: grid;
-  grid-template-columns: 45px repeat(3, minmax(0, 150px));
+  grid-template-columns: 45px 44px repeat(3, minmax(0, 150px));
   column-gap: 12px;
   align-items: center;
   padding: 10px 17px;
@@ -2120,6 +2120,10 @@ button {
 .trap-figure {
   display: inline-flex;
   align-items: center;
+}
+.trap-laps {
+  color: var(--muted-foreground);
+  font-weight: 500;
 }
 .trap-support {
   color: var(--muted-foreground);

@@ -118,6 +118,7 @@ export function SpeedTrapsTable({ speedTraps }: { speedTraps: SpeedTraps | undef
     <div className="panel divide-y divide-border" role="table" aria-label="Speed through the traps">
       <div className="trap-row trap-row-head" role="row">
         <span role="columnheader">DRV</span>
+        <span role="columnheader">LAPS</span>
         <span role="columnheader">
           ST MEDIAN
           <small>{REGIME_WORDS[regimes.st.regime]}</small>
@@ -134,6 +135,9 @@ export function SpeedTrapsTable({ speedTraps }: { speedTraps: SpeedTraps | undef
       {rows.map((d) => (
         <div key={d.driver} className="trap-row" role="row">
           <b role="rowheader">{d.driver}</b>
+          <span role="cell" className="trap-laps">
+            {d.st.laps}
+          </span>
           <span role="cell">
             <Figure driver={d.driver} trap="st" value={d.st.median_kmh} speed={d.st} regime={regimes.st} />
           </span>
@@ -142,6 +146,9 @@ export function SpeedTrapsTable({ speedTraps }: { speedTraps: SpeedTraps | undef
           </span>
           <span role="cell" className="trap-support">
             <Figure driver={d.driver} trap="i1" value={d.i1.median_kmh} speed={d.i1} regime={regimes.i1} />
+            {d.i1.laps !== d.st.laps && d.i1.laps > 0 && (
+              <span className="trap-laps"> ({d.i1.laps} laps)</span>
+            )}
           </span>
         </div>
       ))}
