@@ -2092,3 +2092,35 @@ button {
   align-items: center;
   gap: 4px;
 }
+
+/* Speed-trap table: a driver column and three numeric columns. The "~" marker is
+   the shared .cmp-pm button; only the layout is specific to this table. */
+.trap-row {
+  display: grid;
+  grid-template-columns: 45px repeat(3, minmax(0, 150px));
+  column-gap: 12px;
+  align-items: center;
+  padding: 10px 17px;
+  font:
+    600 12px "JetBrains Mono Variable",
+    "JetBrains Mono";
+}
+.trap-row-head {
+  color: var(--muted-foreground);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+}
+.trap-row-head small {
+  display: block;
+  margin-top: 2px;
+  font-size: 9px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.trap-figure {
+  display: inline-flex;
+  align-items: center;
+}
+.trap-support {
+  color: var(--muted-foreground);
+}

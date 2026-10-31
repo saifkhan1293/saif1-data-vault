@@ -3,18 +3,22 @@ import * as Popover from "@radix-ui/react-popover";
 import { X } from "lucide-react";
 
 /**
- * A small muted "±" beside a figure that changes with the choice of average
- * (the median and the mean disagree). The explanation lives in a popover and
+ * A small muted glyph beside a figure that carries a caveat: "±" where the choice
+ * of average changes it (the median and the mean disagree), "~" where part of it is
+ * reconstructed (a speed-trap value carried forward). The explanation lives in a popover and
  * is reachable without a mouse: the marker is a real button, so Tab reaches
  * it and Enter or Space opens it; touch taps open it; Escape closes it. Mouse
  * hover also previews it, and a click pins it open. It is never hover-only,
  * and its accessible name states the fact on its own.
  */
-export function PlusMinus({
+export function FigureMarker({
+  glyph = "±",
   label,
   title,
   children,
 }: {
+  /** The visible mark. Decorative: the accessible name is `label`. */
+  glyph?: string;
   /** Accessible name, e.g. "Median and mean disagree on who was faster". */
   label: string;
   title: string;
@@ -62,7 +66,7 @@ export function PlusMinus({
             if (e.pointerType === "mouse") closeSoon();
           }}
         >
-          <span aria-hidden="true">±</span>
+          <span aria-hidden="true">{glyph}</span>
         </button>
       </Popover.Trigger>
       <Popover.Portal>

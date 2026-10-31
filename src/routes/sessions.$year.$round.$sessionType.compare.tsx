@@ -33,7 +33,7 @@ import type {
 import { CompareCitationValue, policyLabel } from "@/components/saif1/compare/compare-citation";
 import { MethodNote } from "@/components/saif1/compare/method-note";
 import { ConditionsNote } from "@/components/saif1/compare/conditions-note";
-import { PlusMinus } from "@/components/saif1/compare/plus-minus";
+import { FigureMarker } from "@/components/saif1/compare/figure-marker";
 import { SeriesCode } from "@/components/saif1/compare/series-code";
 import { SLOT_LABELS } from "@/components/saif1/compare/series";
 import { SeriesColorsProvider } from "@/components/saif1/compare/series-context";
@@ -447,7 +447,7 @@ function RankingSection({
         <div className="cmp-eyebrow-row">
           <span className="eyebrow">MEDIAN · {policyLabel(policy)}</span>
           {!ranking.median_and_mean_orderings_agree && (
-            <PlusMinus
+            <FigureMarker
               label="The median and the mean order these drivers differently"
               title="MEDIAN VS MEAN"
             >
@@ -456,7 +456,7 @@ function RankingSection({
               <p>By mean: {ranking.by_mean.join(" → ")}.</p>
               <p>Mean lap times: {ranking.by_mean.map((c) => `${c} ${mean(c)}`).join(", ")}.</p>
               <p>The median is the representative statistic, so the order shown follows it.</p>
-            </PlusMinus>
+            </FigureMarker>
           )}
         </div>
         <TeamTag kind={kind} />
@@ -546,7 +546,7 @@ function PolicyBlock({
               {formatMargin(policy.margin_by_median_s)}
             </CompareCitationValue>
             {policy.median_and_mean_agree === false && (
-              <PlusMinus
+              <FigureMarker
                 label="The median and the mean disagree on who was faster"
                 title="MEDIAN VS MEAN"
               >
@@ -563,7 +563,7 @@ function PolicyBlock({
                   {formatLapTime(b.pace[policy.policy]?.mean_lap_time_s ?? null)}.
                 </p>
                 <p>The median is the representative statistic, so the figure shown follows it.</p>
-              </PlusMinus>
+              </FigureMarker>
             )}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">

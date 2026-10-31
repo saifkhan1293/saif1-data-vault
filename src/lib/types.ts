@@ -297,9 +297,40 @@ export type SessionWeather = {
   stats_window?: "race_window_with_lead_in" | "weather_feed";
 };
 
+/**
+ * Speed traps (schema 1.6), km/h. `st` is the only trap fit for a headline; `i1`/`i2`/`fl`
+ * are supporting. Values are over FastF1's forward-filled series: `carried_forward` of
+ * `laps` were supplied by the fill. `feed_regime[trap].regime` is decided by the backend
+ * and is only ever mapped, never recomputed from the counts. `laps: 0` means null
+ * `median_kmh`/`max_kmh`: show "no data", never 0.
+ */
+export type TrapId = "st" | "i1" | "i2" | "fl";
+export type FeedRegimeKind = "complete" | "deduplicated" | "mixed" | "unknown";
+export type FeedRegime = {
+  regime: FeedRegimeKind;
+  gap_count: number | null;
+  equal_adjacent_pairs: number | null;
+};
+export type TrapSpeed = {
+  laps: number;
+  carried_forward: number;
+  median_kmh: number | null;
+  max_kmh: number | null;
+};
+export type DriverTrapSpeeds = { driver: string; policy_laps: number } & Record<TrapId, TrapSpeed>;
+export type SpeedTraps = {
+  available: boolean;
+  unavailable_reason: string | null;
+  feed_regime?: Record<TrapId, FeedRegime>;
+  policies?: { policy: string; drivers: DriverTrapSpeeds[] }[];
+  definitions?: Record<string, string>;
+};
+
 export type SessionFile = {
   schema_version: string;
   weather: SessionWeather;
+  /** Absent on files older than schema 1.6. */
+  speed_traps?: SpeedTraps;
   provenance: Provenance;
   session: SessionMeta;
   drivers: Driver[];
