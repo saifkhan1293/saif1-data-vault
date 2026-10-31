@@ -146,6 +146,11 @@ export function SpeedTrapsTable({ speedTraps }: { speedTraps: SpeedTraps | undef
           </span>
           <span role="cell" className="trap-support">
             <Figure driver={d.driver} trap="i1" value={d.i1.median_kmh} speed={d.i1} regime={regimes.i1} />
+            {/* i1.laps has equalled policy_laps in all 4,530 driver-policy entries across 112
+                sessions, so this has never fired on real data. It exists because i2.laps does
+                differ from policy_laps in 36 entries: a trap can be counted over fewer laps than
+                the policy offers, and then the count beside the figure must be its own. Covered
+                by a synthetic fixture (.car-work/traps.mjs, "i1laps"), not by live data. */}
             {d.i1.laps !== d.st.laps && d.i1.laps > 0 && (
               <span className="trap-laps"> ({d.i1.laps} laps)</span>
             )}
