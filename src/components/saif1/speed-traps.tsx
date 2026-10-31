@@ -32,12 +32,14 @@ function FillMarker({
   speed: TrapSpeed;
   regime: FeedRegime;
 }) {
-  if (regime.regime !== "mixed") return null;
+  // Both are backend values. The regime is a session fact; carried_forward says whether
+  // THIS figure contains any filled value. Nothing carried means nothing to disclose.
+  if (regime.regime !== "mixed" || speed.carried_forward === 0) return null;
   return (
     <FigureMarker
       glyph="~"
-      label={`${driver} ${TRAP_NAME[trap]} speed: part of this figure is reconstructed`}
-      title="RECONSTRUCTED VALUES"
+      label={`${driver} ${TRAP_NAME[trap]} speed: ${speed.carried_forward} of ${speed.laps} laps carried forward, and this session's fill is not vouched for`}
+      title="CARRIED-FORWARD VALUES"
     >
       <p>
         {driver}: {speed.carried_forward} of {speed.laps} laps carried forward from an earlier lap rather
@@ -116,8 +118,14 @@ export function SpeedTrapsTable({ speedTraps }: { speedTraps: SpeedTraps | undef
     <div className="panel divide-y divide-border" role="table" aria-label="Speed through the traps">
       <div className="trap-row trap-row-head" role="row">
         <span role="columnheader">DRV</span>
-        <span role="columnheader">ST MEDIAN</span>
-        <span role="columnheader">ST MAX</span>
+        <span role="columnheader">
+          ST MEDIAN
+          <small>{REGIME_WORDS[regimes.st.regime]}</small>
+        </span>
+        <span role="columnheader">
+          ST MAX
+          <small>{REGIME_WORDS[regimes.st.regime]}</small>
+        </span>
         <span role="columnheader">
           I1 MEDIAN
           <small>{REGIME_WORDS[regimes.i1.regime]}</small>
