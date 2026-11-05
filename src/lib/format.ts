@@ -6,6 +6,21 @@
  */
 
 /**
+ * Round to whole milliseconds BEFORE splitting into minutes and seconds, so a value whose
+ * fraction rounds up through 60 carries into the minute ("2:00.000") instead of rendering
+ * "1:60.000". Carrying is formatting, not deriving: the displayed value is the given one
+ * at the displayed precision. (mean_lap_time_s arrives at full float precision, so this is
+ * reachable from real data.)
+ */
+function clock(seconds: number, suffix: string): string {
+  const ms = Math.round(seconds * 1000);
+  if (ms < 60_000) return `${(ms / 1000).toFixed(3)}${suffix}`;
+  const minutes = Math.floor(ms / 60_000);
+  const rest = (ms - minutes * 60_000) / 1000;
+  return `${minutes}:${rest.toFixed(3).padStart(6, "0")}`;
+}
+
+/**
  * 84.976 -> "1:24.976". Values under 60s render as "SS.sss". Null when
  * usable_laps is 0 (confirmed real case: a driver retired on lap 1 has no
  * lap to derive a pace statistic from) -- rendered as "no value", per the
@@ -13,10 +28,7 @@
  */
 export function formatLapTime(seconds: number | null): string {
   if (seconds === null) return "—";
-  if (seconds < 60) return seconds.toFixed(3);
-  const minutes = Math.floor(seconds / 60);
-  const rest = seconds - minutes * 60;
-  return `${minutes}:${rest.toFixed(3).padStart(6, "0")}`;
+  return clock(seconds, "");
 }
 
 /**
@@ -28,10 +40,7 @@ export function formatLapTime(seconds: number | null): string {
  */
 export function formatPitTime(seconds: number | null): string {
   if (seconds === null) return "—";
-  if (seconds < 60) return `${seconds.toFixed(3)}s`;
-  const minutes = Math.floor(seconds / 60);
-  const rest = seconds - minutes * 60;
-  return `${minutes}:${rest.toFixed(3).padStart(6, "0")}`;
+  return clock(seconds, "s");
 }
 
 /** A grid/finish/start position. Null in a small number of real occurrences (cause not documented) -- render "—", never 0 or blank. */

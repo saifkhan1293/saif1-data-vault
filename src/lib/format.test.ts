@@ -21,6 +21,23 @@ describe("formatLapTime", () => {
   });
 });
 
+describe("rounding carries through the minute (full-precision means)", () => {
+  it("lap time: 119.9996 is 2:00.000, never 1:60.000", () => {
+    expect(formatLapTime(119.9996)).toBe("2:00.000");
+  });
+  it("lap time: 59.9996 is 1:00.000, never 60.000", () => {
+    expect(formatLapTime(59.9996)).toBe("1:00.000");
+  });
+  it("pit time: 119.9996 is 2:00.000, 59.9996 is 1:00.000", () => {
+    expect(formatPitTime(119.9996)).toBe("2:00.000");
+    expect(formatPitTime(59.9996)).toBe("1:00.000");
+  });
+  it("leaves ordinary full-precision values alone", () => {
+    expect(formatLapTime(76.60172131147543)).toBe("1:16.602");
+    expect(formatLapTime(59.9994)).toBe("59.999");
+  });
+});
+
 describe("formatPitTime", () => {
   it("renders null (retired in the pits) as an em dash", () => {
     expect(formatPitTime(null)).toBe("—");
