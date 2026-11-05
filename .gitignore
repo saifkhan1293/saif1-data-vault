@@ -25,3 +25,19 @@ public/models/
 
 # throwaway screen-recording page, not part of the app
 reel/
+
+# Agent authoring tooling, not part of the app and not CI. .github/ here holds
+# Impeccable agents, hooks and skills (17 MB) -- there are no workflows in it,
+# so ignoring it costs no CI. skills-lock.json pins skills that are themselves
+# ignored, so committing the lock alone would mean nothing.
+.agents/
+.claude/skills/
+.github/
+.impeccable/
+skills-lock.json
+
+# Brand originals: logo, pfp, wallpaper. Not referenced by the app -- they are
+# source files for posts and video, not build inputs. Ignored on the owner's
+# call; they exist only on his machine, so they are backed up elsewhere or not
+# at all. To version them instead: git add -f brand-assets/
+brand-assets/
