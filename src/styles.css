@@ -2190,3 +2190,18 @@ button {
   line-height: 1.7;
   color: var(--muted-foreground);
 }
+
+.cmp-map-num {
+  fill: var(--muted-foreground);
+  font-family: "JetBrains Mono Variable", "JetBrains Mono", monospace;
+  font-weight: 600;
+}
+.cmp-map-finish line {
+  stroke: var(--foreground);
+}
+.cmp-map-finish text {
+  fill: var(--foreground);
+  font-family: "JetBrains Mono Variable", "JetBrains Mono", monospace;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}

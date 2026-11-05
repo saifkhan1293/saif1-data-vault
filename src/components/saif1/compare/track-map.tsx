@@ -5,6 +5,7 @@ import {
   unavailableText,
   type Tint,
 } from "@/lib/track-map-spec";
+import { landscapeRotation, rotate, type Pt } from "@/lib/track-geometry";
 import type { TrackMapPayload } from "@/lib/types";
 
 const SLOT_INDEX: Record<Exclude<Tint, "neutral">, number> = { first: 0, second: 1, third: 2 };
@@ -46,17 +47,63 @@ export function TrackMap({
     );
   }
 
-  // Layout only: the bounding box of the given paths, y flipped so north is up.
-  const pts = spec.segments.flatMap((s) => s.path);
-  const xs = pts.map((p) => p[0]);
-  const ys = pts.map((p) => p[1]);
+  // Layout only. The circuit is turned to fill a landscape frame (as broadcast graphics do),
+  // y is flipped so north is up in the telemetry's own frame, and the bounding box of the
+  // transformed paths sets the view. The paths themselves are drawn as given.
+  const flipped: Pt[] = spec.segments.flatMap((s) => s.path.map((p): Pt => [p[0], -p[1]]));
+  const turn = landscapeRotation(flipped);
+  const T = (p: Pt): Pt => rotate([p[0], -p[1]], turn);
+  const placed = spec.segments.map((s) => ({ ...s, pts: s.path.map(T) }));
+  const all = placed.flatMap((s) => s.pts);
+  const xs = all.map((p) => p[0]);
+  const ys = all.map((p) => p[1]);
   const minX = Math.min(...xs);
   const maxX = Math.max(...xs);
   const minY = Math.min(...ys);
   const maxY = Math.max(...ys);
-  const pad = 0.04 * Math.max(maxX - minX, maxY - minY);
-  const viewBox = `${minX - pad} ${-maxY - pad} ${maxX - minX + 2 * pad} ${maxY - minY + 2 * pad}`;
-  const strokeWidth = 0.012 * Math.max(maxX - minX, maxY - minY);
+  const span = Math.max(maxX - minX, maxY - minY);
+  const strokeWidth = 0.026 * span;
+  const pad = 0.1 * span;
+  const viewBox = `${minX - pad} ${minY - pad} ${maxX - minX + 2 * pad} ${maxY - minY + 2 * pad}`;
+
+  // Put a label beside the track, on whichever side has more clear space.
+  const clearance = (x: number, y: number) =>
+    all.reduce((m, p) => Math.min(m, Math.hypot(p[0] - x, p[1] - y)), Infinity);
+  const beside = (at: Pt, toward: Pt, distance: number): Pt => {
+    const dx = toward[0] - at[0];
+    const dy = toward[1] - at[1];
+    const len = Math.hypot(dx, dy) || 1;
+    const nx = -dy / len;
+    const ny = dx / len;
+    const a: Pt = [at[0] + nx * distance, at[1] + ny * distance];
+    const b: Pt = [at[0] - nx * distance, at[1] - ny * distance];
+    return clearance(a[0], a[1]) >= clearance(b[0], b[1]) ? a : b;
+  };
+
+  // Start / finish: where the first segment begins (the lap starts at the timing line).
+  const first = placed[0];
+  const a0 = first?.pts[0];
+  const a1 = first?.pts[Math.min(3, (first?.pts.length ?? 1) - 1)];
+  let finish: { x1: number; y1: number; x2: number; y2: number; lx: number; ly: number } | null = null;
+  if (a0 && a1) {
+    const dx = a1[0] - a0[0];
+    const dy = a1[1] - a0[1];
+    const len = Math.hypot(dx, dy) || 1;
+    const nx = -dy / len;
+    const ny = dx / len;
+    const half = 1.9 * strokeWidth;
+    finish = {
+      x1: a0[0] - nx * half,
+      y1: a0[1] - ny * half,
+      x2: a0[0] + nx * half,
+      y2: a0[1] + ny * half,
+      lx: 0,
+      ly: 0,
+    };
+    const [lx, ly] = beside(a0, a1, 4.6 * strokeWidth);
+    finish.lx = lx;
+    finish.ly = ly;
+  }
 
   const colorOf = (tint: Tint) =>
     tint === "neutral" ? undefined : colorByCode[requested[SLOT_INDEX[tint]] ?? ""];
@@ -72,24 +119,52 @@ export function TrackMap({
         role="img"
         aria-label={`Track map in ${spec.segments.length} segments; ${claimed.length} have a driver who spent clearly less time. They are listed below.`}
       >
-        <g transform="scale(1,-1)">
-          {spec.segments.map((s) => (
-            <polyline
-              key={s.index}
-              className={s.tint === "neutral" ? "cmp-map-seg is-neutral" : "cmp-map-seg"}
-              points={s.path.map((p) => p.join(",")).join(" ")}
-              fill="none"
-              strokeWidth={strokeWidth}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              {...(s.tint === "neutral"
-                ? {}
-                : { stroke: colorOf(s.tint) ?? "var(--muted-foreground)", strokeOpacity: inkOpacity(s.opacity) })}
+        {placed.map((s) => (
+          <polyline
+            key={s.index}
+            className={s.tint === "neutral" ? "cmp-map-seg is-neutral" : "cmp-map-seg"}
+            points={s.pts.map((p) => p.join(",")).join(" ")}
+            fill="none"
+            strokeWidth={strokeWidth}
+            strokeLinecap="butt"
+            strokeLinejoin="round"
+            {...(s.tint === "neutral"
+              ? {}
+              : { stroke: colorOf(s.tint) ?? "var(--muted-foreground)", strokeOpacity: inkOpacity(s.opacity) })}
+          >
+            <title>{s.label ?? `Segment ${s.index + 1}: no difference can be claimed`}</title>
+          </polyline>
+        ))}
+        {placed.map((s) => {
+          const i = Math.floor(s.pts.length / 2);
+          const m = s.pts[i];
+          const ahead = s.pts[Math.min(i + 1, s.pts.length - 1)];
+          const behind = s.pts[Math.max(i - 1, 0)];
+          if (!m || !ahead || !behind) return null;
+          const [nx, ny] = beside(m, [m[0] + (ahead[0] - behind[0]), m[1] + (ahead[1] - behind[1])], 2.1 * strokeWidth);
+          return (
+            <text
+              key={`n${s.index}`}
+              className="cmp-map-num"
+              x={nx}
+              y={ny}
+              fontSize={strokeWidth * 0.95}
+              textAnchor="middle"
+              dominantBaseline="central"
+              aria-hidden="true"
             >
-              <title>{s.label ?? `Segment ${s.index + 1}: no difference can be claimed`}</title>
-            </polyline>
-          ))}
-        </g>
+              {s.index + 1}
+            </text>
+          );
+        })}
+        {finish && (
+          <g className="cmp-map-finish">
+            <line x1={finish.x1} y1={finish.y1} x2={finish.x2} y2={finish.y2} strokeWidth={strokeWidth * 0.5} />
+            <text x={finish.lx} y={finish.ly} fontSize={strokeWidth * 0.9} textAnchor="middle" dominantBaseline="central">
+              START / FINISH
+            </text>
+          </g>
+        )}
       </svg>
       <ul className="cmp-map-key">
         {requested.map((code) => (
