@@ -2184,7 +2184,8 @@ button {
 }
 .cmp-map-list {
   margin-top: 14px;
-  columns: 2 220px;
+  /* One column, in lap order: two columns would make the reading direction ambiguous and
+     two blocks the eye compares, a spatial tally of which driver took more segments. */
   font-size: 12px;
   line-height: 1.7;
   color: var(--muted-foreground);
