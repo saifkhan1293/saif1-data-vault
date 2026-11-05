@@ -159,7 +159,12 @@ export function TrackMap({
         {spec.segments.some((s) => s.leaning) && (
           <li>
             <i
-              style={{ background: "var(--foreground)", opacity: inkOpacity(0, true) }}
+              style={{
+                // The faint segments on the map are each driver's own hue at the leaning ink,
+                // so the chip shows exactly that: both hues, split evenly, same opacity.
+                background: `linear-gradient(90deg, ${colorByCode[requested[0] ?? ""] ?? "var(--muted-foreground)"} 50%, ${colorByCode[requested[1] ?? ""] ?? "var(--muted-foreground)"} 50%)`,
+                opacity: inkOpacity(0, true),
+              }}
               aria-hidden="true"
             />
             faint = unsure (gap inside the noise)
