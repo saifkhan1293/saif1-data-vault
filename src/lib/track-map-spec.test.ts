@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { segmentDrawSpec } from "@/lib/track-map-spec";
+import { claimedSegments, inkOpacity, segmentDrawSpec, unavailableText } from "@/lib/track-map-spec";
 import type { TrackMapPayload } from "@/lib/types";
 
 const modules = import.meta.glob("../fixtures/track-map-*.json", { eager: true, import: "default" });
@@ -211,5 +211,61 @@ describe("segmentDrawSpec", () => {
       }
       for (const t of strings) expect(t, name).not.toMatch(/NaN|undefined/);
     }
+  });
+});
+
+describe("the printed segment list", () => {
+  it("is in lap order, interleaved: never grouped, sorted or ordered by driver", () => {
+    for (const [name, p] of available) {
+      const spec = segmentDrawSpec(p);
+      if (spec.kind !== "map") continue;
+      const list = claimedSegments(spec);
+      const indices = list.map((x) => x.index);
+      expect(indices, name).toEqual([...indices].sort((a, b) => a - b));
+      // exactly the distinguishable segments, in the payload order
+      expect(indices, name).toEqual(p.segments.filter((s) => s.distinguishable).map((s) => s.index));
+    }
+    // The real signs-disagree pair interleaves its drivers (PER, NOR, NOR, NOR, PER, NOR), so
+    // a list grouped by driver would differ from lap order here.
+    const spec = segmentDrawSpec(get("signs-disagree"));
+    if (spec.kind !== "map") throw new Error("expected a map");
+    const drivers = claimedSegments(spec).map((x) => x.label.split(" ")[0]);
+    expect(drivers).toEqual(["PER", "NOR", "NOR", "NOR", "PER", "NOR"]);
+  });
+});
+
+describe("inkOpacity", () => {
+  it("is strictly increasing across the whole 0.25-1 range of distinguishable intensities", () => {
+    let prev = -Infinity;
+    for (let i = 25; i <= 100; i++) {
+      const out = inkOpacity(i / 100);
+      expect(out, `intensity ${i / 100}`).toBeGreaterThan(prev);
+      prev = out;
+    }
+  });
+  it("keeps the weakest claim visible, the strongest solid, and never exceeds 1", () => {
+    expect(inkOpacity(0.25)).toBeGreaterThanOrEqual(0.5);
+    expect(inkOpacity(1)).toBe(1);
+  });
+  it("renders segments of different intensity visibly differently and in the same order (real data)", () => {
+    for (const [name, p] of available) {
+      const tinted = p.segments.filter((s) => s.distinguishable);
+      for (const a of tinted) {
+        for (const b of tinted) {
+          if (a.intensity < b.intensity) {
+            expect(inkOpacity(a.intensity), name).toBeLessThan(inkOpacity(b.intensity));
+          }
+        }
+      }
+    }
+  });
+});
+
+describe("unavailableText", () => {
+  it("is a sentence, not the machine enum", () => {
+    const text = unavailableText("minisectors_not_persisted");
+    expect(text).not.toContain("minisectors_not_persisted");
+    expect(text).toMatch(/^This session has no track map/);
+    expect(unavailableText("something_new")).toMatch(/^This session has no track map/);
   });
 });

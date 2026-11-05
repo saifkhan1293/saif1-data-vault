@@ -1,4 +1,10 @@
-import { segmentDrawSpec, type Tint } from "@/lib/track-map-spec";
+import {
+  claimedSegments,
+  inkOpacity,
+  segmentDrawSpec,
+  unavailableText,
+  type Tint,
+} from "@/lib/track-map-spec";
 import type { TrackMapPayload } from "@/lib/types";
 
 const SLOT_INDEX: Record<Exclude<Tint, "neutral">, number> = { first: 0, second: 1, third: 2 };
@@ -23,8 +29,8 @@ export function TrackMap({
 
   if (spec.kind === "unavailable") {
     return (
-      <p className="text-sm text-muted-foreground">
-        Track map unavailable for this session ({spec.reason}).
+      <p className="text-sm text-muted-foreground" title={spec.reason}>
+        {unavailableText(spec.reason)}
       </p>
     );
   }
@@ -54,7 +60,7 @@ export function TrackMap({
 
   const colorOf = (tint: Tint) =>
     tint === "neutral" ? undefined : colorByCode[requested[SLOT_INDEX[tint]] ?? ""];
-  const claimed = spec.segments.filter((s) => s.label !== null);
+  const claimed = claimedSegments(spec);
 
   return (
     <div className="cmp-map" data-direction={spec.headline.direction}>
@@ -78,7 +84,7 @@ export function TrackMap({
               strokeLinejoin="round"
               {...(s.tint === "neutral"
                 ? {}
-                : { stroke: colorOf(s.tint) ?? "var(--muted-foreground)", strokeOpacity: s.opacity })}
+                : { stroke: colorOf(s.tint) ?? "var(--muted-foreground)", strokeOpacity: inkOpacity(s.opacity) })}
             >
               <title>{s.label ?? `Segment ${s.index + 1}: no difference can be claimed`}</title>
             </polyline>

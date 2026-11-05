@@ -94,3 +94,34 @@ export function segmentDrawSpec(payload: TrackMapPayload): TrackMapSpec {
     },
   };
 }
+
+/**
+ * The printed per-segment list. LAP ORDER is load-bearing: interleaved in the order they
+ * come round the circuit it reads as places on a track; grouped or sorted by driver it would
+ * read as a scoreboard and the eye would do the banned "segments won" sum in one glance.
+ * Pinned by a test; do not sort or group.
+ */
+export function claimedSegments(spec: Extract<TrackMapSpec, { kind: "map" }>) {
+  return spec.segments.flatMap((s) => (s.label === null ? [] : [{ index: s.index, label: s.label }]));
+}
+
+/**
+ * How a segment's server `intensity` (unitless, 0-1, only for distinguishable segments) is
+ * inked. Intensity is a magnitude and opacity is ink, so some encoding must be chosen; this
+ * one is linear and strictly MONOTONIC: 0.45 + 0.55 * intensity, so the weakest claim
+ * (intensity 0.25 at the threshold) is faint but visible (0.5875), and 1 is solid. No
+ * clamping, flooring or rescaling that reorders or collapses values. A neutral segment
+ * (intensity 0) never comes through here.
+ */
+export function inkOpacity(intensity: number): number {
+  return 0.45 + 0.55 * intensity;
+}
+
+/** The human sentence for a track map the server reports unavailable. The raw reason is a
+ *  machine enum with no sentence beside it, so the wording is ours (presentation). */
+export function unavailableText(reason: string): string {
+  if (reason === "minisectors_not_persisted") {
+    return "This session has no track map yet: it needs telemetry that has not been captured for it.";
+  }
+  return "This session has no track map.";
+}
