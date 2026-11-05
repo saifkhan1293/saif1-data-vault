@@ -52,7 +52,7 @@ export function formatEventDate(isoDate: string): string {
   return date.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
 }
 
-/** A margin the API already supplies as a positive number of seconds: 0.6375 -> "0.638 s". Never pass a signed difference. */
+/** A margin the API already supplies as a positive number of seconds: 0.6376 -> "0.638 s". Never pass a signed difference. */
 export function formatMargin(seconds: number): string {
   return `${seconds.toFixed(3)} s`;
 }
