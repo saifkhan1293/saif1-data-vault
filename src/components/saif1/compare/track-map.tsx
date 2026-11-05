@@ -66,7 +66,7 @@ export function TrackMap({
   const pad = 0.1 * span;
   const viewBox = `${minX - pad} ${minY - pad} ${maxX - minX + 2 * pad} ${maxY - minY + 2 * pad}`;
 
-  // Put a label beside the track, on whichever side has more clear space.
+  // Put the start / finish label beside the track, on whichever side has more clear space.
   const clearance = (x: number, y: number) =>
     all.reduce((m, p) => Math.min(m, Math.hypot(p[0] - x, p[1] - y)), Infinity);
   const beside = (at: Pt, toward: Pt, distance: number): Pt => {
@@ -117,7 +117,7 @@ export function TrackMap({
         className="cmp-map-svg"
         viewBox={viewBox}
         role="img"
-        aria-label={`Track map in ${spec.segments.length} segments; ${claimed.length} have a driver who spent clearly less time. They are listed below.`}
+        aria-label={`Track map in ${spec.segments.length} segments; ${claimed.length} clearly differ. They are listed below.`}
       >
         {placed.map((s) => (
           <polyline
@@ -132,31 +132,14 @@ export function TrackMap({
               ? {}
               : { stroke: colorOf(s.tint) ?? "var(--muted-foreground)", strokeOpacity: inkOpacity(s.opacity) })}
           >
-            <title>{s.label ?? `Segment ${s.index + 1}: no difference can be claimed`}</title>
+            <title>
+              {s.label ??
+                (s.leaning
+                  ? "A gap inside the noise threshold: it leans this way but cannot be claimed."
+                  : "Exactly equal time.")}
+            </title>
           </polyline>
         ))}
-        {placed.map((s) => {
-          const i = Math.floor(s.pts.length / 2);
-          const m = s.pts[i];
-          const ahead = s.pts[Math.min(i + 1, s.pts.length - 1)];
-          const behind = s.pts[Math.max(i - 1, 0)];
-          if (!m || !ahead || !behind) return null;
-          const [nx, ny] = beside(m, [m[0] + (ahead[0] - behind[0]), m[1] + (ahead[1] - behind[1])], 2.1 * strokeWidth);
-          return (
-            <text
-              key={`n${s.index}`}
-              className="cmp-map-num"
-              x={nx}
-              y={ny}
-              fontSize={strokeWidth * 0.95}
-              textAnchor="middle"
-              dominantBaseline="central"
-              aria-hidden="true"
-            >
-              {s.index + 1}
-            </text>
-          );
-        })}
         {finish && (
           <g className="cmp-map-finish">
             <line x1={finish.x1} y1={finish.y1} x2={finish.x2} y2={finish.y2} strokeWidth={strokeWidth * 0.5} />
@@ -175,9 +158,14 @@ export function TrackMap({
         ))}
         <li className="cmp-map-key-neutral">
           <i aria-hidden="true" />
-          no difference can be claimed
+          exactly equal
         </li>
       </ul>
+      <p className="cmp-map-laps">
+        Each segment is coloured for the driver who spent less time in it, however small the gap.
+        Segments where the gap clears the noise threshold are listed below; the others are
+        inside it and are drawn slightly paler.
+      </p>
       {claimed.length > 0 && (
         <ol className="cmp-map-list">
           {claimed.map((s) => (

@@ -21,13 +21,12 @@ const pair = get("pair-nor-ver");
 const triple = get("triple");
 
 describe("segmentDrawSpec", () => {
-  it("1. a segment that is not distinguishable is neutral with no label, ever", () => {
+  it("1. a segment the server did not mark distinguishable never gets a driver NAME", () => {
     for (const [name, p] of available) {
       const spec = segmentDrawSpec(p);
       if (spec.kind !== "map") continue;
       p.segments.forEach((s, i) => {
         if (s.distinguishable) return;
-        expect(spec.segments[i]?.tint, `${name} segment ${s.index}`).toBe("neutral");
         expect(spec.segments[i]?.label, `${name} segment ${s.index}`).toBeNull();
       });
     }
@@ -38,9 +37,56 @@ describe("segmentDrawSpec", () => {
     seg.less_time_driver = "VER";
     const out = segmentDrawSpec(leaky);
     if (out.kind !== "map") throw new Error("expected a map");
+    expect(out.segments.find((s) => s.index === seg.index)?.label).toBeNull();
+  });
+
+  it("1a. a pair segment inside the noise is tinted by the SIGN of the server difference (owner decision); exactly zero is neutral", () => {
+    for (const [name, p] of available.filter(([, p]) => p.kind === "pair")) {
+      const spec = segmentDrawSpec(p);
+      if (spec.kind !== "map") continue;
+      const [first, second] = [p.pairs?.[0]?.first, p.pairs?.[0]?.second];
+      const slot = (code: string | undefined) => ((p.requested ?? []).indexOf(code ?? "") === 0 ? "first" : "second");
+      p.segments.forEach((s, i) => {
+        if (s.distinguishable || s.difference_s === undefined) return;
+        const drawn = spec.segments[i];
+        expect(drawn?.tint, `${name} segment ${s.index}`).toBe(
+          s.difference_s === 0 ? "neutral" : slot(s.difference_s < 0 ? first : second),
+        );
+        expect(drawn?.leaning, `${name} segment ${s.index}`).toBe(s.difference_s !== 0);
+        expect(drawn?.label).toBeNull();
+      });
+    }
+    const equal = clone(pair);
+    const seg = equal.segments.find((s) => !s.distinguishable);
+    if (!seg) throw new Error("fixture has no indistinguishable segment");
+    seg.difference_s = 0;
+    const out = segmentDrawSpec(equal);
+    if (out.kind !== "map") throw new Error("expected a map");
     const drawn = out.segments.find((s) => s.index === seg.index);
     expect(drawn?.tint).toBe("neutral");
-    expect(drawn?.label).toBeNull();
+    expect(drawn?.leaning).toBe(false);
+    // The tint follows the sign: flip it and the colour flips.
+    const flipSign = clone(pair);
+    const s2 = flipSign.segments.find((s) => !s.distinguishable);
+    if (!s2) throw new Error("no segment");
+    s2.difference_s = -0.001;
+    const a1 = segmentDrawSpec(flipSign);
+    s2.difference_s = 0.001;
+    const a2 = segmentDrawSpec(flipSign);
+    if (a1.kind !== "map" || a2.kind !== "map") throw new Error("expected maps");
+    expect(a1.segments.find((s) => s.index === s2.index)?.tint).toBe("first");
+    expect(a2.segments.find((s) => s.index === s2.index)?.tint).toBe("second");
+  });
+
+  it("1c. a triple has no server field naming a leader inside the noise, so those stay neutral", () => {
+    const spec = segmentDrawSpec(triple);
+    if (spec.kind !== "map") throw new Error("expected a map");
+    triple.segments.forEach((s, i) => {
+      if (!s.distinguishable) {
+        expect(spec.segments[i]?.tint).toBe("neutral");
+        expect(spec.segments[i]?.leaning).toBe(false);
+      }
+    });
   });
 
   it("1b. a distinguishable segment gets the tint of the requested slot and a text label", () => {
@@ -139,7 +185,7 @@ describe("segmentDrawSpec", () => {
     }
     const spec = segmentDrawSpec(pair);
     if (spec.kind !== "map") throw new Error("expected a map");
-    expect(spec.segments.filter((s) => s.tint === "neutral").length).toBeGreaterThan(0);
+    expect(spec.segments).toHaveLength(25);
   });
 
   it("6. not computable: zero segments, the reason surfaced, never an empty grey lap", () => {
@@ -171,7 +217,7 @@ describe("segmentDrawSpec", () => {
     // would need a new one, so adding any field is a decision this test forces into review.
     const ALLOWED = new Set([
       "kind", "segments", "headline", "reason", "text", "commonLaps",
-      "index", "path", "tint", "opacity", "label", "direction",
+      "index", "path", "tint", "opacity", "label", "leaning", "direction",
     ]);
     const walk = (v: unknown, where: string) => {
       if (Array.isArray(v)) return v.forEach((x, i) => walk(x, `${where}[${i}]`));

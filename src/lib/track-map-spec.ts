@@ -10,7 +10,9 @@ import type { TrackMapPayload } from "@/lib/types";
  * (`intensity`) are all in the payload. This function only maps those values onto drawing
  * terms. It never computes, rescales, clamps or floors a number, never infers a direction
  * from anything but the fields the server named for that purpose, and never gives a segment
- * a direction colour or a driver name unless the server marked it `distinguishable`.
+ * a driver NAME (label) unless the server marked it `distinguishable`. By the owner's decision
+ * a pair's segment inside the noise threshold is still tinted by the sign of the server's own
+ * `difference_s` (marked `leaning`); only an exactly equal segment stays neutral.
  */
 
 /** Which requested driver a colour stands for, by position in `requested` (a, b, c). */
@@ -25,6 +27,13 @@ export type SegmentSpec = {
   opacity: number;
   /** Text carrying the same fact as the colour. Null unless the segment is distinguishable. */
   label: string | null;
+  /**
+   * True when the segment is tinted by the SIGN of the server's per-segment difference although
+   * the server did not mark it distinguishable (a gap inside the noise threshold). It is
+   * coloured at the owner's request (any gap decides a segment, grey only when exactly equal),
+   * never labelled, and the component says so in its legend.
+   */
+  leaning: boolean;
 };
 
 export type HeadlineSpec = {
@@ -68,14 +77,25 @@ export function segmentDrawSpec(payload: TrackMapPayload): TrackMapSpec {
     return SLOTS[i] ?? "neutral";
   };
 
+  // A pair's `difference_s` is first minus second (negative = first spent less). It is the
+  // server's own signed value; only its sign is read, and exactly zero stays neutral. A triple
+  // has no server field naming a leader below the threshold, so there nothing is inferred.
+  const pairLine = payload.kind === "pair" ? payload.pairs?.[0] : undefined;
+  const lean = (d: number | undefined): Tint =>
+    pairLine === undefined || d === undefined || d === 0
+      ? "neutral"
+      : slotOf(d < 0 ? pairLine.first : pairLine.second);
+
   const segments: SegmentSpec[] = payload.segments.map((s) => {
     const claim = s.distinguishable && s.less_time_driver !== null;
+    const leaning = !claim ? lean(s.difference_s) : "neutral";
     return {
       index: s.index,
       path: s.path,
-      tint: claim ? slotOf(s.less_time_driver) : "neutral",
+      tint: claim ? slotOf(s.less_time_driver) : leaning,
       opacity: s.intensity,
       label: claim ? `${s.less_time_driver} spent ${formatMargin(s.magnitude_s)} less` : null,
+      leaning: !claim && leaning !== "neutral",
     };
   });
 
