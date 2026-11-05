@@ -9,6 +9,7 @@ import type {
   SeasonsResponse,
   SessionFile,
   SessionType,
+  TrackMapPayload,
 } from "./types";
 
 const BASE_URL = import.meta.env.VITE_API_URL;
@@ -82,6 +83,21 @@ export const api = {
       .join("&");
     return getJson<CompareResponse>(
       `/sessions/${year}/${roundNumber}/${sessionType}/compare?${params}`,
+    );
+  },
+  getTrackMap: (
+    year: number,
+    roundNumber: number,
+    sessionType: SessionType,
+    drivers: readonly string[],
+  ) => {
+    // Same rule as getCompare: only driver_a/b/c, nothing else may be added.
+    const params = drivers
+      .slice(0, 3)
+      .map((code, i) => `driver_${"abc"[i]}=${encodeURIComponent(code)}`)
+      .join("&");
+    return getJson<TrackMapPayload>(
+      `/sessions/${year}/${roundNumber}/${sessionType}/track-map?${params}`,
     );
   },
   getIngestStatus,
