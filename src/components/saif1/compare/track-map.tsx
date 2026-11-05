@@ -80,7 +80,7 @@ export function TrackMap({
     return clearance(a[0], a[1]) >= clearance(b[0], b[1]) ? a : b;
   };
 
-  // Start / finish: where the first segment begins (the lap starts at the timing line).
+  // Lap start: where the first segment begins. The profile pins segment 0 to the lap's first telemetry sample, which is near the timing line but not defined to be it, so it is labelled "lap start", not "start / finish".
   const first = placed[0];
   const a0 = first?.pts[0];
   const a1 = first?.pts[Math.min(3, (first?.pts.length ?? 1) - 1)];
@@ -144,7 +144,7 @@ export function TrackMap({
           <g className="cmp-map-finish">
             <line x1={finish.x1} y1={finish.y1} x2={finish.x2} y2={finish.y2} strokeWidth={strokeWidth * 0.5} />
             <text x={finish.lx} y={finish.ly} fontSize={strokeWidth * 0.9} textAnchor="middle" dominantBaseline="central">
-              START / FINISH
+              LAP START
             </text>
           </g>
         )}
