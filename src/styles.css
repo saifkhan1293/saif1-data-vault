@@ -2128,3 +2128,80 @@ button {
 .trap-support {
   color: var(--muted-foreground);
 }
+
+/* Track map: the spec's tints on the circuit. The sentence leads, at body size. */
+.cmp-map-sentence {
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--foreground);
+  max-width: 70ch;
+}
+.cmp-map[data-direction="none"] .cmp-map-sentence,
+.cmp-map-note {
+  border-left: 2px solid var(--border);
+  padding-left: 12px;
+}
+.cmp-map-laps {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.cmp-map-svg {
+  display: block;
+  width: 100%;
+  max-height: 520px;
+  margin-top: 16px;
+}
+.cmp-map-seg.is-neutral {
+  stroke: var(--muted-foreground);
+  stroke-opacity: 0.32;
+}
+.cmp-map-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: 12px;
+  font:
+    600 12px "JetBrains Mono Variable",
+    "JetBrains Mono";
+}
+.cmp-map-key li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.cmp-map-key i {
+  width: 14px;
+  height: 4px;
+  border-radius: 2px;
+}
+.cmp-map-key-neutral {
+  color: var(--muted-foreground);
+}
+.cmp-map-key-neutral i {
+  background: var(--muted-foreground);
+  opacity: 0.32;
+}
+.cmp-map-list {
+  margin-top: 14px;
+  /* One column, in lap order: two columns would make the reading direction ambiguous and
+     two blocks the eye compares, a spatial tally of which driver took more segments. */
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--muted-foreground);
+}
+
+.cmp-map-num {
+  fill: var(--muted-foreground);
+  font-family: "JetBrains Mono Variable", "JetBrains Mono", monospace;
+  font-weight: 600;
+}
+.cmp-map-finish line {
+  stroke: var(--foreground);
+}
+.cmp-map-finish text {
+  fill: var(--foreground);
+  font-family: "JetBrains Mono Variable", "JetBrains Mono", monospace;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}

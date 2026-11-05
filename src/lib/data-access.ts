@@ -71,6 +71,23 @@ export function useCompare(
   });
 }
 
+/** Same request rules as useCompare; the track map is a separate, heavier payload. */
+export function useTrackMap(
+  year: number,
+  roundNumber: number,
+  sessionType: SessionType,
+  drivers: readonly (string | undefined)[],
+) {
+  const codes = drivers.filter((d): d is string => Boolean(d));
+  const distinct = new Set(codes).size === codes.length;
+  return useQuery({
+    queryKey: ["track-map", year, roundNumber, sessionType, ...codes],
+    queryFn: () => api.getTrackMap(year, roundNumber, sessionType, codes),
+    enabled: codes.length >= 2 && distinct,
+    retry: false,
+  });
+}
+
 /**
  * Polls so a long-open tab (the whole point of a status line meant to be
  * walked past) doesn't keep showing a stale age. null result means

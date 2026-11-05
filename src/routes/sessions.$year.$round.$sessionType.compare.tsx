@@ -9,7 +9,7 @@ import {
   TimerReset,
   X,
 } from "lucide-react";
-import { useSession, useCompare } from "@/lib/data-access";
+import { useSession, useCompare, useTrackMap } from "@/lib/data-access";
 import { ApiError } from "@/lib/api";
 import { useSafeReducedMotion as useReducedMotion } from "@/hooks/use-safe-reduced-motion";
 import {
@@ -42,6 +42,7 @@ import { CompoundName } from "@/components/saif1/compare/compound-name";
 import { TeamTag } from "@/components/saif1/compare/team-tag";
 import { ClassificationBadge } from "@/components/saif1/classification-badge";
 import { ProgressionChart } from "@/components/saif1/compare/progression-chart";
+import { TrackMap } from "@/components/saif1/compare/track-map";
 import { PageMotion } from "@/components/saif1/page-motion";
 import { LoadingState, ErrorState } from "@/components/saif1/query-states";
 
@@ -238,7 +239,12 @@ function ComparePage() {
           <CompareError error={compare.error} slots={slots} />
         </div>
       ) : (
-        <CompareBody data={compare.data} session={session.data} reduced={reduced} />
+        <CompareBody
+          data={compare.data}
+          session={session.data}
+          reduced={reduced}
+          where={{ year: yearNum, round: roundNum, type }}
+        />
       )}
     </PageMotion>
   );
@@ -293,10 +299,12 @@ function CompareBody({
   data,
   session,
   reduced,
+  where,
 }: {
   data: CompareResponse;
   session: SessionFile | undefined;
   reduced: boolean;
+  where: { year: number; round: number; type: SessionType };
 }) {
   const { drivers, pairs } = data;
   const definitions = session?.quality_policy_definitions as Record<string, string> | undefined;
@@ -391,6 +399,12 @@ function CompareBody({
           </div>
         </section>
 
+        <TrackMapSection
+          where={where}
+          codes={drivers.map((d) => d.driver)}
+          colorByCode={colorByCode}
+        />
+
         <section>
           <h2 className="panel-title">Lap by lap</h2>
           <div className="panel mt-4 p-5">
@@ -408,6 +422,33 @@ function CompareBody({
         </section>
       </div>
     </SeriesColorsProvider>
+  );
+}
+
+/** Where each driver's race went on the circuit. Only some sessions have the telemetry. */
+function TrackMapSection({
+  where,
+  codes,
+  colorByCode,
+}: {
+  where: { year: number; round: number; type: SessionType };
+  codes: string[];
+  colorByCode: Record<string, string>;
+}) {
+  const map = useTrackMap(where.year, where.round, where.type, codes);
+  return (
+    <section>
+      <h2 className="panel-title">Where each driver&apos;s race went</h2>
+      <div className="panel mt-4 p-5">
+        {map.isPending ? (
+          <LoadingState label="Loading track map…" />
+        ) : map.isError ? (
+          <p className="text-sm text-muted-foreground">The track map could not be loaded.</p>
+        ) : (
+          <TrackMap payload={map.data} colorByCode={colorByCode} />
+        )}
+      </div>
+    </section>
   );
 }
 
