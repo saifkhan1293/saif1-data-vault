@@ -156,6 +156,15 @@ export function TrackMap({
             {code}
           </li>
         ))}
+        {spec.segments.some((s) => s.leaning) && (
+          <li>
+            <i
+              style={{ background: "var(--foreground)", opacity: inkOpacity(0, true) }}
+              aria-hidden="true"
+            />
+            faint = unsure (gap inside the noise)
+          </li>
+        )}
         <li className="cmp-map-key-neutral">
           <i aria-hidden="true" />
           exactly equal
