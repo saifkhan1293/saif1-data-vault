@@ -166,6 +166,31 @@ describe("segmentDrawSpec", () => {
     if (out.kind === "unavailable") expect(out.reason).toBe("minisectors_not_persisted");
   });
 
+  it("7. the spec never produces a per-driver count, tally, share or ordering of segments", () => {
+    // Walk every field of every spec. Only these keys may exist: a tally, share or ranking
+    // would need a new one, so adding any field is a decision this test forces into review.
+    const ALLOWED = new Set([
+      "kind", "segments", "headline", "reason", "text", "commonLaps",
+      "index", "path", "tint", "opacity", "label", "direction",
+    ]);
+    const walk = (v: unknown, where: string) => {
+      if (Array.isArray(v)) return v.forEach((x, i) => walk(x, `${where}[${i}]`));
+      if (v && typeof v === "object") {
+        for (const [k, x] of Object.entries(v)) {
+          if (where.endsWith(".path") || /\.path\[\d+\]$/.test(where)) continue;
+          expect(ALLOWED.has(k), `${where}.${k} is not an allowed spec field`).toBe(true);
+          walk(x, `${where}.${k}`);
+        }
+      }
+    };
+    for (const [name, p] of fixtures) walk(segmentDrawSpec(p), name);
+    // The headline text is the server sentence verbatim: nothing appended, nothing counted.
+    for (const [name, p] of available) {
+      const spec = segmentDrawSpec(p);
+      if (spec.kind === "map") expect(spec.headline.text, name).toBe(p.headline?.sentence);
+    }
+  });
+
   it("paths pass through untouched", () => {
     const spec = segmentDrawSpec(pair);
     if (spec.kind !== "map") throw new Error("expected a map");
