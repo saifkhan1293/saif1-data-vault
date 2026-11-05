@@ -78,6 +78,30 @@ describe("segmentDrawSpec", () => {
     expect(a2.segments.find((s) => s.index === s2.index)?.tint).toBe("second");
   });
 
+  it("1d. ANCHOR: the leaning tint follows `requested` order, not pairs[0] (pins the anchor, not the value)", () => {
+    // pairs[0].first agrees with requested[0] today, so swap pairs[0]: the tints must not move.
+    const swapped = clone(pair);
+    const line = swapped.pairs?.[0];
+    if (!line) throw new Error("no pair line");
+    [line.first, line.second] = [line.second, line.first];
+    const a = segmentDrawSpec(pair);
+    const b = segmentDrawSpec(swapped);
+    if (a.kind !== "map" || b.kind !== "map") throw new Error("expected maps");
+    expect(b.segments.map((s) => s.tint)).toEqual(a.segments.map((s) => s.tint));
+    // and with the pairs removed altogether the leaning tints are identical: nothing reads them
+    const noPairs = clone(pair);
+    delete noPairs.pairs;
+    const d = segmentDrawSpec(noPairs);
+    if (d.kind !== "map") throw new Error("expected a map");
+    expect(d.segments.map((s) => s.tint)).toEqual(a.segments.map((s) => s.tint));
+    // and each leaning tint is the first/second SLOT of `requested`: negative difference_s is "first"
+    pair.segments.forEach((s, i) => {
+      if (!s.distinguishable && s.difference_s !== undefined && s.difference_s !== 0) {
+        expect(a.segments[i]?.tint).toBe(s.difference_s < 0 ? "first" : "second");
+      }
+    });
+  });
+
   it("1c. a triple has no server field naming a leader inside the noise, so those stay neutral", () => {
     const spec = segmentDrawSpec(triple);
     if (spec.kind !== "map") throw new Error("expected a map");
@@ -290,8 +314,13 @@ describe("inkOpacity", () => {
     }
   });
   it("keeps the weakest claim visible, the strongest solid, and never exceeds 1", () => {
-    expect(inkOpacity(0.25)).toBeGreaterThanOrEqual(0.5);
+    expect(inkOpacity(0.25)).toBeGreaterThanOrEqual(0.6);
     expect(inkOpacity(1)).toBe(1);
+  });
+  it("a proven segment and a leaning one render measurably differently, the weakest proven still well above leaning", () => {
+    expect(inkOpacity(0.25) - inkOpacity(0, true)).toBeGreaterThanOrEqual(0.25);
+    // monotonic within the proven set is unchanged by the leaning ramp
+    expect(inkOpacity(0.25)).toBeLessThan(inkOpacity(0.26));
   });
   it("renders segments of different intensity visibly differently and in the same order (real data)", () => {
     for (const [name, p] of available) {

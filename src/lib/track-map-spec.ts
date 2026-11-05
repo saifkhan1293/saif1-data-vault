@@ -80,11 +80,12 @@ export function segmentDrawSpec(payload: TrackMapPayload): TrackMapSpec {
   // A pair's `difference_s` is first minus second (negative = first spent less). It is the
   // server's own signed value; only its sign is read, and exactly zero stays neutral. A triple
   // has no server field naming a leader below the threshold, so there nothing is inferred.
-  const pairLine = payload.kind === "pair" ? payload.pairs?.[0] : undefined;
+  // The sign is anchored to `requested`, the order the server computed the difference in
+  // (codes[0] minus codes[1]), not to pairs[0], whose order merely happens to agree today.
   const lean = (d: number | undefined): Tint =>
-    pairLine === undefined || d === undefined || d === 0
+    payload.kind !== "pair" || requested.length !== 2 || d === undefined || d === 0
       ? "neutral"
-      : slotOf(d < 0 ? pairLine.first : pairLine.second);
+      : slotOf(d < 0 ? requested[0] ?? null : requested[1] ?? null);
 
   const segments: SegmentSpec[] = payload.segments.map((s) => {
     const claim = s.distinguishable && s.less_time_driver !== null;
@@ -126,15 +127,17 @@ export function claimedSegments(spec: Extract<TrackMapSpec, { kind: "map" }>) {
 }
 
 /**
- * How a segment's server `intensity` (unitless, 0-1, only for distinguishable segments) is
- * inked. Intensity is a magnitude and opacity is ink, so some encoding must be chosen; this
- * one is linear and strictly MONOTONIC: 0.45 + 0.55 * intensity, so the weakest claim
- * (intensity 0.25 at the threshold) is faint but visible (0.5875), and 1 is solid. No
- * clamping, flooring or rescaling that reorders or collapses values. A neutral segment
- * (intensity 0) never comes through here.
+ * How a segment's server `intensity` is inked. Intensity is a magnitude and opacity is ink,
+ * so some encoding must be chosen. Two ramps, so a segment the method can defend never looks
+ * like one whose colour is a coin flip (`leaning`: the gap is inside the noise threshold):
+ *  - claimed (distinguishable): 0.6 + 0.4 * intensity, linear and strictly MONOTONIC, so the
+ *    weakest claim (intensity 0.25 at the threshold) inks at 0.7 and 1 is solid;
+ *  - leaning: a fixed faint 0.35.
+ * No clamping, flooring or rescaling inside the claimed set. A neutral segment never comes
+ * through here.
  */
-export function inkOpacity(intensity: number): number {
-  return 0.45 + 0.55 * intensity;
+export function inkOpacity(intensity: number, leaning = false): number {
+  return leaning ? 0.35 : 0.6 + 0.4 * intensity;
 }
 
 /** The human sentence for a track map the server reports unavailable. The raw reason is a

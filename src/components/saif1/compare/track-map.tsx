@@ -130,7 +130,7 @@ export function TrackMap({
             strokeLinejoin="round"
             {...(s.tint === "neutral"
               ? {}
-              : { stroke: colorOf(s.tint) ?? "var(--muted-foreground)", strokeOpacity: inkOpacity(s.opacity) })}
+              : { stroke: colorOf(s.tint) ?? "var(--muted-foreground)", strokeOpacity: inkOpacity(s.opacity, s.leaning) })}
           >
             <title>
               {s.label ??
@@ -164,7 +164,7 @@ export function TrackMap({
       <p className="cmp-map-laps">
         Each segment is coloured for the driver who spent less time in it, however small the gap.
         Segments where the gap clears the noise threshold are listed below; the others are
-        inside it and are drawn slightly paler.
+        inside it and are drawn much fainter.
       </p>
       {claimed.length > 0 && (
         <ol className="cmp-map-list">
