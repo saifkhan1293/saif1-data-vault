@@ -678,3 +678,67 @@ export type ClassificationResponse = {
   };
   drivers: ClassificationDriver[];
 };
+
+/**
+ * Track map payload (GET /sessions/{y}/{r}/{type}/track-map), method 1.4.0. Every judgement
+ * (which laps, the noise threshold, what direction may be asserted, the colour intensity) is
+ * made server-side; a client draws and prints what it is handed. See docs/api_contract.md,
+ * "Track map". Fields only the server needs (calibration, reconciliation) are not typed.
+ */
+export type TrackMapDirection = { less_time_driver: string; more_time_driver: string };
+
+export type TrackMapSegment = {
+  index: number;
+  length_m: number;
+  /** Polyline in the circuit's own units (1/10 m). Drawn as given, never resampled. */
+  path: [number, number][];
+  per_driver: Record<string, { median_time_s: number | null; full_throttle_share: number | null }>;
+  /** Pair: first minus second (negative = first spent less). Absent on a triple. */
+  difference_s?: number;
+  /** Triple: fastest minus second fastest of the three. Absent on a pair. */
+  gap_to_second_s?: number;
+  magnitude_s: number;
+  distinguishable: boolean;
+  /** A driver code ONLY when distinguishable, else null. */
+  less_time_driver: string | null;
+  /** 0-1 drawing scale, defined by the server: 0 when not distinguishable. */
+  intensity: number;
+};
+
+export type TrackMapPairLine = {
+  first: string;
+  second: string;
+  common_laps: number;
+  computable: boolean;
+  not_computable_reason: string | null;
+  distinguishable_segments?: number;
+  of_segments?: number;
+  threshold_s?: number;
+  signs_agree?: boolean | null;
+  /** Null whenever signs_agree is false: no direction may be asserted. */
+  direction?: TrackMapDirection | null;
+  sentence: string;
+};
+
+export type TrackMapHeadline = {
+  computable: boolean;
+  not_computable_reason?: string | null;
+  common_laps: number;
+  distinguishable_segments?: number;
+  of_segments?: number;
+  threshold_s?: number;
+  signs_agree?: boolean | null;
+  direction?: TrackMapDirection | null;
+  sentence: string;
+};
+
+export type TrackMapPayload = {
+  available: boolean;
+  unavailable_reason: string | null;
+  framing?: string;
+  requested?: string[];
+  kind?: "pair" | "triple";
+  pairs?: TrackMapPairLine[];
+  headline: TrackMapHeadline | null;
+  segments: TrackMapSegment[];
+};

@@ -9,7 +9,7 @@ import {
 import type { SessionFile } from "@/lib/types";
 
 // Every real session fixture (a DNS, a red flag, an unrecognised compound, a sprint).
-const modules = import.meta.glob("../fixtures/*.json", { eager: true, import: "default" });
+const modules = import.meta.glob("../fixtures/sample-session*.json", { eager: true, import: "default" });
 const real = Object.entries(modules).map(([file, s]) => [
   file.split("/").pop() ?? file,
   s as SessionFile,

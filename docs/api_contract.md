@@ -92,7 +92,7 @@ Two or THREE drivers in ONE persisted session, side by side. All deltas are comp
 
 > **BREAKING CHANGE (October 2026).** The old body had `driver_a`, `driver_b`, a top-level `same_team`, a top-level `caveat`, `usable_laps: {"a","b"}` and `drivers: {"a","b"}`. All of those are gone. Migration: `drivers` is now a LIST in requested order (`drivers[0]` was `drivers.a`); the pace numbers, `same_team` and `caveat` moved onto each entry of `pairs` (`pairs[0]` was the whole old body for two drivers, `pairs[0].policies` was `pace.policies`); `usable_laps` is keyed by driver code.
 
-Real response, 2024 Bahrain, a same-team pair plus an outsider (`/sessions/2024/1/R/compare?driver_a=VER&driver_b=PER&driver_c=HAM`), shortened with `...` (the API shortens nothing; the full body is ~9.7 KB for three drivers against ~5.9 KB for two):
+Real response, 2024 Bahrain, a same-team pair plus an outsider (`/sessions/2024/1/R/compare?driver_a=VER&driver_b=PER&driver_c=HAM`), shortened with `...` (the API shortens nothing; the full body is ~11.8 KB for three drivers against ~7.3 KB for two, of which `speed` is about 1.2-1.9 KB):
 ```json
 {
  "session": {
@@ -355,6 +355,46 @@ Real response, 2024 Bahrain, a same-team pair plus an outsider (`/sessions/2024/
 - HTTP **422**: two requested codes are equal (case-insensitive); `driver_a` or `driver_b` is missing; a code is not 2-4 characters; a FOURTH driver (`driver_d`) or any other query parameter is supplied - **at most three drivers**, and an unsupported parameter is rejected rather than silently ignored.
 
 Out of scope: comparisons across races, season-long pairs, matched-conditions comparison, and the lap-by-lap gap between two drivers.
+
+**`speed` - the main speed trap for the requested drivers (ADDITIVE: no existing field changed; schema 1.6 data).** Race pace says how fast a lap was; `speed` says how fast each driver was through the main speed trap (`st`, usually the longest straight). It is **context for a pace gap, not a second verdict**: there is deliberately NO speed ranking, NO signed difference, and NO "faster on the straights" claim - trap speed plus lap time cannot be split into straight-line and cornering performance without circuit geometry, which is not in the data. It is a top-level object beside `pace` and `conditions`.
+
+```json
+"speed": {
+ "available": true, "unavailable_reason": null,
+ "trap": "st", "trap_description": "main speed trap (usually the longest straight)",
+ "primary_policy": "representative_race_pace",
+ "primary_statistic": "median",
+ "note": "Trap speed is context for a pace gap, not a second verdict ...",
+ "regime": {"regime": "deduplicated", "gap_count": 170, "equal_adjacent_pairs": 0},
+ "policies": {
+  "representative_race_pace": [
+   {"driver": "VER", "policy_laps": 51, "laps": 51, "carried_forward": 10, "median_kmh": 294.0, "max_kmh": 314.0},
+   {"driver": "PER", "policy_laps": 52, "laps": 52, "carried_forward": 12, "median_kmh": 299.0, "max_kmh": 320.0},
+   {"driver": "HAM", "policy_laps": 50, "laps": 50, "carried_forward": 8, "median_kmh": 298.0, "max_kmh": 320.0}
+  ],
+  "green_flag_pace": "... same shape ..."
+ },
+ "pairs": [
+  {"first": "VER", "second": "PER", "policies": {
+    "representative_race_pace": {"higher_by_median": "PER", "margin_median_kmh": 5.0, "not_computable": null},
+    "green_flag_pace": "... same shape ..."}},
+  "... (1,3), (2,3) ..."
+ ]
+}
+```
+(Real 2024 Bahrain, VER / PER / HAM; about +1.2 KB for two drivers and +1.9 KB for three.)
+
+- **Requested drivers only, in requested order**, under BOTH policies, exactly as `pace` does. `primary_policy` always equals `pace.primary_policy`, so a lap time and a speed on one page can never come from different policies without the payload saying so. `pairs` has the same order and `first`/`second` as the top-level `pairs`.
+- **Every number is copied from the persisted `speed_traps` block** - nothing is recomputed except the unsigned margin between two persisted medians. Speeds are whole km/h, so a median can end in `.5`.
+- **The regime travels with the figure.** `regime.regime` is the session's `st` feed regime (`complete`, `deduplicated` or `mixed`; `unknown` only for a session that did not come through the loader), with the raw `gap_count` and `equal_adjacent_pairs` beside it. What the regimes mean, and why the counts are load-bearing, is in "Speed traps" under "Session file". **There is no `marker` object.**
+- **Whether a given figure needs a marker is arithmetic on two values already in the payload: `regime.regime == "mixed"` AND that driver's `carried_forward > 0`.** A session-level `mixed` regime says the feed does not strictly omit repeats; it says nothing about whether THIS driver's figure contains a filled value (at Australia 2025, `mixed`, RUS, ANT and TSU among others have `carried_forward: 0`; across the four `mixed`-`st` sessions 23 of the 73 driver rows that have trap laps carry nothing). Marking those would assert reconstruction where there is none. The rule is identical for `median_kmh` and `max_kmh`, and the frontend renders it - it does not decide what counts as `mixed`, which stays here.
+- **`carried_forward` of `laps`** is what lets a popover say "n of m laps carried forward". **`laps` must be DISPLAYED beside any speed figure in a comparison**, not merely present: in a two- or three-driver head-to-head there is no distribution to calibrate against, and 4.8% of driver entries have fewer than ten counted laps (a median over three laps beside a median over fifty must not look the same).
+- **The figure is the median** (`primary_statistic`), the honest analogue of what `pace` does. **`max_kmh` is carried** because it is what a user means by "top speed", but it has no pair margin and no headline slot: across the persisted sessions a driver's maximum is typically 18 km/h above their median (p50 18, p90 30, largest 55), because it is their single best lap, the one with the best tow and DRS - the same traffic confound `pace` already carries.
+- **`max_kmh` can take a value the fill copied from a lap the policy excluded.** The statistics are over the filled series restricted to the policy's lap set; a fill on counted lap N copies lap N-1's value, which may be a lap the policy dropped, so `max_kmh` can exceed the maximum actually *measured* on counted laps. Measured over the 112 persisted sessions (4,530 driver-policy entries, of which 121 have no `st` laps and are excluded because there is no maximum to compare, leaving 4,409): `st` - **4 of 4,409 (0.09%) overall, and 4 of the 1,811 entries that carry at least one filled value (0.22%)**; the excess is 2-3 km/h, and all four are in `deduplicated` sessions, where the copied value is still a real reading of that lap (the feed omitted lap N *because* it equalled lap N-1). `i1` - 26 of 4,409 (0.59%), 26 of the 4,127 that carry a value (0.63%), excess up to **15 km/h** (Miami sprint 2025), and **11 of those 26 are in `mixed` sessions, where the fill is not vouched for, so an `i1` maximum there may be invented rather than merely displaced**. `i2`: 2 entries (1 km/h, `mixed`); `fl`: none. `i1` is not in this block today; **the moment an `i1` maximum is displayed anywhere, that 15 km/h is its worst case.** Whether a maximum sits on a carried lap needs the raw series and is not persisted, so there is no per-figure flag for it.
+- **`laps` is 0 -> `median_kmh` and `max_kmh` are `null`, never 0** (60 of 2,265 driver entries). A pair with such a driver has `higher_by_median` and `margin_median_kmh` `null` and `not_computable: {"reason": "no_trap_laps", "drivers": [...]}`. A requested driver absent from the persisted block gets the same zero-laps shape.
+- **`available: false`** (`speed_traps_not_persisted` for a document that predates the key, or the persisted block's own reason) comes with `regime: null`, `policies: {}` and `pairs: []`. `/compare` never errors because speed is missing.
+- **No sign to get wrong.** Pace's `median_difference_s` is positive when `first` was *slower*; a speed difference would be positive when `first` was *faster*. Two opposite conventions on one page is a trap, so `speed` carries none: `higher_by_median` is a driver code (or `null` on an exact tie, with `margin_median_kmh: 0.0`) and `margin_median_kmh` is unsigned.
+- **Known limitation (recorded, not measured):** the feed can deliver a trap value a few seconds late, so a value can be attributed to the neighbouring lap (see "Speed traps" under "Session file"). It affects which lap a value belongs to, not the per-driver medians shown here.
 
 ## Errors (LIVE)
 
@@ -631,6 +671,139 @@ Air/track temperature and humidity are recorded as **descriptive ranges only**. 
 
 **Dependency note.** The pre-fill feed is read from FastF1's private `_extended_timing_data` while a session loads. If a FastF1 upgrade changes it, loading raises `SpeedTrapCaptureError` / `SpeedTrapAssumptionError` rather than persisting wrong provenance; the version pin guard is not the only protection.
 
+## Track map (LIVE) - GET /sessions/{year}/{round_number}/{session_type}/track-map?driver_a=X&driver_b=Y[&driver_c=Z]
+
+**What it is.** A 25-segment map of where each requested driver's race went on the circuit: for each segment, each driver's median time over the laps the drivers **both ran**, whether the difference clears a noise threshold, and the geometry to draw it. **It describes where a race went. It never says who was faster**, and it carries no ranking, no share or percentage of segments, and no "segments won". Every methodology judgement (which laps, the thresholds, what direction the headline may assert, the colour intensity) is made in Python; a client only draws and prints what it is handed.
+
+**Availability.** Only sessions whose raw telemetry was fetched have a profile file (`data/profiles/*.minisectors.json`; today 2024 China R, 2025 Monaco R, 2026 United States R, 2026 Mexico City R). For any other persisted session the response is `200` with `"available": false, "unavailable_reason": "minisectors_not_persisted"`, `"segments": []`, `"pairs": []`, `"headline": null` (the same vocabulary as the `speed` block of `/compare`). A session that is not persisted at all is `404` `session_not_persisted`.
+
+**Query.** `driver_a`, `driver_b` required; `driver_c` optional (two or three drivers). Codes are upper-cased. A stray parameter (a `driver_d`, a `lap`), a repeated driver, or too few drivers is `422`, never silently ignored. An unknown driver is `404` `{"status":"no_data","reason":"driver_not_in_session","driver":"ZZZ"}`; a driver with no usable laps is `driver_did_not_run`. A malformed profile file is `500` `{"status":"profile_unreadable"}`, never a wrong map.
+
+**Top level.** `available`, `unavailable_reason`, `framing` (a fixed sentence: where each driver's race went, not who was faster), `policy` (`representative_race_pace`, fixed - there is no lap-selection parameter), `session`, `requested`, `kind` (`"pair"` or `"triple"`), `intensity_scale`, `pairs`, `common_laps`, `headline`, `segments`, `full_throttle`, `calibration`, `reconciliation`, `notes`.
+
+**`common_laps` - the number every count rests on.** `{count, laps, laps_run_by_each, compounds}`: `count` is the number of laps ALL requested drivers ran (representative laps only; lap 1, pit laps, deleted and safety-car/VSC/red-flag laps are excluded); `compounds` is the tyre mix over exactly those laps (carried, not used to select). **The same count of distinguishable segments means different things at different lap counts** (a 26-lap sample of a 78-lap race gave about 40% fewer distinguishable segments than all of its laps), so `common_laps` is repeated beside every figure that depends on it - `headline.common_laps`, `pairs[].common_laps` - and no value is hidden below any lap count. A client must print it next to the count, not in a tooltip.
+
+**`pairs[]`** - one line for every pair among the requested drivers (one for two drivers, three for three), each with its **own** common-lap count:
+```json
+{"first":"LEC","second":"NOR","common_laps":41,"computable":true,"not_computable_reason":null,
+ "distinguishable_segments":11,"of_segments":25,"threshold_s":0.0683,
+ "summed_segment_difference":{"label":"summed segment difference over the median lap","magnitude_s":0.412},
+ "median_lap_time_difference":{"label":"median of the per-lap lap-time differences","magnitude_s":0.371},
+ "difference_between_the_two_s":0.041,"signs_agree":true,
+ "direction":{"less_time_driver":"LEC","more_time_driver":"NOR"},"sentence":"..."}
+```
+(The values above are illustrative of the shape.)
+- **The hard floor is 10 common laps.** Below it the line is `"computable": false, "not_computable_reason": "fewer_than_10_common_laps"` with the count and a sentence (`"calibration_not_feasible"` if the session could not support a noise threshold at all). The count is still shown.
+- **`summed_segment_difference` is the headline and it is NOT a lap-time difference.** It is the sum of the 25 per-segment median differences over the common laps ("over the median lap"). The name *lap-time difference* is reserved for `median_lap_time_difference`, the median of the per-lap lap-time differences, which rides beside it as the cross-check. They differ because a sum of medians is not a median of sums: measured on three circuits the two differ by a median of 0.13-0.19 s (13-22% of the lap-time difference), and in 4-8% of pairs they have opposite signs. `difference_between_the_two_s` states the gap. Both fields are **magnitudes**; there is no signed pair difference.
+- **When the two measures disagree on sign, no direction is asserted.** `signs_agree` is `false`, `direction` is `null`, and `sentence` says the two point in opposite directions and that this comparison does not say who was ahead. A client must not infer a direction from anything else in the headline. (Individual segments are still compared; their `less_time_driver` is per segment.) Where they agree, `direction` names `less_time_driver` and `more_time_driver` - the driver who spent less / more time summed over the 25 segments.
+
+**`headline`** is the first pair's line plus its `common_laps` for two drivers. For three drivers it is `{statistic: "fastest against second of three, per segment", distinguishable_segments, of_segments, common_laps (the laps all three ran), computable, threshold_s, sentence}`: a triple has no single net difference - its three `pairs` do - and its own threshold (the top-two-of-three statistic is never negative and biased upward, so a pair's threshold is never borrowed).
+
+**`segments[]`** (25 entries, in lap order; empty when not computable):
+- `index`, `length_m`, `path` - the segment's polyline `[[x, y], ...]` in the circuit's own units (1/10 m). Draw the **whole track**; colour every segment.
+- `per_driver` - `{CODE: {median_time_s, full_throttle_share}}`.
+- Pair: `difference_s` (first minus second; negative = first spent less time), `magnitude_s`, `distinguishable`, `less_time_driver` (a code, **only** when distinguishable, else `null`), `intensity`.
+- Triple: `gap_to_second_s` (fastest minus second fastest of the three), `magnitude_s`, `distinguishable`, `less_time_driver` (the fastest, only when distinguishable), `intensity`.
+- **`intensity`** is the 0-1 drawing scale and is defined by the server so it is not reinterpreted: `0` for a segment that is not distinguishable; otherwise `0.25 + 0.75 * min(1, (magnitude - threshold) / (3 * threshold))` - 0.25 at the threshold, 1 at four times the threshold or more. A not-distinguishable segment is drawn neutral but still carries `difference_s`. **Colour is never the only signal:** `less_time_driver`, `difference_s` and the sentence carry the same information in text.
+
+**How a segment is judged distinguishable.** Over the common laps, `|median(first) - median(second)| > threshold`. The threshold is **solved, on this session and at this pair's common-lap count**, by a **run bootstrap**. The session's own pairs (for a triple, its own triples) with at least 30 common laps define a *known-truth world*: their **raw** centred paired-lap rows - skew kept, nothing symmetrised - resampled by drawing **whole stint-runs** of a pair's common laps (consecutive common laps with the same stint of both drivers) with replacement until k laps are covered, the last truncated to k. The threshold is the value at which that world flags 5% of segments: the pooled 95th percentile of the method's statistic. It is seeded and deterministic. **No scaling factor is applied.** **The stint labels enter the calibration of a pooled table, which is a function of the common-lap count alone and is solved from all of a session's pairs at once; they never enter an individual pair's threshold** - two pairs with the same number of common laps get the same threshold whatever their pit stops.
+
+**Why this scheme (measured, and it was chosen by a rule fixed in advance).** Real lap sequences are not exchangeable. With a variance-components estimator that recovers planted shares to within about 0.01 (the first estimator used read 2-3 times too low and was replaced), a *level shared by a whole stint-run* is 12-16% of the variance at China, Monaco and the United States and 8% at Mexico City, with a within-run drift and short-memory correlation on top:
+| circuit | level share f | size-weighted run R (laps) | within-run lag-1 r | drift share | lag-1 autocorrelation, excess (pairs / triples) | max correction allowed | observed run-bootstrap / iid | block / iid | run-aligned / iid | observed vs bound |
+|---|---|---|---|---|---|---|---|---|---|---|
+| China 2024 | 0.155 | 15.3 | 0.056 | 0.035 | 0.124 / 0.242 | 1.820 | 1.221 | 1.080 | 1.289 | -32.9% |
+| Monaco 2025 | 0.144 | 23.5 | 0.133 | 0.056 | 0.192 / 0.293 | 2.120 | 1.450 | 1.403 | 1.610 | -31.6% |
+| United States 2026 | 0.119 | 15.3 | 0.060 | 0.028 | 0.122 / 0.214 | 1.675 | 1.207 | 1.084 | 1.227 | -27.9% |
+| Mexico City 2026 | 0.077 | 17.5 | 0.135 | 0.086 | 0.223 / 0.311 | 1.601 | 1.388 | 1.219 | 1.514 | -13.3% |
+
+Resampling single laps (iid) ignores all of it. Resampling blocks of consecutive laps of a fixed length cannot correct a level shift: a block placed at a random position straddles run boundaries and averages the level away, whatever its length (longer is worse). In *known-truth worlds* whose serial structure is built in by a generator that is not a resampling scheme (`tests/test_minisector_worlds.py`; one hybrid world per measured circuit built from the measured shares, two AR worlds, a pure level-shift world), the TRUE rate of each scheme's threshold, mean over seven seeds (target 5%; standard deviations 0.3-1.3):
+| world | iid | fixed blocks | **run bootstrap (primary)** | run-aligned blocks |
+|---|---|---|---|---|
+| China hybrid | 18.8% | 12.4% | **8.0%** | 6.2% |
+| Monaco hybrid | 18.6% | 11.0% | **8.1%** | 5.8% |
+| United States hybrid | 15.4% | 10.8% | **7.9%** | 5.8% |
+| Mexico City hybrid | 11.1% | 6.2% | **6.0%** | 2.7% |
+| AR(1) 0.20 | 4.5% | 3.7% | **4.7%** | 2.2% |
+| AR(1) 0.35 | 7.9% | 4.4% | **5.5%** | 2.6% |
+| pure level shift (15%) | 19.0% | 13.9% | **7.7%** | 8.3% |
+**The pre-registered rule** was: adopt run-aligned blocks (blocks that start at a run boundary of the series with lengths drawn from the session's pooled run-length distribution) if its per-world mean is at most 7.5% in all seven worlds. **It failed** - 8.3% in the pure level-shift world - so the pooled run bootstrap is the primary, **with its measured over-target range disclosed here: 7.9-8.1% in the China, Monaco and United States hybrid worlds and 7.7% in the level-shift world, against a 5% target** (a single seed ranged 5.7-9.8%). Run-aligned blocks are persisted as a cross-check (`run_aligned`); they read 5.8-6.2% in those three circuit worlds, i.e. closer to the target, and under-claim (2.2-2.7%) in the Mexico City and AR worlds. Both are available in every profile file, and the API serves whichever `primary_solver` names.
+
+**Five tables are persisted per kind, each naming its `solver` and its `role`, and the API reads the one named `primary_solver`** (`run_bootstrap`): the primary, and the cross-checks `run_aligned`, `block_bootstrap` (circular blocks of a fixed per-session length `L = max(L_acf, L_run)`, capped at 15; its inputs and its sensitivity to L are in the file), `iid`, and `window_null` (one driver's laps dealt alternately to pseudo-drivers inside windows of consecutive laps). Two instruments that disagree are a diagnostic; the disagreement is kept. `calibration.<kind>.cross_check_validation` carries each cross-check's measured rates.
+
+**What is claimed about the false-positive rate - read this before printing any "5%".** The 5% is a **target**, and it is a statement about the world the threshold was solved in. It is **not** claimed of real pairs, whose rate cannot be observed (that would need two drivers on the same laps with no true difference). **The run-bootstrap thresholds are justified by the measured serial structure and checked for procedural correctness in known-truth worlds, not validated against an independent real-data rate.** No such instrument exists: every instrument that estimates the rate on real pairs (`lap_difference_estimate`: flip the sign of the difference between two different laps; `bootstrap_estimate`: resample single laps of the pair's centred differences) **assumes laps are exchangeable - the very assumption the primary corrects - so they cannot see the serial structure and they read the primary as too strict**, as they must. They are persisted, labelled as such, and a test keeps that label. Against a known-truth world they read about 1-2 points below the truth (lap-difference) and within about 1.5 points of it (bootstrap); the true rate when laps ARE exchangeable is most likely **near or slightly above the bootstrap figure (the bootstrap is not a ceiling)** and no lower than the lap-difference one. Not a confidence interval.
+
+**Measured with the instruments that assume exchangeable laps** (10-19 / 20-39 / 40+ common laps; lap-difference / bootstrap estimates). Primary (run bootstrap), pairs:
+- China 2024: 1.3% / 2.0%, 1.4% / 1.9%, 1.0% / 1.5%
+- Monaco 2025: (none with 10-19 laps), 0.4% / 0.6%, 0.6% / 0.9%
+- United States 2026: 1.8% / 2.5%, 2.1% / 2.8%, 1.3% / 1.7%
+- Mexico City 2026: (none with 10-19 laps), 1.0% / 1.4%, 1.3% / 1.6%
+Primary, triples:
+- China 2024: 1.5% / 2.4%, 1.0% / 1.5%, 0.8% / 1.2%
+- Monaco 2025: (none with 10-19 laps), 0.3% / 0.7%, 0.5% / 0.9%
+- United States 2026: 1.5% / 2.1%, 1.3% / 1.6%, 0.8% / 1.5%
+- Mexico City 2026: (none with 10-19 laps), 1.0% / 1.4%, 1.0% / 1.4%
+The run-aligned cross-check, pairs:
+- China 2024: 1.2% / 1.9%, 0.9% / 1.3%, 0.6% / 0.9%
+- Monaco 2025: (none with 10-19 laps), 0.2% / 0.4%, 0.2% / 0.4%
+- United States 2026: 2.0% / 2.9%, 2.0% / 2.6%, 1.0% / 1.4%
+- Mexico City 2026: (none with 10-19 laps), 0.6% / 0.8%, 0.7% / 0.8%
+The run-aligned cross-check, triples:
+- China 2024: 1.3% / 2.2%, 0.5% / 0.8%, 0.4% / 0.6%
+- Monaco 2025: (none with 10-19 laps), 0.2% / 0.4%, 0.1% / 0.3%
+- United States 2026: 1.6% / 2.2%, 1.0% / 1.2%, 0.6% / 1.0%
+- Mexico City 2026: (none with 10-19 laps), 0.4% / 0.7%, 0.4% / 0.6%
+The fixed-block cross-check, pairs:
+- China 2024: 2.6% / 3.6%, 2.1% / 2.8%, 1.6% / 2.2%
+- Monaco 2025: (none with 10-19 laps), 0.5% / 0.8%, 0.6% / 0.9%
+- United States 2026: 2.9% / 4.1%, 3.1% / 3.9%, 1.9% / 2.5%
+- Mexico City 2026: (none with 10-19 laps), 1.5% / 1.9%, 1.7% / 2.1%
+The fixed-block cross-check, triples:
+- China 2024: 2.8% / 4.1%, 1.8% / 2.5%, 1.4% / 2.0%
+- Monaco 2025: (none with 10-19 laps), 0.6% / 1.1%, 0.7% / 1.1%
+- United States 2026: 2.3% / 3.2%, 1.8% / 2.2%, 1.2% / 2.0%
+- Mexico City 2026: (none with 10-19 laps), 1.3% / 1.9%, 1.4% / 1.8%
+The iid cross-check, pairs:
+- China 2024: 3.5% / 4.5%, 3.0% / 3.8%, 2.3% / 3.0%
+- Monaco 2025: (none with 10-19 laps), 2.4% / 3.1%, 2.9% / 3.6%
+- United States 2026: 3.7% / 4.9%, 4.1% / 5.0%, 2.6% / 3.3%
+- Mexico City 2026: (none with 10-19 laps), 2.9% / 3.5%, 3.3% / 3.7%
+The iid cross-check, triples:
+- China 2024: 3.2% / 4.7%, 2.4% / 3.2%, 2.0% / 2.8%
+- Monaco 2025: (none with 10-19 laps), 2.5% / 3.6%, 2.8% / 3.8%
+- United States 2026: 2.7% / 3.7%, 2.6% / 3.1%, 1.8% / 2.8%
+- Mexico City 2026: (none with 10-19 laps), 2.9% / 3.9%, 3.2% / 3.8%
+The window-null cross-check, pairs:
+- China 2024: 4.9% / 6.2%, 2.6% / 3.4%, 1.9% / 2.5%
+- Monaco 2025: (none with 10-19 laps), 4.9% / 6.3%, 5.4% / 6.4%
+- United States 2026: 6.3% / 7.9%, 6.5% / 7.6%, 3.9% / 4.8%
+- Mexico City 2026: (none with 10-19 laps), 6.0% / 7.1%, 6.5% / 7.1%
+The window-null cross-check, triples:
+- China 2024: 6.4% / 8.7%, 6.1% / 7.4%, 5.6% / 6.7%
+- Monaco 2025: (none with 10-19 laps), 9.7% / 11.3%, 5.4% / 6.6%
+- United States 2026: 5.7% / 7.3%, 6.7% / 7.7%, 5.2% / 7.2%
+- Mexico City 2026: (none with 10-19 laps), 2.8% / 3.8%, 2.6% / 3.1%
+
+**How big a correction the measured structure can justify, per circuit (reproducible).** The largest threshold correction (scheme over iid) the measured structure allows is the square root of the variance ratio of a mean: **`sqrt(f*R + (1-f)*(1+r)/(1-r))`** with `f` the level share, `R` the **size-weighted** run length (the mean over pairs of the sum of n_r^2 / n; the median run understates it) and `r` the within-run lag-1 excess - a level shared by R laps inflates its part of the variance R-fold. It is an UPPER bound (the median statistic needs less than a mean: in the hybrid worlds the correction that reaches the target is about 1.4, against a bound of about 1.8), so an observed ratio at or below it is expected. No circuit exceeds the bound its measured structure allows. Within-run linear drift is deliberately not in the bound: over complete runs it cancels in the mean of a pair's common laps. The real-data diagnostic (the variance of the median of 12 consecutive laps across real window positions, usable only where a session has at least 20 pairs of 48+ laps) exists for Monaco alone: Monaco 2025, 153 pairs: the iid resampling predicts 0.79 of the empirical variance (p10-p90 0.39-1.71), fixed-length blocks predict 1.07 (0.84-1.69). It is a diagnostic, not validation.
+
+**Named dependencies and known limitations - disclosed, not corrected.**
+- **The primary depends on the stint labels FastF1 supplies.** The run partition of a pair's common laps comes from the `stint` of each lap. A session whose stint data are missing or wrong gets a mis-set table. (A pair's series with a single run has nothing to resample and is left out of the calibration - none occur in the four sessions; a session in which fewer than five pairs have two or more runs has no primary table, and its pairs are reported as not computable, never approximated with another table.)
+- **The run-aligned cross-check depends on the scale of its block-length distribution, which is measured per session from the stint-run lengths.** Scaling the lengths by x0.5 / x1.5 / x2 moves its true rate by about 1.5-3 points per 25% and **in the permissive direction as the lengths grow** (longer blocks straddle more runs); the persisted threshold ratios to scale 1 at k = 20 are: China 2024 1.17 / 0.93 / 0.87 (x0.5 / x1.5 / x2); Monaco 2025 1.09 / 0.96 / 0.93 (x0.5 / x1.5 / x2); United States 2026 1.14 / 0.93 / 0.88 (x0.5 / x1.5 / x2); Mexico City 2026 1.15 / 0.94 / 0.88 (x0.5 / x1.5 / x2). A session whose run structure is mis-measured gets a mis-set cross-check.
+- **Serial correlation is quoted as the EXCESS over a shuffled-lap null** (the raw median of the sample autocorrelation reads about 0.03 low); the figures are in the table above. The within-run lag-1 estimator reads about 80% of a planted coefficient.
+- **"Consecutive" means consecutive among the laps both drivers ran.** In a pair's common-lap sequence 7-10% of adjacent laps are not consecutive race laps (China 8.8%, Monaco 7.2%, United States 10.3%, Mexico City 10.3%), the median gap is 2 laps (p90 3-4; China 11), and a block of 8-11 laps spans at least one gap in 42-74% of cases. The run partition is defined on the common-lap order and is not gap-aware.
+- **Pairs are pooled.** One threshold per session realises the target averaged over the session's pairs, so a pair quieter than average is held to a stricter standard and a noisier pair to a looser one.
+- **China's table is the thinner one** (populations of 30-44 common laps; the other three reach 48-67 for pairs).
+- **The triple/pair threshold ratio is a structural constant only roughly.** Across the four circuits the iid-solved ratio runs 0.766-0.823 (spread 0.057); the run-bootstrap ratio runs 0.753-0.835 (spread 0.082); an extra estimation step adds noise, so the corroboration it gave is weaker than it first looked.
+- **The primary can over-claim.** See the disclosed range above: in worlds with the measured level shares the true rate of the primary is about 8% at three circuits, so a map showing "N of 25" distinguishable segments carries roughly 8% false segments among the segments that cannot differ, not 5%.
+- **Skew and symmetry.** Solving on the raw residuals gives a threshold 2-15% higher than on symmetrised ones, so assuming symmetry would have been the more permissive choice.
+
+**`full_throttle`** - the share of lap time at throttle >= 98 percent, per driver over the common laps (`per_driver_whole_lap_share`), with `lap_to_lap_p95_share` (how far one driver's laps vary) and `sensitivity` (the session median share at thresholds 90 / 95 / 98 / 99). Heavy braking and a cornering residual were measured and are **not** offered: their definition-dependence was too large to defend.
+
+**`reconciliation`** - `per_lap_max_abs_error_s` (every lap's 25 segment times add up to its lap time; the hard gate), `laps_derived`, `laps_excluded`, and `summed_vs_lap_time_difference_s` (the gap between the two headline measures).
+
+**`notes`** - strings written in Python (the headline sentence; a few-laps note below 20 common laps saying the threshold is higher and fewer segments can clear it; the sign-disagreement statement). A client prints them; it does not compose its own.
+
+**Persisted file** (for reference; the API serves the derived response above, never the file): `data/profiles/<year>_<round>_<slug>_<type>.minisectors.json`, own `schema_version` ("1.4") and `minisector_method_version` ("1.4.0"), tracked in git, derived by `scripts/derive_minisectors.py` offline and byte-identical on re-derivation. It holds every usable lap's 25 durations and full-throttle times, the geometry, the calibration, source digests and verification. Raw telemetry is removed by hand after a verified derivation; no code deletes it.
+
 ## Ordering guarantees (LIVE) - the frontend derives rank from array position, so read this before doing that
 
 Verified programmatically across all 107 persisted files (`tests/test_result_ordering.py` re-checks this on every test run, so a violation fails CI rather than silently shipping):
@@ -659,12 +832,29 @@ A background job (`scripts/ingest_due_sessions.py`) ingests each new session twi
 Every ingestion run, success or failure, writes `data/results/_ingest_status.json`, committed alongside the results it describes; this endpoint serves it, plus two DERIVED fields so a consumer never does date arithmetic: `age_seconds` (float) and `age` (a coarse, glanceable string, e.g. `"5 days ago"`, `"3 hours ago"`, `"just now"`). Real response, shortened:
 ```json
 {"timestamp":"2026-09-29T01:20:48.432649+00:00","outcome":"ok",
- "sessions":{"due":1,"updated_bookkeeping":0,"updated_data":1,"unchanged":0,"failed":0,"still_due":0},
- "error_summary":[],"data_changed_sessions":["2026 R15 R (Azerbaijan Grand Prix, pass 1)"],
+ "sessions":{"due":1,"updated_bookkeeping":0,"updated_data":1,"unchanged":0,"failed":0,"awaiting_fetch":0,"still_due":0},
+ "error_summary":[],"data_changed_sessions":["2026 R15 R (Azerbaijan Grand Prix, pass 1)"],"awaiting_fetch":[],
  "fastf1_version":"3.8.3","methodology_version":"1.8.0",
  "age_seconds":90.3,"age":"1 minute ago"}
 ```
-`outcome` is `"ok"`, `"failed"` or `"rate_limited"` (see `scripts/ingest_due_sessions.py`). **404** (plain-text detail, no `status`/`reason` envelope - this is infrastructure metadata, not a data query) if ingestion has never run against this results directory at all. `age_seconds`/`age` are `null` if the status file's own `timestamp` field is missing or unparseable, though every file this project writes has one. Read fresh from disk on every request, never cached, so it never shows a stale age from an earlier call.
+`outcome` is `"ok"`, `"failed"`, `"rate_limited"` or `"awaiting_fetch"` (see `scripts/ingest_due_sessions.py` and "`outcome: awaiting_fetch`" below). **404** (plain-text detail, no `status`/`reason` envelope - this is infrastructure metadata, not a data query) if ingestion has never run against this results directory at all. `age_seconds`/`age` are `null` if the status file's own `timestamp` field is missing or unparseable, though every file this project writes has one. Read fresh from disk on every request, never cached, so it never shows a stale age from an earlier call.
+
+**`outcome: "awaiting_fetch"` and `awaiting_fetch` - sessions waiting for an interactive fetch (ADDITIVE; added with the fetch pipeline).** F1's live-timing archive now requires a signed-in account, and scheduled ingestion never holds a credential, so it **never contacts the archive at all**: a due session whose data is not already in the local FastF1 cache is not attempted against the network. It is reported instead of failed:
+
+```json
+{"timestamp":"2026-11-08T04:00:11+00:00","outcome":"awaiting_fetch",
+ "sessions":{"due":2,"updated_bookkeeping":0,"updated_data":1,"unchanged":0,"failed":0,"awaiting_fetch":1,"still_due":0},
+ "error_summary":[],"data_changed_sessions":["2026 R19 S (Brazilian Grand Prix, pass 1)"],
+ "awaiting_fetch":["2026 R19 R (Brazilian Grand Prix, pass 1)"],
+ "fastf1_version":"3.8.3","methodology_version":"1.9.0","age_seconds":120.0,"age":"2 minutes ago"}
+```
+(Illustrative shape; the field is real, this body is not a captured response.)
+
+- **`outcome`** gains a fourth value, `"awaiting_fetch"`. Precedence when several apply: `rate_limited`, then `failed`, then `awaiting_fetch`, then `ok` - a real failure is never hidden behind "waiting".
+- **`awaiting_fetch`** (top level, list of strings, always present; `[]` when nothing is waiting, and `[]` is supplied for status files written before the field existed) names each due session whose data is not cached. `sessions.awaiting_fetch` is the count. Sessions listed here are **not** counted in `sessions.still_due` (that still means "not attempted this run").
+- **It is not an error and not "all caught up".** Nothing is broken and retrying does not help; the session appears in the corpus after someone runs `scripts/fetch_session.py` (interactive, a free F1 account is enough) and the next ingestion finds it in the cache. Render it as "N session(s) waiting for data", distinct from both a failure and from `ok`. A process exit code of 0 accompanies it.
+- **Why a distinct value.** Before this, an uncached session surfaced as `failed` with `DataNotLoadedError`, indistinguishable from the archive being down - and the 401 that archive returns looks identical to any other failure.
+- The status file is committed to a public repository; this field names sessions only.
 
 **`last_attempt` - did a scheduled run even START? (added after the second silent failure.)** The status file above is written by the Python script, so a run that dies EARLIER (the wrapper killed at launch, the interpreter missing, the machine going back to sleep) leaves it untouched: `age` then means "time since the last SUCCESSFUL run", and a string of dead runs looks exactly like a quiet period with nothing due. So the scheduled wrapper writes a marker as its very first action and updates it as it goes; this endpoint returns it as `last_attempt` (or `null` if the marker has never been written):
 
