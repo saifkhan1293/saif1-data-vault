@@ -732,6 +732,43 @@ export type TrackMapHeadline = {
   sentence: string;
 };
 
+export type TrackMapCornerItem = {
+  /** Third-party (MultiViewer) numbering, not official. Never a name: the source has none. */
+  number: number;
+  /** Null on every circuit measured so far; a value (7A) must be shown with the number. */
+  letter: string | null;
+  /** For grouping and hit-testing only. A corner near a segment edge belongs to either neighbour. */
+  segment_index: number;
+  fraction_along_segment: number;
+  lap_fraction: number;
+  /** Metres between the third-party point and our measured outline. */
+  projection_residual_m: number;
+  /** The server's projected foot point, in the same frame as segments[].path. Addendum in flight. */
+  x?: number;
+  y?: number;
+};
+
+export type TrackMapCornersReason =
+  | "corners_not_derived"
+  | "corners_unreadable"
+  | "outline_changed_since_corners_were_derived"
+  | "no_profile";
+
+export type TrackMapCorners = {
+  available: boolean;
+  reason: TrackMapCornersReason | null;
+  circuit_key?: number;
+  source?: string;
+  /** Written in Python. Printed as given, never paraphrased. */
+  disclosure?: string;
+  has_names?: boolean;
+  residual_median_m?: number;
+  residual_max_m?: number;
+  /** Written in Python. Printed as given. */
+  position_note?: string;
+  items?: TrackMapCornerItem[];
+};
+
 export type TrackMapPayload = {
   available: boolean;
   unavailable_reason: string | null;
@@ -741,4 +778,6 @@ export type TrackMapPayload = {
   pairs?: TrackMapPairLine[];
   headline: TrackMapHeadline | null;
   segments: TrackMapSegment[];
+  /** Null when the map is not drawn. An annotation layer: its absence never blocks the segments. */
+  corners?: TrackMapCorners | null;
 };

@@ -5,6 +5,7 @@ import {
   unavailableText,
   type Tint,
 } from "@/lib/track-map-spec";
+import { cornerDrawSpec } from "@/lib/corner-spec";
 import { landscapeRotation, rotate, type Pt } from "@/lib/track-geometry";
 import type { TrackMapPayload } from "@/lib/types";
 
@@ -109,6 +110,39 @@ export function TrackMap({
     tint === "neutral" ? undefined : colorByCode[requested[SLOT_INDEX[tint]] ?? ""];
   const claimed = claimedSegments(spec);
 
+  // Corner markers: an annotation layer over the segments, drawn from the corner spec only. The
+  // dot goes where the spec says; the number sits on whichever side of it has the most clear
+  // space. Neither touches a segment's tint, label or the headline.
+  const corners = cornerDrawSpec(payload);
+  const labelOffset = 3.6 * strokeWidth;
+  const placedLabels: Pt[] = [];
+  const cornerMarks =
+    corners.kind === "markers"
+      ? corners.markers.flatMap((m) => {
+          if (!m.at) return [];
+          const at = T(m.at);
+          let best: Pt = [at[0] + labelOffset, at[1]];
+          let bestRoom = -1;
+          for (let k = 0; k < 16; k++) {
+            const a = (k * Math.PI) / 8;
+            const c: Pt = [at[0] + Math.cos(a) * labelOffset, at[1] + Math.sin(a) * labelOffset];
+            // Room = distance to the nearest of the track and the numbers already placed.
+            const room = placedLabels.reduce(
+              (r, q) => Math.min(r, Math.hypot(q[0] - c[0], q[1] - c[1])),
+              clearance(c[0], c[1]),
+            );
+            if (room > bestRoom) {
+              bestRoom = room;
+              best = c;
+            }
+          }
+          placedLabels.push(best);
+          // The leader stops short of the number so it never strikes through it.
+          const stop: Pt = [at[0] + (best[0] - at[0]) * 0.68, at[1] + (best[1] - at[1]) * 0.68];
+          return [{ m, at, label: best, stop }];
+        })
+      : [];
+
   return (
     <div className="cmp-map" data-direction={spec.headline.direction}>
       <p className="cmp-map-sentence">{spec.headline.text}</p>
@@ -140,6 +174,20 @@ export function TrackMap({
             </title>
           </polyline>
         ))}
+        {cornerMarks.length > 0 && (
+          <g className="cmp-map-corners" aria-hidden="true">
+            {cornerMarks.map(({ m, at, label, stop }) => (
+              <g key={m.key}>
+                <title>{m.text}</title>
+                <line x1={at[0]} y1={at[1]} x2={stop[0]} y2={stop[1]} strokeWidth={strokeWidth * 0.12} />
+                <circle cx={at[0]} cy={at[1]} r={strokeWidth * 0.34} />
+                <text x={label[0]} y={label[1]} fontSize={strokeWidth * 0.82} textAnchor="middle" dominantBaseline="central">
+                  {m.label}
+                </text>
+              </g>
+            ))}
+          </g>
+        )}
         {finish && (
           <g className="cmp-map-finish">
             <line x1={finish.x1} y1={finish.y1} x2={finish.x2} y2={finish.y2} strokeWidth={strokeWidth * 0.5} />
@@ -180,6 +228,24 @@ export function TrackMap({
         Segments where the gap clears the noise threshold are listed below; the others are
         inside it and are drawn much fainter.
       </p>
+      {corners.kind === "notice" && (
+        <p className="cmp-map-laps" role="note">
+          {corners.text}
+        </p>
+      )}
+      {corners.kind === "markers" && corners.markers.length > 0 && (
+        <section className="cmp-map-turns" aria-label="Corner numbers">
+          <h4 className="cmp-map-turns-head">Corner numbers</h4>
+          <ul className="cmp-map-turns-list">
+            {corners.markers.map((m) => (
+              <li key={m.key}>{m.text}</li>
+            ))}
+          </ul>
+          {corners.residualSummary && <p className="cmp-map-laps">{corners.residualSummary}</p>}
+          {corners.disclosure && <p className="cmp-map-laps">{corners.disclosure}</p>}
+          {corners.positionNote && <p className="cmp-map-laps">{corners.positionNote}</p>}
+        </section>
+      )}
       {claimed.length > 0 && (
         <ol className="cmp-map-list">
           {claimed.map((s) => (
