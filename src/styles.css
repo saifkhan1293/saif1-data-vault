@@ -2196,6 +2196,34 @@ button {
   font-family: "JetBrains Mono Variable", "JetBrains Mono", monospace;
   font-weight: 600;
 }
+.cmp-map-corners line {
+  stroke: var(--muted-foreground);
+}
+.cmp-map-corners circle {
+  fill: var(--foreground);
+}
+.cmp-map-corners text {
+  fill: var(--foreground);
+  font-family: "JetBrains Mono Variable", "JetBrains Mono", monospace;
+  font-weight: 600;
+}
+.cmp-map-turns {
+  margin-top: 14px;
+}
+.cmp-map-turns-head {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--foreground);
+}
+.cmp-map-turns-list {
+  margin-top: 6px;
+  columns: 1;
+  font:
+    500 12px/1.7 "JetBrains Mono Variable",
+    "JetBrains Mono",
+    monospace;
+  color: var(--muted-foreground);
+}
 .cmp-map-finish line {
   stroke: var(--foreground);
 }
