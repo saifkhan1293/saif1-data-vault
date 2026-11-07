@@ -743,9 +743,9 @@ export type TrackMapCornerItem = {
   lap_fraction: number;
   /** Metres between the third-party point and our measured outline. */
   projection_residual_m: number;
-  /** The server's projected foot point, in the same frame as segments[].path. Addendum in flight. */
-  x?: number;
-  y?: number;
+  /** The server's projected foot point, in the same frame as segments[].path (1/10 m). */
+  x: number;
+  y: number;
 };
 
 export type TrackMapCornersReason =

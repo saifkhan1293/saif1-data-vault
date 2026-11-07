@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { cornerDrawSpec, cornersNoticeText } from "@/lib/corner-spec";
-import { pointAlongPath, type Pt } from "@/lib/track-geometry";
 import { segmentDrawSpec } from "@/lib/track-map-spec";
 import type { TrackMapCornersReason, TrackMapPayload } from "@/lib/types";
 
@@ -143,7 +142,11 @@ describe("cornerDrawSpec: what the markers are", () => {
     expect(labels).not.toContain("2");
   });
 
-  it("7. the server's x/y is used as given when present", () => {
+  it("7. every marker sits exactly on the server's x/y, untransformed", () => {
+    const items = real.corners?.items ?? [];
+    markersOf(real).markers.forEach((m, i) => {
+      expect(m.at, `turn ${m.label}`).toEqual([items[i]?.x, items[i]?.y]);
+    });
     const p = clone(real);
     const first = p.corners?.items?.[0];
     if (!first) throw new Error("no items");
@@ -152,18 +155,17 @@ describe("cornerDrawSpec: what the markers are", () => {
     expect(markersOf(p).markers[0]?.at).toEqual([123.5, -45.25]);
   });
 
-  it("8. without x/y, the interim position lies on that corner's OWN segment path", () => {
-    for (const [i, m] of markersOf(real).markers.entries()) {
-      const item = real.corners?.items?.[i];
-      const seg = real.segments.find((s) => s.index === item?.segment_index);
-      if (!seg || !m.at) throw new Error(`corner ${m.label} unplaced`);
-      const onPath = seg.path.some((a, k) => {
-        const b = seg.path[k + 1];
-        if (!b) return false;
-        return distToEdge(m.at as Pt, a as Pt, b as Pt) < 1e-6;
-      });
-      expect(onPath, `turn ${m.label}`).toBe(true);
-    }
+  it("8. a corner the server gave no point for is listed but never drawn or guessed", () => {
+    const p = clone(real);
+    const items = p.corners?.items;
+    if (!items) throw new Error("no items");
+    delete (items[0] as { x?: number }).x;
+    (items[1] as { y: unknown }).y = null;
+    const ms = markersOf(p).markers;
+    expect(ms).toHaveLength(items.length);
+    expect(ms[0]?.at).toBeNull();
+    expect(ms[1]?.at).toBeNull();
+    expect(ms.slice(2).every((m) => m.at !== null)).toBe(true);
   });
 
   it("9. sweep: no corner string is NaN, undefined, 0:00.000 or has a leading minus", () => {
@@ -185,35 +187,3 @@ describe("cornerDrawSpec: what the markers are", () => {
     }
   });
 });
-
-describe("pointAlongPath (temporary interim)", () => {
-  const line: Pt[] = [
-    [0, 0],
-    [10, 0],
-    [10, 10],
-  ];
-  it("walks one path by length: ends and the corner joint", () => {
-    expect(pointAlongPath(line, 0)).toEqual([0, 0]);
-    expect(pointAlongPath(line, 1)).toEqual([10, 10]);
-    expect(pointAlongPath(line, 0.5)).toEqual([10, 0]);
-    expect(pointAlongPath(line, 0.75)).toEqual([10, 5]);
-  });
-  it("a repeated point adds a zero-length edge and moves nothing", () => {
-    const dup: Pt[] = [[0, 0], [10, 0], [10, 0], [10, 10]];
-    for (const f of [0, 0.25, 0.5, 0.75, 1]) expect(pointAlongPath(dup, f)).toEqual(pointAlongPath(line, f));
-  });
-  it("degenerate input never yields NaN", () => {
-    expect(pointAlongPath([], 0.5)).toBeNull();
-    expect(pointAlongPath([[1, 2]], 0.5)).toEqual([1, 2]);
-    expect(pointAlongPath([[1, 2], [1, 2]], 0.5)).toEqual([1, 2]);
-    expect(pointAlongPath(line, Number.NaN)).toBeNull();
-  });
-});
-
-function distToEdge(p: Pt, a: Pt, b: Pt): number {
-  const dx = b[0] - a[0];
-  const dy = b[1] - a[1];
-  const len2 = dx * dx + dy * dy;
-  const t = len2 === 0 ? 0 : Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / len2));
-  return Math.hypot(p[0] - (a[0] + t * dx), p[1] - (a[1] + t * dy));
-}
