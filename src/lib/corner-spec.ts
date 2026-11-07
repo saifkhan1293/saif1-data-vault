@@ -1,4 +1,4 @@
-import { pointAlongPath, type Pt } from "@/lib/track-geometry";
+import type { Pt } from "@/lib/track-geometry";
 import type { TrackMapPayload } from "@/lib/types";
 
 /**
@@ -7,8 +7,8 @@ import type { TrackMapPayload } from "@/lib/types";
  * A corner is a POSITION, not a label. Nothing here names a segment after a corner, and nothing
  * names a corner: the source (MultiViewer, as read by FastF1) has columns X, Y, Number, Letter,
  * Angle, Distance and no name, so a name would be typed by us, an invented fact presented as
- * data. `segment_index` is read for position only (the TEMPORARY interim below) and is never
- * output. Markers are an annotation layer over the segments; they never change a segment's
+ * data. `segment_index` is never output: position comes only from the server's projected
+ * x/y, and a corner with none is listed in text but not drawn. Markers are an annotation layer over the segments; they never change a segment's
  * tint, opacity, label or the headline, and their absence never blocks the map.
  *
  * The disclosure and the position note are written in Python and passed through verbatim.
@@ -70,15 +70,10 @@ export function cornerDrawSpec(payload: TrackMapPayload): CornerSpec {
   );
   const markers: CornerMarker[] = usable.map((it, i) => {
     const label = `${it.number}${it.letter ?? ""}`;
-    // The server's projected point when it sends one. Until then, the TEMPORARY local interim:
-    // that one segment's own path (never the whole outline). Delete this branch when x/y lands.
-    let at: Pt | null = null;
-    if (typeof it.x === "number" && typeof it.y === "number" && Number.isFinite(it.x + it.y)) {
-      at = [it.x, it.y];
-    } else {
-      const seg = payload.segments.find((s) => s.index === it.segment_index);
-      at = seg ? pointAlongPath(seg.path, it.fraction_along_segment) : null;
-    }
+    // The server's own projected foot point, in the same frame as the segment paths. Nothing is
+    // computed here: a corner the server gave no point for is listed but not drawn.
+    const at: Pt | null =
+      Number.isFinite(it.x) && Number.isFinite(it.y) ? [it.x, it.y] : null;
     const lapText = `${Math.round(it.lap_fraction * 100)}% round the lap`;
     const residualText = `${metres(it.projection_residual_m)} from our outline`;
     return {

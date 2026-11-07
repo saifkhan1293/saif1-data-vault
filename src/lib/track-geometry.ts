@@ -47,36 +47,3 @@ export function landscapeRotation(points: Pt[]): number {
   const { width, height } = extent(points, best);
   return width >= height ? best : best + Math.PI / 2;
 }
-
-/**
- * TEMPORARY. The point `fraction` of the way along ONE segment's own polyline. It exists only
- * until the server sends each corner's projected x/y, at which point it is deleted: placing a
- * marker is the server's geometry, and walking a path here is a second implementation of it.
- * Local on purpose: it never walks the whole outline, so no shared joint can be handled
- * differently from the server. Zero-length edges (repeated points) add nothing and are skipped.
- */
-export function pointAlongPath(path: Pt[], fraction: number): Pt | null {
-  if (path.length === 0 || !Number.isFinite(fraction)) return null;
-  const first = path[0] as Pt;
-  if (path.length === 1) return first;
-  let total = 0;
-  for (let i = 1; i < path.length; i++) {
-    const a = path[i - 1] as Pt;
-    const b = path[i] as Pt;
-    total += Math.hypot(b[0] - a[0], b[1] - a[1]);
-  }
-  if (total === 0) return first;
-  let want = Math.min(1, Math.max(0, fraction)) * total;
-  for (let i = 1; i < path.length; i++) {
-    const a = path[i - 1] as Pt;
-    const b = path[i] as Pt;
-    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    if (len === 0) continue;
-    if (want <= len) {
-      const t = want / len;
-      return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-    }
-    want -= len;
-  }
-  return path[path.length - 1] as Pt;
-}
