@@ -1,18 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import * as Tabs from "@radix-ui/react-tabs";
-import {
-  ArrowDown,
-  ArrowRight,
-  ArrowUp,
-  CircleGauge,
-  Flag,
-  Gauge,
-  ShieldCheck,
-  TimerReset,
-  Trophy as TrophyIcon,
-  Zap,
-} from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUp } from "lucide-react";
+import { CompoundName } from "@/components/saif1/compare/compound-name";
 import { Bar, BarChart, CartesianGrid, Cell, LabelList, ResponsiveContainer, XAxis, YAxis } from "recharts";
 import { motion } from "motion/react";
 import { useSafeReducedMotion as useReducedMotion } from "@/hooks/use-safe-reduced-motion";
@@ -25,7 +15,6 @@ import {
   getSeasonSessionEntry,
 } from "@/lib/data-access";
 import { getTeamColor } from "@/lib/team-colors";
-import { SpeedTrapsTable } from "@/components/saif1/speed-traps";
 import { TYRE_COLOR, tyreColor } from "@/lib/tyre-colors";
 import { formatLapTime, formatPitTime, formatPositionsGained, formatPosition } from "@/lib/format";
 import type { SessionType } from "@/lib/types";
@@ -143,7 +132,7 @@ function RacePage() {
               {session.fastest_lap && (
                 <div className="fastest-lap-stat" title="The single fastest lap of the session">
                   <span className="eyebrow fastest-lap-label">
-                    <TrophyIcon /> FASTEST LAP
+                    FASTEST LAP
                   </span>
                   <strong>{formatLapTime(session.fastest_lap.lap_time_s)}</strong>
                   <span>
@@ -176,7 +165,6 @@ function RacePage() {
 
         <Tabs.Content value="result" className="tab-content">
           <SectionTitle
-            icon={<Flag />}
             title="Classification"
             description="Grid position compared with the classified finish."
           />
@@ -247,7 +235,6 @@ function RacePage() {
 
         <Tabs.Content value="pace" className="tab-content">
           <SectionTitle
-            icon={<Gauge />}
             title="Representative race pace"
             description="Median lap time from laps retained by the representative-pace policy."
           />
@@ -353,19 +340,10 @@ function RacePage() {
               })}
             </div>
           </div>
-          <div className="mt-8">
-            <SectionTitle
-              icon={<Zap />}
-              title="Speed through the traps"
-              description="Km/h over the representative-pace laps. ST, the main trap, is the headline; I1 is supporting detail and shows how reliable its fill is."
-            />
-            <SpeedTrapsTable speedTraps={session.speed_traps} />
-          </div>
         </Tabs.Content>
 
         <Tabs.Content value="tyres" className="tab-content">
           <SectionTitle
-            icon={<CircleGauge />}
             title="Stint timeline"
             description="Each bar is one supplied tyre stint; widths follow the provided lap boundaries."
           />
@@ -410,7 +388,6 @@ function RacePage() {
 
         <Tabs.Content value="strategy" className="tab-content">
           <SectionTitle
-            icon={<TimerReset />}
             title="Pit stop timeline"
             description="Stops plotted against supplied caution periods."
           />
@@ -473,7 +450,6 @@ function RacePage() {
 
         <Tabs.Content value="quality" className="tab-content">
           <SectionTitle
-            icon={<ShieldCheck />}
             title="Data quality"
             description="Exactly which recorded laps were retained, and why others were removed."
           />
@@ -524,17 +500,14 @@ function Stat({ label, value }: { label: string; value: number }) {
   );
 }
 function SectionTitle({
-  icon,
   title,
   description,
 }: {
-  icon: React.ReactNode;
   title: string;
   description: string;
 }) {
   return (
     <div className="section-title">
-      <span>{icon}</span>
       <div>
         <h2>{title}</h2>
         <p>{description}</p>
@@ -565,7 +538,7 @@ function CompoundLegend() {
       {Object.keys(TYRE_COLOR).map((k) => (
         <span className="compound-key" key={k}>
           <i style={{ background: TYRE_COLOR[k] }} />
-          {k}
+          <CompoundName compound={k} inline />
         </span>
       ))}
     </div>

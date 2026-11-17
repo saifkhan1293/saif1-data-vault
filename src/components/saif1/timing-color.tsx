@@ -1,4 +1,3 @@
-import { Trophy, Zap } from "lucide-react";
 
 /**
  * F1's own timing-screen colour convention, applied to actual lap times only
@@ -31,14 +30,14 @@ export function TimingBadge({ kind }: { kind: LapTimingKind }) {
   if (kind === "none") return null;
   return kind === "fastest" ? (
     <span className="timing-badge is-fastest" title="Fastest lap of the session">
-      <Trophy aria-hidden="true" /> FASTEST LAP
+      FASTEST LAP
     </span>
   ) : (
     <span
       className="timing-badge is-personal-best"
       title="This driver's own best lap of the session"
     >
-      <Zap aria-hidden="true" /> PERSONAL BEST
+      PERSONAL BEST
     </span>
   );
 }

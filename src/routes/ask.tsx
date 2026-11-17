@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowRight, Bot, Database, SearchCheck, Sparkles, TimerReset } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { CitationValue } from "@/components/saif1/citation-value";
@@ -89,19 +89,19 @@ function AskPage() {
           <p className="eyebrow">STAGED THINKING PREVIEW</p>
           <div className="thinking-steps">
             <span>
-              <Database /> Reading race data
+              Reading race data
             </span>
             <span>
-              <TimerReset /> Checking pit stops
+              Checking pit stops
             </span>
             <span>
-              <SearchCheck /> Verifying numbers
+              Verifying numbers
             </span>
           </div>
         </section>
         <section className="example-answer">
           <div className="answer-banner">
-            <Bot /> EXAMPLE ANSWER · MOCK-UP ONLY
+            EXAMPLE ANSWER · MOCK-UP ONLY
           </div>
           {isPending && <LoadingState label="Loading example evidence…" />}
           {isError && <ErrorState error={error} label="Couldn't load the example session" />}
@@ -129,7 +129,7 @@ function AskPage() {
             </>
           )}
           <p className="mt-6 flex items-center gap-2 text-xs font-semibold text-sample">
-            <Sparkles /> THIS IS A STATIC LAYOUT EXAMPLE, NOT A REAL ANSWER
+            THIS IS A STATIC LAYOUT EXAMPLE, NOT A REAL ANSWER
           </p>
         </section>
       </div>

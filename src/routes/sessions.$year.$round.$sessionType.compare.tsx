@@ -1,14 +1,6 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import {
-  AlertTriangle,
-  ArrowLeft,
-  GitCompareArrows,
-  Gauge,
-  Plus,
-  TimerReset,
-  X,
-} from "lucide-react";
+import { AlertTriangle, ArrowLeft, Plus, X } from "lucide-react";
 import { useSession, useCompare, useTrackMap } from "@/lib/data-access";
 import { ApiError } from "@/lib/api";
 import { useSafeReducedMotion as useReducedMotion } from "@/hooks/use-safe-reduced-motion";
@@ -330,7 +322,7 @@ function CompareBody({
             )}
             <section>
               <h2 className="panel-title">
-                <Gauge /> Pace difference, pair by pair
+                Pace difference, pair by pair
               </h2>
               <div className="cmp-pairs mt-4">
                 {pairs.map((pair) => {
@@ -361,7 +353,7 @@ function CompareBody({
         ) : (
           <section>
             <h2 className="panel-title">
-              <Gauge /> Pace difference
+              Pace difference
             </h2>
             <div className="panel cmp-policy is-primary mt-4 p-6">
               {headline && (
@@ -381,14 +373,14 @@ function CompareBody({
 
         <section>
           <h2 className="panel-title">
-            <GitCompareArrows /> Side by side
+            Side by side
           </h2>
           <SideBySide drivers={drivers} primary={primary} />
         </section>
 
         <section>
           <h2 className="panel-title">
-            <TimerReset /> Stints and pit stops
+            Stints and pit stops
           </h2>
           <div
             className={`mt-4 grid gap-4 ${three ? "lg:grid-cols-3 md:grid-cols-2" : "md:grid-cols-2"}`}
@@ -482,7 +474,7 @@ function RankingSection({
   return (
     <section>
       <h2 className="panel-title">
-        <Gauge /> Order by median lap
+        Order by median lap
       </h2>
       <div className="panel cmp-policy is-primary cmp-ranking mt-4 p-6">
         <div className="cmp-eyebrow-row">

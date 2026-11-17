@@ -1,5 +1,6 @@
+import { CompoundName } from "@/components/saif1/compare/compound-name";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, GitCompareArrows, Gauge, TimerReset, Trophy } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import {
   useSession,
   useSeasonStandings,
@@ -145,7 +146,7 @@ function DriverPage() {
             {yearNum} SEASON · AFTER ROUND {coverage.last_round_included}
           </span>
           <h2 className="panel-title mt-3">
-            <Trophy /> Season standing
+            Season standing
           </h2>
           <div className="stat-tile-grid mt-4">
             <StatTile label="Standing" value={`P${seasonRow.standing}`} />
@@ -183,12 +184,12 @@ function DriverPage() {
       <div className="mt-10 grid gap-5 lg:grid-cols-2">
         <section className="panel p-6">
           <h2 className="panel-title">
-            <Gauge /> Tyre degradation
+            Tyre degradation
           </h2>
           {degradation.map((d) => (
             <div className="detail-row" key={d.stint_number}>
               <span>
-                Stint {d.stint_number} · {d.compound}
+                Stint {d.stint_number} · <CompoundName compound={d.compound} inline />
               </span>
               <span>
                 {d.slope_s_per_lap === null
@@ -201,12 +202,17 @@ function DriverPage() {
         </section>
         <section className="panel p-6">
           <h2 className="panel-title">
-            <TimerReset /> Pit stops
+            Pit stops
           </h2>
           {pits.map((p) => (
             <div className="detail-row" key={p.in_lap}>
               <span>
-                Lap {p.in_lap} · {p.compound_before} → {p.compound_after ?? "no out-lap recorded"}
+                Lap {p.in_lap} · <CompoundName compound={p.compound_before} inline /> →{" "}
+                {p.compound_after ? (
+                  <CompoundName compound={p.compound_after} inline />
+                ) : (
+                  "no out-lap recorded"
+                )}
               </span>
               <span>{formatPitTime(p.pit_lane_time_s)}</span>
             </div>
@@ -218,7 +224,9 @@ function DriverPage() {
             {stints.map((s) => (
               <div className="stint-card" key={s.stint_number}>
                 <span>STINT {s.stint_number}</span>
-                <b>{s.compound}</b>
+                <b>
+                  <CompoundName compound={s.compound} inline />
+                </b>
                 <span>
                   {s.start_lap}–{s.end_lap} · {s.stint_length} laps
                 </span>
@@ -259,8 +267,7 @@ function CompareWith({
   const navigate = useNavigate();
   return (
     <label className="season-select">
-      <GitCompareArrows aria-hidden="true" className="h-3.5 w-3.5" />
-      <span>COMPARE WITH</span>
+            <span>COMPARE WITH</span>
       <select
         value=""
         onChange={(e) => {

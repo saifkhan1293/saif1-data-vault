@@ -12,11 +12,13 @@
  */
 import { tyreColor } from "@/lib/tyre-colors";
 
-export function CompoundName({ compound }: { compound: string }) {
+/** `inline` keeps the surrounding text's font and size, so the name can sit in a sentence or a
+ *  heading and change only colour. Without it the name takes the compare page's small mono. */
+export function CompoundName({ compound, inline = false }: { compound: string; inline?: boolean }) {
   const token = tyreColor(compound);
   return (
     <span
-      className={`compound-name${token ? "" : " is-neutral"}`}
+      className={`compound-name${token ? "" : " is-neutral"}${inline ? " is-inline" : ""}`}
       style={token ? ({ "--tyre": token } as React.CSSProperties) : undefined}
     >
       {compound}
