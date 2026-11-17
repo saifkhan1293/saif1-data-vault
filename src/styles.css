@@ -568,19 +568,6 @@ button {
   gap: 14px;
   margin-bottom: 22px;
 }
-.section-title > span {
-  display: grid;
-  width: 34px;
-  height: 34px;
-  place-items: center;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  background: var(--elevated);
-  color: var(--primary);
-}
-.section-title svg {
-  width: 17px;
-}
 .section-title h2 {
   font-size: 22px;
   font-weight: 700;
@@ -1036,10 +1023,6 @@ button {
   margin-bottom: 14px;
   font-size: 15px;
   font-weight: 700;
-}
-.panel-title svg {
-  width: 16px;
-  color: var(--primary);
 }
 .detail-row {
   display: flex;
@@ -1691,9 +1674,6 @@ button {
   gap: 6px;
   color: var(--timing-fastest);
 }
-.fastest-lap-label svg {
-  width: 12px;
-}
 .fastest-lap-stat strong {
   margin-top: 4px;
   color: var(--timing-fastest);
@@ -1746,9 +1726,6 @@ button {
     700 9px "JetBrains Mono Variable",
     "JetBrains Mono";
   letter-spacing: 0.06em;
-}
-.timing-badge svg {
-  width: 10px;
 }
 .timing-badge.is-fastest {
   border: 1px solid color-mix(in oklab, var(--timing-fastest) 55%, transparent);

@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, GitCompareArrows, Gauge, TimerReset, Trophy } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import {
   useSession,
   useSeasonStandings,
@@ -145,7 +145,7 @@ function DriverPage() {
             {yearNum} SEASON · AFTER ROUND {coverage.last_round_included}
           </span>
           <h2 className="panel-title mt-3">
-            <Trophy /> Season standing
+            Season standing
           </h2>
           <div className="stat-tile-grid mt-4">
             <StatTile label="Standing" value={`P${seasonRow.standing}`} />
@@ -183,7 +183,7 @@ function DriverPage() {
       <div className="mt-10 grid gap-5 lg:grid-cols-2">
         <section className="panel p-6">
           <h2 className="panel-title">
-            <Gauge /> Tyre degradation
+            Tyre degradation
           </h2>
           {degradation.map((d) => (
             <div className="detail-row" key={d.stint_number}>
@@ -201,7 +201,7 @@ function DriverPage() {
         </section>
         <section className="panel p-6">
           <h2 className="panel-title">
-            <TimerReset /> Pit stops
+            Pit stops
           </h2>
           {pits.map((p) => (
             <div className="detail-row" key={p.in_lap}>
@@ -259,8 +259,7 @@ function CompareWith({
   const navigate = useNavigate();
   return (
     <label className="season-select">
-      <GitCompareArrows aria-hidden="true" className="h-3.5 w-3.5" />
-      <span>COMPARE WITH</span>
+            <span>COMPARE WITH</span>
       <select
         value=""
         onChange={(e) => {

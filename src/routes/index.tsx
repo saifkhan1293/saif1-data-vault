@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, CalendarDays, MapPin, Trophy } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { motion } from "motion/react";
 import { useState } from "react";
 import { useSafeReducedMotion as useReducedMotion } from "@/hooks/use-safe-reduced-motion";
@@ -153,15 +153,15 @@ function Home() {
                     <CircuitOutline location={r.location} />
                     <h3>{r.event_name}</h3>
                     <p>
-                      <MapPin /> {r.location}
+                      {r.location}
                     </p>
                     <div className="race-meta">
                       <span>
-                        <CalendarDays /> {formatEventDate(r.event_date)}
+                        {formatEventDate(r.event_date)}
                       </span>
                       {r.winner && (
                         <span>
-                          <Trophy /> {r.winner.full_name}
+                          {r.winner.full_name}
                         </span>
                       )}
                     </div>
