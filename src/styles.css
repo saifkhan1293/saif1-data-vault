@@ -2056,6 +2056,12 @@ button {
     "JetBrains Mono";
   letter-spacing: 0.05em;
 }
+/* In running text or a heading: only the colour changes. */
+.compound-name.is-inline {
+  margin: 0;
+  font: inherit;
+  letter-spacing: inherit;
+}
 /* UNRECOGNIZED (and anything unlisted): dim italic grey, never a compound colour. */
 .compound-name.is-neutral {
   color: var(--muted-foreground);

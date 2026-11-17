@@ -1,3 +1,4 @@
+import { CompoundName } from "@/components/saif1/compare/compound-name";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import {
@@ -188,7 +189,7 @@ function DriverPage() {
           {degradation.map((d) => (
             <div className="detail-row" key={d.stint_number}>
               <span>
-                Stint {d.stint_number} · {d.compound}
+                Stint {d.stint_number} · <CompoundName compound={d.compound} inline />
               </span>
               <span>
                 {d.slope_s_per_lap === null
@@ -206,7 +207,12 @@ function DriverPage() {
           {pits.map((p) => (
             <div className="detail-row" key={p.in_lap}>
               <span>
-                Lap {p.in_lap} · {p.compound_before} → {p.compound_after ?? "no out-lap recorded"}
+                Lap {p.in_lap} · <CompoundName compound={p.compound_before} inline /> →{" "}
+                {p.compound_after ? (
+                  <CompoundName compound={p.compound_after} inline />
+                ) : (
+                  "no out-lap recorded"
+                )}
               </span>
               <span>{formatPitTime(p.pit_lane_time_s)}</span>
             </div>
@@ -218,7 +224,9 @@ function DriverPage() {
             {stints.map((s) => (
               <div className="stint-card" key={s.stint_number}>
                 <span>STINT {s.stint_number}</span>
-                <b>{s.compound}</b>
+                <b>
+                  <CompoundName compound={s.compound} inline />
+                </b>
                 <span>
                   {s.start_lap}–{s.end_lap} · {s.stint_length} laps
                 </span>

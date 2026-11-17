@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import * as Tabs from "@radix-ui/react-tabs";
 import { ArrowDown, ArrowRight, ArrowUp } from "lucide-react";
+import { CompoundName } from "@/components/saif1/compare/compound-name";
 import { Bar, BarChart, CartesianGrid, Cell, LabelList, ResponsiveContainer, XAxis, YAxis } from "recharts";
 import { motion } from "motion/react";
 import { useSafeReducedMotion as useReducedMotion } from "@/hooks/use-safe-reduced-motion";
@@ -537,7 +538,7 @@ function CompoundLegend() {
       {Object.keys(TYRE_COLOR).map((k) => (
         <span className="compound-key" key={k}>
           <i style={{ background: TYRE_COLOR[k] }} />
-          {k}
+          <CompoundName compound={k} inline />
         </span>
       ))}
     </div>
