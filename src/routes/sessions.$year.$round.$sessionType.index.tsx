@@ -14,7 +14,6 @@ import {
   getSeasonSessionEntry,
 } from "@/lib/data-access";
 import { getTeamColor } from "@/lib/team-colors";
-import { SpeedTrapsTable } from "@/components/saif1/speed-traps";
 import { TYRE_COLOR, tyreColor } from "@/lib/tyre-colors";
 import { formatLapTime, formatPitTime, formatPositionsGained, formatPosition } from "@/lib/format";
 import type { SessionType } from "@/lib/types";
@@ -339,13 +338,6 @@ function RacePage() {
                 );
               })}
             </div>
-          </div>
-          <div className="mt-8">
-            <SectionTitle
-              title="Speed through the traps"
-              description="Km/h over the representative-pace laps. ST, the main trap, is the headline; I1 is supporting detail and shows how reliable its fill is."
-            />
-            <SpeedTrapsTable speedTraps={session.speed_traps} />
           </div>
         </Tabs.Content>
 
