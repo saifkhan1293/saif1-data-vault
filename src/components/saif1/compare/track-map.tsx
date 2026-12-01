@@ -227,6 +227,9 @@ export function TrackMap({
         Each segment is coloured for the driver who spent less time in it, however small the gap.
         Segments where the gap is inside the noise threshold are drawn much fainter.
       </p>
+      {corners.kind === "markers" && corners.markers.length > 0 && (
+        <p className="cmp-map-laps">{corners.attribution}</p>
+      )}
       {corners.kind === "notice" && (
         <p className="cmp-map-laps" role="note">
           {corners.text}

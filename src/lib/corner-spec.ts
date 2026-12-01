@@ -11,8 +11,14 @@ import type { TrackMapPayload } from "@/lib/types";
  * x/y, and a corner with none is listed in text but not drawn. Markers are an annotation layer over the segments; they never change a segment's
  * tint, opacity, label or the headline, and their absence never blocks the map.
  *
- * The disclosure and the position note are written in Python and passed through verbatim.
+ * Provenance is one short attribution line (CORNER_ATTRIBUTION, our wording: it says where the
+ * numbers come from, not what they found). The server's longer disclosure, its position note and
+ * its residual figures are deliberately not shown to readers.
  */
+
+/** Where the corner numbers come from. Attribution, not a finding; the backend owns the long form. */
+export const CORNER_ATTRIBUTION =
+  "Corner numbers are from MultiViewer's hand-made circuit data, read through FastF1: third-party, not official FIA data, and not derived by SAIF1.";
 
 export type CornerMarker = {
   /** Stable key. The server order is track order; markers are neither sorted nor deduplicated. */
@@ -38,9 +44,7 @@ export type CornerSpec =
   | {
       kind: "markers";
       markers: CornerMarker[];
-      disclosure: string;
-      positionNote: string;
-      residualSummary: string | null;
+      attribution: string;
     };
 
 /** Our wording for the two reasons worth saying; the server sends only the machine enum. */
@@ -89,11 +93,6 @@ export function cornerDrawSpec(payload: TrackMapPayload): CornerSpec {
   return {
     kind: "markers",
     markers,
-    disclosure: c.disclosure ?? "",
-    positionNote: c.position_note ?? "",
-    residualSummary:
-      c.residual_median_m !== undefined && c.residual_max_m !== undefined
-        ? `Distance from our outline: median ${metres(c.residual_median_m)}, worst ${metres(c.residual_max_m)}.`
-        : null,
+    attribution: CORNER_ATTRIBUTION,
   };
 }
