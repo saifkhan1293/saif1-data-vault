@@ -151,7 +151,7 @@ export function TrackMap({
         className="cmp-map-svg"
         viewBox={viewBox}
         role="img"
-        aria-label={`Track map in ${spec.segments.length} segments; ${claimed.length} clearly differ. They are listed below.`}
+        aria-label={`Track map in ${spec.segments.length} segments; ${claimed.length} clearly differ.`}
       >
         {placed.map((s) => (
           <polyline
@@ -225,35 +225,12 @@ export function TrackMap({
       </ul>
       <p className="cmp-map-laps">
         Each segment is coloured for the driver who spent less time in it, however small the gap.
-        Segments where the gap clears the noise threshold are listed below; the others are
-        inside it and are drawn much fainter.
+        Segments where the gap is inside the noise threshold are drawn much fainter.
       </p>
       {corners.kind === "notice" && (
         <p className="cmp-map-laps" role="note">
           {corners.text}
         </p>
-      )}
-      {corners.kind === "markers" && corners.markers.length > 0 && (
-        <section className="cmp-map-turns" aria-label="Corner numbers">
-          <h4 className="cmp-map-turns-head">Corner numbers</h4>
-          <ul className="cmp-map-turns-list">
-            {corners.markers.map((m) => (
-              <li key={m.key}>{m.text}</li>
-            ))}
-          </ul>
-          {corners.residualSummary && <p className="cmp-map-laps">{corners.residualSummary}</p>}
-          {corners.disclosure && <p className="cmp-map-laps">{corners.disclosure}</p>}
-          {corners.positionNote && <p className="cmp-map-laps">{corners.positionNote}</p>}
-        </section>
-      )}
-      {claimed.length > 0 && (
-        <ol className="cmp-map-list">
-          {claimed.map((s) => (
-            <li key={s.index} value={s.index + 1}>
-              {s.label}
-            </li>
-          ))}
-        </ol>
       )}
     </div>
   );

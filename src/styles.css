@@ -2129,15 +2129,6 @@ button {
   background: var(--muted-foreground);
   opacity: 0.32;
 }
-.cmp-map-list {
-  margin-top: 14px;
-  /* One column, in lap order: two columns would make the reading direction ambiguous and
-     two blocks the eye compares, a spatial tally of which driver took more segments. */
-  font-size: 12px;
-  line-height: 1.7;
-  color: var(--muted-foreground);
-}
-
 .cmp-map-num {
   fill: var(--muted-foreground);
   font-family: "JetBrains Mono Variable", "JetBrains Mono", monospace;
@@ -2153,23 +2144,6 @@ button {
   fill: var(--foreground);
   font-family: "JetBrains Mono Variable", "JetBrains Mono", monospace;
   font-weight: 600;
-}
-.cmp-map-turns {
-  margin-top: 14px;
-}
-.cmp-map-turns-head {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--foreground);
-}
-.cmp-map-turns-list {
-  margin-top: 6px;
-  columns: 1;
-  font:
-    500 12px/1.7 "JetBrains Mono Variable",
-    "JetBrains Mono",
-    monospace;
-  color: var(--muted-foreground);
 }
 .cmp-map-finish line {
   stroke: var(--foreground);
