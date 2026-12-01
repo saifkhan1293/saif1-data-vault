@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cornerDrawSpec, cornersNoticeText } from "@/lib/corner-spec";
+import { GENERIC_ATTRIBUTION, NOT_FOR_READERS, attributionFor, cornerDrawSpec, cornersNoticeText } from "@/lib/corner-spec";
 import { segmentDrawSpec } from "@/lib/track-map-spec";
 import type { TrackMapCornersReason, TrackMapPayload } from "@/lib/types";
 
@@ -12,8 +12,9 @@ const real = fixtures.find(([n]) => n.includes("corners-nor-ver"))?.[1];
 if (!real?.corners?.items) throw new Error("the real China 2024 corners fixture is missing");
 const clone = (p: TrackMapPayload) => structuredClone(p);
 
-/** The one shape a marker's text may have: "Turn 7A", a lap position, a residual. No name. */
-const MARKER_TEXT = /^Turn \d+[A-Z]? · \d+% round the lap · \d+(\.\d+)? m from our outline$/;
+/** The one shape a marker's hover text may have: "Turn 7" or "Turn 7A". No lap position, no
+ *  residual, no name. */
+const MARKER_TEXT = /^Turn \d+[A-Z]?$/;
 
 const markersOf = (p: TrackMapPayload) => {
   const c = cornerDrawSpec(p);
@@ -72,15 +73,18 @@ describe("cornerDrawSpec: absence never blocks the map", () => {
 describe("cornerDrawSpec: a corner is a position, never a name", () => {
   it("3. markers carry exactly these keys: no name and no segment name, ever", () => {
     for (const m of markersOf(real).markers) {
-      expect(Object.keys(m).sort()).toEqual(["at", "key", "label", "lapText", "residualText", "text"]);
+      expect(Object.keys(m).sort()).toEqual(["at", "key", "label", "text"]);
     }
     // segment_index is read for position only and never comes out the other side. (Checked on
     // the markers; the server's own position_note passes through verbatim and mentions it.)
     expect(JSON.stringify(markersOf(real).markers)).not.toMatch(/segment/i);
   });
 
-  it("3b. every marker's text is the fixed shape: a number, a lap position, a residual", () => {
+  it("3b. every marker's hover is only the corner number: no lap position, no residual", () => {
     for (const m of markersOf(real).markers) expect(m.text, m.label).toMatch(MARKER_TEXT);
+    // The server's residuals and lap fractions never reach a string the spec outputs.
+    const out = JSON.stringify(markersOf(real).markers);
+    expect(out).not.toMatch(/round the lap|from our outline/);
   });
 
   it("3c. a server item that smuggles a name through never reaches the output", () => {
@@ -100,11 +104,80 @@ describe("cornerDrawSpec: a corner is a position, never a name", () => {
     }
   });
 
-  it("3e. the server's disclosure and position note pass through verbatim", () => {
+  it("3e. one short attribution line, and none of the long form reaches the output", () => {
     const c = markersOf(real);
-    expect(c.disclosure).toBe(real.corners?.disclosure);
-    expect(c.positionNote).toBe(real.corners?.position_note);
-    expect(c.disclosure).toMatch(/not official FIA data/);
+    // Composed from the server's own `source` phrase: the identity is not typed in TypeScript.
+    expect(c.attribution).toBe(attributionFor(real.corners?.source));
+    expect(c.attribution).toContain(real.corners?.source ?? "never");
+    expect(c.attribution).toMatch(/MultiViewer/);
+    // The source phrase already names FastF1 and MultiViewer: neither is said twice.
+    expect(c.attribution.match(/MultiViewer/g)).toHaveLength(1);
+    expect(c.attribution.match(/FastF1/g)).toHaveLength(1);
+    expect(c.attribution).toMatch(/third-party/);
+    expect(c.attribution).toMatch(/not official FIA data/);
+    expect(c.attribution).toMatch(/not derived by SAIF1/);
+    expect(c.attribution.length).toBeLessThan(200);
+    // No residual figures (the "1" in SAIF1 is the brand), no snake_case token, no developer words.
+    expect(c.attribution).not.toMatch(/\d+(\.\d+)? ?m\b|_|residual|lap_fraction|segment/i);
+    // The server's long disclosure, position note and residual summary are not passed on.
+    expect(Object.keys(c).sort()).toEqual(["attribution", "kind", "markers"]);
+    expect(JSON.stringify(c)).not.toContain(real.corners?.disclosure ?? "never");
+    expect(JSON.stringify(c)).not.toContain(real.corners?.position_note ?? "never");
+  });
+
+  it("3e2. a bad or missing `source` falls back to the generic line, and the markers still draw", () => {
+    const bad = [
+      "MultiViewer (api.multiviewer.app), residual_median_m 5.2",
+      "MultiViewer, median 5.2 m",
+      "corner_source",
+      "segment 14",
+      "",
+      "   ",
+    ];
+    for (const source of bad) {
+      expect(attributionFor(source), JSON.stringify(source)).toBe(GENERIC_ATTRIBUTION);
+      const p = clone(real);
+      if (p.corners) p.corners.source = source;
+      const c = markersOf(p);
+      expect(c.attribution, JSON.stringify(source)).toBe(GENERIC_ATTRIBUTION);
+      // Good geometry is not withheld because a metadata string was unfit.
+      expect(c.markers, JSON.stringify(source)).toHaveLength(real.corners?.items?.length ?? -1);
+      expect(c.markers.every((m) => m.at !== null)).toBe(true);
+    }
+    const noSource = clone(real);
+    if (noSource.corners) delete noSource.corners.source;
+    expect(markersOf(noSource).attribution).toBe(GENERIC_ATTRIBUTION);
+    // The generic line names no one and still carries the obligation.
+    expect(GENERIC_ATTRIBUTION).not.toMatch(/MultiViewer|FastF1/);
+    expect(GENERIC_ATTRIBUTION).toMatch(/third-party/);
+    expect(GENERIC_ATTRIBUTION).toMatch(/not official FIA data/);
+    expect(GENERIC_ATTRIBUTION).toMatch(/not derived by SAIF1/);
+    expect(GENERIC_ATTRIBUTION).not.toMatch(NOT_FOR_READERS);
+    // And the real source is used as given, not the generic line.
+    expect(attributionFor(real.corners?.source)).not.toBe(GENERIC_ATTRIBUTION);
+  });
+
+  it("3e3. markers are never drawn without some attribution", () => {
+    for (const source of [undefined, "", "x_y", real.corners?.source]) {
+      const p = clone(real);
+      if (p.corners) {
+        if (source === undefined) delete p.corners.source;
+        else p.corners.source = source;
+      }
+      const c = markersOf(p);
+      expect(c.markers.length).toBeGreaterThan(0);
+      expect(c.attribution.length).toBeGreaterThan(0);
+      expect(c.attribution).toMatch(/not official FIA data/);
+    }
+  });
+
+  it("3f. the attribution appears only where markers do", () => {
+    for (const reason of ["corners_unreadable", "outline_changed_since_corners_were_derived"] as const) {
+      const p = clone(real);
+      p.corners = { available: false, reason };
+      expect(JSON.stringify(cornerDrawSpec(p))).not.toMatch(/MultiViewer/);
+    }
+    expect(JSON.stringify(cornerDrawSpec({ ...clone(real), corners: null }))).not.toMatch(/MultiViewer/);
   });
 });
 
@@ -117,8 +190,10 @@ describe("cornerDrawSpec: what the markers are", () => {
     items[6].letter = "A";
     const m = markersOf(p).markers[6];
     expect(m?.label).toBe("7A");
-    expect(m?.text).toMatch(/^Turn 7A · /);
+    expect(m?.text).toBe("Turn 7A");
     expect(m?.text).toMatch(MARKER_TEXT);
+    // And with no letter it is just the number.
+    expect(markersOf(real).markers[6]?.text).toBe("Turn 7");
   });
 
   it("5. two corners in one segment are both kept: nothing is deduplicated or dropped", () => {
@@ -173,9 +248,9 @@ describe("cornerDrawSpec: what the markers are", () => {
       const c = cornerDrawSpec(p);
       const strings: string[] = [];
       if (c.kind === "markers") {
-        strings.push(c.disclosure, c.positionNote, ...(c.residualSummary ? [c.residualSummary] : []));
+        strings.push(c.attribution);
         for (const m of c.markers) {
-          strings.push(m.label, m.lapText, m.residualText, m.text);
+          strings.push(m.label, m.text);
           if (m.at) expect(m.at.every(Number.isFinite), `${name} turn ${m.label}`).toBe(true);
         }
       }

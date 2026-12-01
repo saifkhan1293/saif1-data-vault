@@ -11,8 +11,34 @@ import type { TrackMapPayload } from "@/lib/types";
  * x/y, and a corner with none is listed in text but not drawn. Markers are an annotation layer over the segments; they never change a segment's
  * tint, opacity, label or the headline, and their absence never blocks the map.
  *
- * The disclosure and the position note are written in Python and passed through verbatim.
+ * Provenance is one short attribution line (attributionFor): our template, with the source's
+ * identity taken from the server's `source` field rather than typed here. It says where the
+ * numbers come from, not what they found. The server's longer disclosure, its position note and
+ * its residual figures are deliberately not shown to readers (they stay in the artifact and API
+ * as verification evidence). Markers are never drawn without some attribution: a missing or
+ * unfit `source` falls back to a generic line, and the markers still draw.
  */
+
+/** Anything that must never appear in the reader-facing attribution: a figure in metres or a
+ *  snake_case / developer token. The source string is server-supplied, so it is checked. */
+export const NOT_FOR_READERS = /\d+(\.\d+)? ?m\b|_|residual|lap_fraction|segment/i;
+
+/** Said when the server's `source` is missing or unfit for readers: it names no one, so it
+ *  cannot duplicate or misstate the provenance, and still says what the reader must know. */
+export const GENERIC_ATTRIBUTION =
+  "Corner numbers are third-party hand-made circuit data, not official FIA data, and not derived by SAIF1.";
+
+/**
+ * The attribution sentence, never empty. `source` is the server's own phrase (e.g. "MultiViewer
+ * (api.multiviewer.app), read through FastF1's mvapi"), so the provenance identity is not typed
+ * here. When there is no usable source, the generic line is used instead: the marker positions
+ * are separate fields and stay good, so they are still drawn, always with some attribution.
+ */
+export function attributionFor(source: string | undefined | null): string {
+  const name = source?.trim();
+  if (!name || NOT_FOR_READERS.test(name)) return GENERIC_ATTRIBUTION;
+  return `Corner numbers are hand-made circuit data from ${name}: third-party, not official FIA data, and not derived by SAIF1.`;
+}
 
 export type CornerMarker = {
   /** Stable key. The server order is track order; markers are neither sorted nor deduplicated. */
@@ -22,11 +48,9 @@ export type CornerMarker = {
   /** Where to draw it, in the same raw frame as segment paths (the component applies the view
    *  transform). Null when no position could be given: it is still listed in text. */
   at: Pt | null;
-  /** Position round the lap as printed text, e.g. "10% round the lap". */
-  lapText: string;
-  /** Metres from our outline, printed, because it is the honesty measure. */
-  residualText: string;
-  /** The one line carrying every fact about the marker (list entry and hover). */
+  /** What the marker says on hover: the corner number and nothing else ("Turn 7", "Turn 7A").
+   *  Lap position and the projection residual are coordinates and an engineering metric, not
+   *  reader information, so they are not printed anywhere. */
   text: string;
 };
 
@@ -38,9 +62,7 @@ export type CornerSpec =
   | {
       kind: "markers";
       markers: CornerMarker[];
-      disclosure: string;
-      positionNote: string;
-      residualSummary: string | null;
+      attribution: string;
     };
 
 /** Our wording for the two reasons worth saying; the server sends only the machine enum. */
@@ -50,8 +72,6 @@ export function cornersNoticeText(reason: string): string {
   }
   return "Corner numbers could not be read for this session. That is a fault, not an absence of corners.";
 }
-
-const metres = (m: number) => `${m.toFixed(m < 1 ? 2 : 1)} m`;
 
 export function cornerDrawSpec(payload: TrackMapPayload): CornerSpec {
   const c = payload.corners;
@@ -63,8 +83,11 @@ export function cornerDrawSpec(payload: TrackMapPayload): CornerSpec {
     return { kind: "none" };
   }
 
+  const attribution = attributionFor(c.source);
+
   // A corner with no usable residual is a corner we cannot vouch for the placement of: it is
-  // not drawn and not listed (the server omits over-ceiling corners; this guards a null).
+  // not drawn (the server omits over-ceiling corners; this guards a null). The residual itself
+  // is checked here and never printed.
   const usable = (c.items ?? []).filter(
     (it) => Number.isFinite(it.projection_residual_m) && Number.isFinite(it.lap_fraction),
   );
@@ -74,26 +97,17 @@ export function cornerDrawSpec(payload: TrackMapPayload): CornerSpec {
     // computed here: a corner the server gave no point for is listed but not drawn.
     const at: Pt | null =
       Number.isFinite(it.x) && Number.isFinite(it.y) ? [it.x, it.y] : null;
-    const lapText = `${Math.round(it.lap_fraction * 100)}% round the lap`;
-    const residualText = `${metres(it.projection_residual_m)} from our outline`;
     return {
       key: `${i}-${label}`,
       label,
       at,
-      lapText,
-      residualText,
-      text: `Turn ${label} · ${lapText} · ${residualText}`,
+      text: `Turn ${label}`,
     };
   });
 
   return {
     kind: "markers",
     markers,
-    disclosure: c.disclosure ?? "",
-    positionNote: c.position_note ?? "",
-    residualSummary:
-      c.residual_median_m !== undefined && c.residual_max_m !== undefined
-        ? `Distance from our outline: median ${metres(c.residual_median_m)}, worst ${metres(c.residual_max_m)}.`
-        : null,
+    attribution,
   };
 }
