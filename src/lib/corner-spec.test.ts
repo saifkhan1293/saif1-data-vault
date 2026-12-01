@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CORNER_ATTRIBUTION, cornerDrawSpec, cornersNoticeText } from "@/lib/corner-spec";
+import { attributionFor, cornerDrawSpec, cornersNoticeText } from "@/lib/corner-spec";
 import { segmentDrawSpec } from "@/lib/track-map-spec";
 import type { TrackMapCornersReason, TrackMapPayload } from "@/lib/types";
 
@@ -102,8 +102,13 @@ describe("cornerDrawSpec: a corner is a position, never a name", () => {
 
   it("3e. one short attribution line, and none of the long form reaches the output", () => {
     const c = markersOf(real);
-    expect(c.attribution).toBe(CORNER_ATTRIBUTION);
+    // Composed from the server's own `source` phrase: the identity is not typed in TypeScript.
+    expect(c.attribution).toBe(attributionFor(real.corners?.source));
+    expect(c.attribution).toContain(real.corners?.source ?? "never");
     expect(c.attribution).toMatch(/MultiViewer/);
+    // The source phrase already names FastF1 and MultiViewer: neither is said twice.
+    expect(c.attribution.match(/MultiViewer/g)).toHaveLength(1);
+    expect(c.attribution.match(/FastF1/g)).toHaveLength(1);
     expect(c.attribution).toMatch(/third-party/);
     expect(c.attribution).toMatch(/not official FIA data/);
     expect(c.attribution).toMatch(/not derived by SAIF1/);
@@ -114,6 +119,28 @@ describe("cornerDrawSpec: a corner is a position, never a name", () => {
     expect(Object.keys(c).sort()).toEqual(["attribution", "kind", "markers"]);
     expect(JSON.stringify(c)).not.toContain(real.corners?.disclosure ?? "never");
     expect(JSON.stringify(c)).not.toContain(real.corners?.position_note ?? "never");
+  });
+
+  it("3e2. a bad `source` from the server never reaches a reader, and then no markers are drawn", () => {
+    const bad = [
+      "MultiViewer (api.multiviewer.app), residual_median_m 5.2",
+      "MultiViewer, median 5.2 m",
+      "corner_source",
+      "segment 14",
+      "",
+      "   ",
+    ];
+    for (const source of bad) {
+      expect(attributionFor(source), JSON.stringify(source)).toBeNull();
+      const p = clone(real);
+      if (p.corners) p.corners.source = source;
+      expect(cornerDrawSpec(p).kind, JSON.stringify(source)).toBe("none");
+    }
+    const noSource = clone(real);
+    if (noSource.corners) delete noSource.corners.source;
+    expect(cornerDrawSpec(noSource).kind).toBe("none");
+    // And the real one is accepted.
+    expect(attributionFor(real.corners?.source)).not.toBeNull();
   });
 
   it("3f. the attribution appears only where markers do", () => {

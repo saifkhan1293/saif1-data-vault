@@ -11,14 +11,28 @@ import type { TrackMapPayload } from "@/lib/types";
  * x/y, and a corner with none is listed in text but not drawn. Markers are an annotation layer over the segments; they never change a segment's
  * tint, opacity, label or the headline, and their absence never blocks the map.
  *
- * Provenance is one short attribution line (CORNER_ATTRIBUTION, our wording: it says where the
- * numbers come from, not what they found). The server's longer disclosure, its position note and
- * its residual figures are deliberately not shown to readers.
+ * Provenance is one short attribution line (attributionFor): our template, with the source's
+ * identity taken from the server's `source` field rather than typed here. It says where the
+ * numbers come from, not what they found. The server's longer disclosure, its position note and
+ * its residual figures are deliberately not shown to readers (they stay in the artifact and API
+ * as verification evidence). Markers are never drawn without an attribution: if `source` is
+ * missing or would put developer vocabulary in front of a reader, no markers are drawn.
  */
 
-/** Where the corner numbers come from. Attribution, not a finding; the backend owns the long form. */
-export const CORNER_ATTRIBUTION =
-  "Corner numbers are from MultiViewer's hand-made circuit data, read through FastF1: third-party, not official FIA data, and not derived by SAIF1.";
+/** Anything that must never appear in the reader-facing attribution: a figure in metres or a
+ *  snake_case / developer token. The source string is server-supplied, so it is checked. */
+const NOT_FOR_READERS = /\d+(\.\d+)? ?m\b|_|residual|lap_fraction|segment/i;
+
+/**
+ * The attribution sentence. `source` is the server's own phrase (e.g. "MultiViewer
+ * (api.multiviewer.app), read through FastF1's mvapi"), so the provenance identity is not
+ * duplicated here. Null when there is no usable source: the caller then draws no markers.
+ */
+export function attributionFor(source: string | undefined | null): string | null {
+  const name = source?.trim();
+  if (!name || NOT_FOR_READERS.test(name)) return null;
+  return `Corner numbers are hand-made circuit data from ${name}: third-party, not official FIA data, and not derived by SAIF1.`;
+}
 
 export type CornerMarker = {
   /** Stable key. The server order is track order; markers are neither sorted nor deduplicated. */
@@ -67,6 +81,10 @@ export function cornerDrawSpec(payload: TrackMapPayload): CornerSpec {
     return { kind: "none" };
   }
 
+  // Provenance first: no attribution, no markers.
+  const attribution = attributionFor(c.source);
+  if (attribution === null) return { kind: "none" };
+
   // A corner with no usable residual is a corner we cannot vouch for the placement of: it is
   // not drawn and not listed (the server omits over-ceiling corners; this guards a null).
   const usable = (c.items ?? []).filter(
@@ -93,6 +111,6 @@ export function cornerDrawSpec(payload: TrackMapPayload): CornerSpec {
   return {
     kind: "markers",
     markers,
-    attribution: CORNER_ATTRIBUTION,
+    attribution,
   };
 }
