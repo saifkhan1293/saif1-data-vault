@@ -1,5 +1,6 @@
 import { CloudOff } from "lucide-react";
-import type { SessionWeather, WeatherRange } from "@/lib/types";
+import { tyreContradiction, weatherMeaning } from "@/lib/weather-spec";
+import type { SessionConditions, SessionWeather, WeatherRange } from "@/lib/types";
 
 /**
  * Session conditions as persistent context on the race page (every section except Data
@@ -18,13 +19,6 @@ import type { SessionWeather, WeatherRange } from "@/lib/types";
  * recorded", never as dry and never as blank.
  */
 const LABEL = { dry: "Dry", mixed: "Mixed", wet: "Wet" } as const;
-const MEANING = {
-  dry: "No sustained rain was recorded from 30 minutes before the start to the finish.",
-  mixed:
-    "Sustained rain was recorded, but over less than half of the race itself: the track changed state, so laps were not all run in the same conditions.",
-  wet: "Rain was recorded for at least half of the race.",
-} as const;
-
 /**
  * Two-tone weather glyphs (outlines from the lucide sun / cloud-sun / cloud-rain icons,
  * split so each part can take its own colour): the sun is warm, the cloud is a cool
@@ -99,7 +93,13 @@ function Reading({
   );
 }
 
-export function SessionWeatherReadout({ weather }: { weather: SessionWeather | undefined }) {
+export function SessionWeatherReadout({
+  weather,
+  conditions,
+}: {
+  weather: SessionWeather | undefined;
+  conditions?: SessionConditions | undefined;
+}) {
   const known =
     weather && weather.available && weather.classification !== "unknown"
       ? weather.classification
@@ -117,6 +117,7 @@ export function SessionWeatherReadout({ weather }: { weather: SessionWeather | u
     );
   }
 
+  const contradiction = tyreContradiction(conditions);
   const leadIn = weather.window?.lead_in_s;
   const scope =
     weather.stats_window === "race_window_with_lead_in"
@@ -128,7 +129,7 @@ export function SessionWeatherReadout({ weather }: { weather: SessionWeather | u
         : null;
   return (
     <div className="wx" role="note" data-state={known}>
-      <span className="wx-state" title={MEANING[known]}>
+      <span className="wx-state" title={weatherMeaning(weather, conditions?.wet_race_coverage_threshold) ?? undefined}>
         <WeatherGlyph state={known} />
         {LABEL[known]}
       </span>
@@ -136,6 +137,8 @@ export function SessionWeatherReadout({ weather }: { weather: SessionWeather | u
       <Reading kind="track" label="Track" value={range(weather.track_temp_c)} unit="°C" />
       <Reading kind="humidity" label="Humidity" value={range(weather.humidity_pct)} unit="%" />
       {scope && <p className="wx-note">{scope}</p>}
+      {/* Visible, not a hover: it contradicts the verdict word beside it. */}
+      {contradiction && <p className="wx-contradiction">{contradiction}</p>}
     </div>
   );
 }

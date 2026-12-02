@@ -1,0 +1,92 @@
+{
+  "session": {
+    "year": 2026,
+    "event_name": "São Paulo Grand Prix",
+    "round_number": 20,
+    "session_type": "R",
+    "location": "São Paulo",
+    "country": "Brazil",
+    "event_date": "2026-11-08",
+    "session_date": "2026-11-08T17:00:00"
+  },
+  "weather": {
+    "available": true,
+    "unavailable_reason": null,
+    "classification": "dry",
+    "rule": "rain_episodes_v1",
+    "window": {
+      "start_s": 3224.576,
+      "finish_s": 8948.339,
+      "source": "session_status",
+      "lead_in_s": 1800
+    },
+    "rain": {
+      "flagged_samples": 7,
+      "samples": 160,
+      "unknown_samples": 0,
+      "episodes": 1,
+      "relevant_episodes": [],
+      "race_window_coverage": 0,
+      "seconds_between_last_relevant_rain_and_start": null
+    },
+    "air_temp_c": {
+      "min": 15.6,
+      "max": 16.7,
+      "mean": 16.11
+    },
+    "track_temp_c": {
+      "min": 20.5,
+      "max": 35.5,
+      "mean": 25.49
+    },
+    "humidity_pct": {
+      "min": 82.4,
+      "max": 89.7,
+      "mean": 86.19
+    },
+    "stats_window": "race_window_with_lead_in",
+    "samples": {
+      "total": 160,
+      "used": 160,
+      "first_s": 55.4,
+      "last_s": 9596,
+      "rejected": {
+        "invalid_track_temp": 1
+      }
+    }
+  },
+  "conditions": {
+    "weather_available": true,
+    "weather_classification": "dry",
+    "weather_unavailable_reason": null,
+    "wet_tyre_stints": 41,
+    "wet_tyre_drivers": [
+      "ALB",
+      "ALO",
+      "ANT",
+      "BEA",
+      "BOR",
+      "CAM",
+      "COL",
+      "GAS",
+      "HAD",
+      "HAM",
+      "HUL",
+      "LAW",
+      "LEC",
+      "LIN",
+      "NOR",
+      "PER",
+      "PIA",
+      "RUS",
+      "SAI",
+      "STR",
+      "VER"
+    ],
+    "kind": "wet_tyres_in_dry_classification",
+    "sample_caveats": {
+      "representative_race_pace": null,
+      "green_flag_pace": null
+    }
+  }
+}
