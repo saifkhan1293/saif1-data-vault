@@ -291,6 +291,7 @@ export type SessionWeather = {
   unavailable_reason?: "no_weather_data" | "no_usable_samples" | null;
   unavailable_detail?: string;
   window?: { lead_in_s: number };
+  rain?: { race_window_coverage: number };
   air_temp_c?: WeatherRange | null;
   track_temp_c?: WeatherRange | null;
   humidity_pct?: WeatherRange | null;
@@ -326,9 +327,35 @@ export type SpeedTraps = {
   definitions?: Record<string, string>;
 };
 
+/** Median rests on few laps. A caveat, never a suppression. */
+export type FewUsableLapsCaveat = {
+  kind: "few_usable_laps";
+  threshold: number;
+  drivers: { driver: string; usable_laps: number }[];
+};
+
+/**
+ * `conditions` on the session response (docs/api_contract.md, "Session conditions"): computed
+ * at response time, machine values only, no sentence. Not stored in result files, so absent on
+ * file fixtures. `weather.classification` is never changed by it. NOTE: this is
+ * `sample_caveats` (PLURAL, keyed by pace policy); `/compare` pair policies carry
+ * `sample_caveat` (singular). Reading the wrong one is undefined forever, not an error.
+ */
+export type SessionConditions = {
+  weather_available: boolean;
+  weather_classification: "dry" | "wet" | "mixed" | "unknown";
+  weather_unavailable_reason: string | null;
+  wet_tyre_stints: number;
+  wet_tyre_drivers: string[];
+  kind: CompareConditionsKind | null;
+  sample_caveats?: Record<string, FewUsableLapsCaveat | null>;
+};
+
 export type SessionFile = {
   schema_version: string;
   weather: SessionWeather;
+  /** Spliced in by the session endpoint; absent from persisted result files. */
+  conditions?: SessionConditions;
   /** Absent on files older than schema 1.6. */
   speed_traps?: SpeedTraps;
   provenance: Provenance;

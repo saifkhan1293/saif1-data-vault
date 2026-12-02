@@ -146,7 +146,7 @@ function RacePage() {
       </section>
       <Tabs.Root value={tab} onValueChange={setTab} className="page-width mt-8">
         {/* Context for every section except Data quality, which is ingestion accounting. */}
-        {tab !== "quality" && <SessionWeatherReadout weather={session.weather} />}
+        {tab !== "quality" && <SessionWeatherReadout weather={session.weather} conditions={session.conditions} />}
         <Tabs.List className="tab-list" aria-label="Race analysis sections">
           {(
             [
