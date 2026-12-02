@@ -7,7 +7,7 @@ import type { SessionConditions, SessionWeather } from "@/lib/types";
  * rain share from `weather.rain.race_window_coverage`. Whether tyres contradict a dry verdict
  * is `conditions.kind`, mapped and never judged from the counts.
  */
-export function weatherMeaning(weather: SessionWeather): string | null {
+export function weatherMeaning(weather: SessionWeather, threshold?: number | null): string | null {
   if (!weather.available || weather.classification === "unknown") return null;
   if (weather.classification === "dry") {
     const lead = weather.window?.lead_in_s;
@@ -16,8 +16,20 @@ export function weatherMeaning(weather: SessionWeather): string | null {
       : `No sustained rain was recorded from ${Math.round(lead / 60)} minutes before the start to the finish.`;
   }
   const share = weather.rain?.race_window_coverage;
-  const covered =
-    share === undefined ? "" : ` The rain flag covered ${Math.round(share * 100)}% of the race.`;
+  let covered = "";
+  if (share !== undefined) {
+    const printed = Math.round(share * 100);
+    // The comparison explains why a race is mixed rather than wet. No default: a null or
+    // missing threshold says nothing. The stored coverage is rounded while the rule compares
+    // the unrounded value, so it is added only when the PRINTED figure really is below the
+    // printed threshold; never "50%, below the 50%".
+    const limit = typeof threshold === "number" ? Math.round(threshold * 100) : null;
+    const explain =
+      weather.classification === "mixed" && limit !== null && printed < limit
+        ? `, below the ${limit}% that would make it wet`
+        : "";
+    covered = ` The rain flag covered ${printed}% of the race${explain}.`;
+  }
   const confound =
     weather.classification === "mixed" ? " Laps were not all run in the same conditions." : "";
   return `Sustained rain was recorded.${covered}${confound}`;

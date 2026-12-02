@@ -129,7 +129,7 @@ export function SessionWeatherReadout({
         : null;
   return (
     <div className="wx" role="note" data-state={known}>
-      <span className="wx-state" title={weatherMeaning(weather) ?? undefined}>
+      <span className="wx-state" title={weatherMeaning(weather, conditions?.wet_race_coverage_threshold) ?? undefined}>
         <WeatherGlyph state={known} />
         {LABEL[known]}
       </span>

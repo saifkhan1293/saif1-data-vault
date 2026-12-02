@@ -348,6 +348,10 @@ export type SessionConditions = {
   wet_tyre_stints: number;
   wet_tyre_drivers: string[];
   kind: CompareConditionsKind | null;
+  /** The rule's wet coverage threshold (0-1), computed at response time. Null unless it can
+   *  honestly explain this file's stored verdict: then say nothing about a threshold, and
+   *  never default it. Explains mixed versus wet only, never dry. */
+  wet_race_coverage_threshold?: number | null;
   sample_caveats?: Record<string, FewUsableLapsCaveat | null>;
 };
 

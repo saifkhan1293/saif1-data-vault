@@ -65,3 +65,44 @@ describe("weatherMeaning carries no threshold of its own", () => {
     }
   });
 });
+
+describe("the wet threshold explains mixed versus wet, and nothing else", () => {
+  const mixed = (share: number): SessionWeather => ({
+    ...weather,
+    classification: "mixed",
+    rain: { race_window_coverage: share },
+  });
+  it("mixed, threshold present, figures differ: coverage plus the comparison", () => {
+    expect(weatherMeaning(mixed(0.11), 0.5)).toContain(
+      "The rain flag covered 11% of the race, below the 50% that would make it wet.",
+    );
+    expect(weatherMeaning(mixed(0.11), 0.4)).toContain("below the 40%");
+  });
+  it("a null or missing threshold says nothing: there is no default", () => {
+    for (const t of [null, undefined]) {
+      expect(weatherMeaning(mixed(0.11), t)).toContain("covered 11% of the race.");
+      expect(weatherMeaning(mixed(0.11), t)).not.toMatch(/below|50%|would make/);
+    }
+  });
+  it("equal printed figures drop the comparison, whatever the unrounded value was", () => {
+    for (const share of [0.5, 0.4996, 0.495]) {
+      const line = weatherMeaning(mixed(share), 0.5);
+      expect(line, String(share)).toContain("covered 50% of the race.");
+      expect(line, String(share)).not.toMatch(/below/);
+    }
+    // never a printed figure at or above the threshold called "below" it
+    expect(weatherMeaning(mixed(0.6), 0.5)).not.toMatch(/below/);
+  });
+  it("wet gets coverage alone", () => {
+    const wet: SessionWeather = { ...weather, classification: "wet", rain: { race_window_coverage: 0.504 } };
+    expect(weatherMeaning(wet, 0.5)).toContain("covered 50% of the race.");
+    expect(weatherMeaning(wet, 0.5)).not.toMatch(/below|would make/);
+  });
+  it("never appears in a dry explanation, whatever the payload carries", () => {
+    for (const share of [0, 0.2]) {
+      const dry: SessionWeather = { ...weather, rain: { race_window_coverage: share } };
+      expect(weatherMeaning(dry, 0.5)).not.toMatch(/below|50%|would make|covered/);
+    }
+    expect(weatherMeaning(weather, 0.5)).toBe(weatherMeaning(weather));
+  });
+});
