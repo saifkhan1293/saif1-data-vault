@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import * as Tabs from "@radix-ui/react-tabs";
 import { ArrowDown, ArrowRight, ArrowUp } from "lucide-react";
+import { fewLaps } from "@/lib/sample-caveat-spec";
 import { CompoundName } from "@/components/saif1/compare/compound-name";
 import { Bar, BarChart, CartesianGrid, Cell, LabelList, ResponsiveContainer, XAxis, YAxis } from "recharts";
 import { motion } from "motion/react";
@@ -43,9 +44,29 @@ export const Route = createFileRoute("/sessions/$year/$round/$sessionType/")({
 
 // A dot, not a bar: lap times cluster far from zero, and a bar's length would
 // claim a zero baseline. The dot sits at the value; the axis is fitted to the data.
-function PaceDot(props: { x?: number; y?: number; width?: number; height?: number; fill?: string }) {
-  const { x = 0, y = 0, width = 0, height = 0, fill } = props;
-  return <circle cx={x + width} cy={y + height / 2} r={5.5} fill={fill} />;
+// A hollow ring marks a median the backend flagged as resting on few laps (said in words
+// above the chart): still plotted where it is, never hidden.
+function PaceDot(props: {
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+  fill?: string;
+  payload?: { driver: string };
+  few?: Record<string, number> | undefined;
+}) {
+  const { x = 0, y = 0, width = 0, height = 0, fill, payload, few } = props;
+  const weak = payload !== undefined && few !== undefined && payload.driver in few;
+  return (
+    <circle
+      cx={x + width}
+      cy={y + height / 2}
+      r={weak ? 4.5 : 5.5}
+      fill={weak ? "var(--background)" : fill}
+      stroke={weak ? fill : "none"}
+      strokeWidth={weak ? 2 : 0}
+    />
+  );
 }
 
 function RacePage() {
@@ -88,6 +109,11 @@ function RacePage() {
     return a.median_lap_time_s - b.median_lap_time_s;
   });
   const chartablePace = sortedPace.filter((p) => p.median_lap_time_s !== null);
+  // The backend's few-laps caveat for the policy this tab shows. `sample_caveats` (plural).
+  const weak = fewLaps(
+    session.conditions?.sample_caveats?.["representative_race_pace"],
+    chartablePace.map((p) => p.driver),
+  );
   // Row rhythm is constant: height follows the number of bars (rows + gap),
   // plus room for the x axis and its unit label.
   const PACE_ROW_PX = 30;
@@ -238,6 +264,11 @@ function RacePage() {
             title="Representative race pace"
             description="Median lap time from laps retained by the representative-pace policy."
           />
+          {weak && (
+            <p className="few-laps" role="note">
+              {weak.line} Hollow dots and the lap count beside a time mark them.
+            </p>
+          )}
           <div className="grid gap-5 lg:grid-cols-[1.5fr_.8fr]">
             <div className="panel p-5" style={{ height: paceChartHeight }}>
               <ResponsiveContainer width="100%" height="100%">
@@ -276,7 +307,7 @@ function RacePage() {
                   <Bar
                     dataKey="median_lap_time_s"
                     fill="var(--chart-neutral)"
-                    shape={PaceDot}
+                    shape={<PaceDot few={weak?.lapsByDriver} />}
                     isAnimationActive={!reduced}
                     animationDuration={320}
                   >
@@ -310,13 +341,20 @@ function RacePage() {
                 return (
                   <div key={p.driver} className="pace-row">
                     <b>{p.driver}</b>
-                    {cite ? (
-                      <CitationValue label={`${p.driver} median race pace`} citation={cite}>
-                        {formatLapTime(p.median_lap_time_s)}
-                      </CitationValue>
-                    ) : (
-                      <span>{formatLapTime(p.median_lap_time_s)}</span>
-                    )}
+                    <span className="pace-median">
+                      {cite ? (
+                        <CitationValue label={`${p.driver} median race pace`} citation={cite}>
+                          {formatLapTime(p.median_lap_time_s)}
+                        </CitationValue>
+                      ) : (
+                        <span>{formatLapTime(p.median_lap_time_s)}</span>
+                      )}
+                      {weak && p.driver in weak.lapsByDriver && (
+                        <small className="few-laps-count">
+                          {weak.lapsByDriver[p.driver]} laps
+                        </small>
+                      )}
+                    </span>
                     <span
                       className={
                         kind === "fastest"

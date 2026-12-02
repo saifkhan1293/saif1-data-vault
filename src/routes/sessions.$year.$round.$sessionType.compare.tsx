@@ -1,3 +1,4 @@
+import { fewLaps, mergeCaveats } from "@/lib/sample-caveat-spec";
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AlertTriangle, ArrowLeft, Plus, X } from "lucide-react";
@@ -504,6 +505,11 @@ function RankingSection({
             </li>
           ))}
         </ol>
+        {/* The ordering rests on the same medians: show each pair's caveat under it too. */}
+        <FewLapsNote
+          caveat={mergeCaveats(pairs.map((pair) => pair.policies[policy]?.sample_caveat))}
+          published={ranking.by_median}
+        />
         {ranking.not_ranked.length > 0 && (
           <div className="cmp-absent mt-4">
             <strong>Not ranked: {ranking.not_ranked.join(", ")}</strong>
@@ -608,8 +614,24 @@ function PolicyBlock({
       ) : (
         <p className="mt-4 text-sm text-muted-foreground">No difference was reported.</p>
       )}
+      <FewLapsNote caveat={policy.sample_caveat} published={[a.driver, b.driver]} />
     </div>
   );
+}
+
+function FewLapsNote({
+  caveat,
+  published,
+}: {
+  caveat: ComparePolicy["sample_caveat"];
+  published: string[];
+}) {
+  const weak = fewLaps(caveat, published);
+  return weak ? (
+    <p className="few-laps mt-3" role="note">
+      {weak.line}
+    </p>
+  ) : null;
 }
 
 function SideBySide({ drivers, primary }: { drivers: CompareDriver[]; primary: string }) {

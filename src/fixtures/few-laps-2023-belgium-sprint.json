@@ -1,0 +1,257 @@
+{
+  "session": {
+    "year": 2023,
+    "event_name": "Belgian Grand Prix",
+    "round_number": 12,
+    "session_type": "S",
+    "location": "Spa-Francorchamps",
+    "country": "Belgium",
+    "event_date": "2023-07-30",
+    "session_date": "2023-07-29T15:05:00"
+  },
+  "conditions": {
+    "weather_available": true,
+    "weather_classification": "mixed",
+    "weather_unavailable_reason": null,
+    "wet_tyre_stints": 30,
+    "wet_tyre_drivers": [
+      "ALB",
+      "ALO",
+      "BOT",
+      "GAS",
+      "HAM",
+      "HUL",
+      "LEC",
+      "MAG",
+      "NOR",
+      "OCO",
+      "PER",
+      "PIA",
+      "RIC",
+      "RUS",
+      "SAI",
+      "SAR",
+      "STR",
+      "TSU",
+      "VER",
+      "ZHO"
+    ],
+    "kind": "track_changed_state",
+    "sample_caveats": {
+      "representative_race_pace": {
+        "kind": "few_usable_laps",
+        "threshold": 10,
+        "drivers": [
+          {
+            "driver": "VER",
+            "usable_laps": 6
+          },
+          {
+            "driver": "PIA",
+            "usable_laps": 7
+          },
+          {
+            "driver": "GAS",
+            "usable_laps": 7
+          },
+          {
+            "driver": "SAI",
+            "usable_laps": 7
+          },
+          {
+            "driver": "LEC",
+            "usable_laps": 6
+          },
+          {
+            "driver": "NOR",
+            "usable_laps": 6
+          },
+          {
+            "driver": "HAM",
+            "usable_laps": 7
+          },
+          {
+            "driver": "RUS",
+            "usable_laps": 6
+          },
+          {
+            "driver": "OCO",
+            "usable_laps": 6
+          },
+          {
+            "driver": "RIC",
+            "usable_laps": 7
+          },
+          {
+            "driver": "STR",
+            "usable_laps": 7
+          },
+          {
+            "driver": "ALB",
+            "usable_laps": 7
+          },
+          {
+            "driver": "BOT",
+            "usable_laps": 7
+          },
+          {
+            "driver": "MAG",
+            "usable_laps": 6
+          },
+          {
+            "driver": "ZHO",
+            "usable_laps": 6
+          },
+          {
+            "driver": "SAR",
+            "usable_laps": 6
+          },
+          {
+            "driver": "HUL",
+            "usable_laps": 7
+          },
+          {
+            "driver": "TSU",
+            "usable_laps": 6
+          },
+          {
+            "driver": "PER",
+            "usable_laps": 3
+          }
+        ]
+      },
+      "green_flag_pace": {
+        "kind": "few_usable_laps",
+        "threshold": 10,
+        "drivers": [
+          {
+            "driver": "VER",
+            "usable_laps": 4
+          },
+          {
+            "driver": "PIA",
+            "usable_laps": 5
+          },
+          {
+            "driver": "GAS",
+            "usable_laps": 5
+          },
+          {
+            "driver": "SAI",
+            "usable_laps": 5
+          },
+          {
+            "driver": "LEC",
+            "usable_laps": 3
+          },
+          {
+            "driver": "NOR",
+            "usable_laps": 3
+          },
+          {
+            "driver": "HAM",
+            "usable_laps": 5
+          },
+          {
+            "driver": "RUS",
+            "usable_laps": 3
+          },
+          {
+            "driver": "OCO",
+            "usable_laps": 3
+          },
+          {
+            "driver": "RIC",
+            "usable_laps": 4
+          },
+          {
+            "driver": "STR",
+            "usable_laps": 4
+          },
+          {
+            "driver": "ALB",
+            "usable_laps": 4
+          },
+          {
+            "driver": "BOT",
+            "usable_laps": 4
+          },
+          {
+            "driver": "MAG",
+            "usable_laps": 3
+          },
+          {
+            "driver": "ZHO",
+            "usable_laps": 3
+          },
+          {
+            "driver": "SAR",
+            "usable_laps": 3
+          },
+          {
+            "driver": "HUL",
+            "usable_laps": 4
+          },
+          {
+            "driver": "TSU",
+            "usable_laps": 4
+          },
+          {
+            "driver": "PER",
+            "usable_laps": 1
+          }
+        ]
+      }
+    }
+  },
+  "published_medians": [
+    "VER",
+    "PIA",
+    "GAS",
+    "SAI",
+    "LEC",
+    "NOR",
+    "HAM",
+    "RUS",
+    "OCO",
+    "RIC",
+    "STR",
+    "ALB",
+    "BOT",
+    "MAG",
+    "ZHO",
+    "SAR",
+    "HUL",
+    "TSU",
+    "PER"
+  ],
+  "compare_pair_policy": {
+    "policy": "representative_race_pace",
+    "median_difference_s": -0.5925,
+    "mean_difference_s": -0.9597,
+    "faster_by_median": "VER",
+    "faster_by_mean": "VER",
+    "margin_by_median_s": 0.5925,
+    "median_and_mean_agree": true,
+    "usable_laps": {
+      "VER": 6,
+      "PIA": 7
+    },
+    "not_computable": null,
+    "sample_caveat": {
+      "kind": "few_usable_laps",
+      "threshold": 10,
+      "drivers": [
+        {
+          "driver": "VER",
+          "usable_laps": 6
+        },
+        {
+          "driver": "PIA",
+          "usable_laps": 7
+        }
+      ]
+    }
+  },
+  "few_usable_laps_threshold": 10
+}

@@ -515,6 +515,8 @@ export type ComparePolicy = {
   /** Keyed by driver code, e.g. { VER: 51, PER: 52 }. */
   usable_laps: Record<string, number>;
   not_computable: CompareNotComputable | null;
+  /** SINGULAR here (this pair, this policy). The session endpoint has `sample_caveats`. */
+  sample_caveat?: FewUsableLapsCaveat | null;
 };
 
 export type CompareDriverPace = {
