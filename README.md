@@ -218,3 +218,17 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+## License
+
+The source code is MIT licensed. Two things in this repository are not.
+
+`LICENSE` carries the MIT terms followed by an explicit scope section.
+`src/data/circuit-outlines.ts` is excluded because its licence is genuinely
+unknown — the repository the path data came from is no longer reachable, our
+records said CC BY 4.0, the only surviving mirror says MIT, and neither can be
+confirmed (`docs/circuit-outline-provenance.md` has the evidence; the footer
+attributes the author and names no licence). `src/fixtures/` is excluded because
+those payloads contain real F1 session data derived through FastF1, including
+third-party MultiViewer corner numbers. Dependencies keep their own licences;
+the flags are `flag-icons` (MIT) per `docs/flag-provenance.md`.

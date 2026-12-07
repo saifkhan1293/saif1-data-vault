@@ -1,0 +1,50 @@
+MIT License
+
+Copyright (c) 2026 Saif Khan
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+associated documentation files (the "Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the
+following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial
+portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT
+LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO
+EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
+USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+
+-----------------------------------------------------------------------------
+SCOPE: WHAT THE LICENCE ABOVE DOES AND DOES NOT COVER
+-----------------------------------------------------------------------------
+
+The MIT licence above covers the SOURCE CODE of this project - everything in
+this repository EXCEPT the two items below.
+
+It does NOT cover:
+
+1. `src/data/circuit-outlines.ts` - SVG path data for the circuit outlines, by
+   ROY Jules (https://github.com/julesr0y). Its licence is genuinely unknown:
+   the repository it came from is no longer reachable, our records said CC BY
+   4.0, and the only surviving mirror states MIT. Neither claim can be
+   confirmed, so no claim is made here and no permission over this data is
+   granted by the terms above. The evidence is recorded in
+   `docs/circuit-outline-provenance.md`, and the site footer attributes the
+   author without naming a licence.
+
+2. `src/fixtures/` - sample API payloads used by the tests. They contain real
+   Formula 1 session data derived from F1 timing data obtained through FastF1,
+   and the track-map fixtures contain third-party MultiViewer corner numbers.
+   These are not the copyright holder's to license.
+
+Third-party code installed as dependencies is covered by its own licences, not
+by this file. The country flags are the npm package `flag-icons` (MIT,
+Copyright (c) 2013 Panayiotis Lipiridis); see `docs/flag-provenance.md`.
+
+Nothing here claims any right in Formula 1 data, marks or names. This project
+is not affiliated with, endorsed by, or connected to Formula 1, the FIA,
+Liberty Media, or any F1 team.
