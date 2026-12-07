@@ -1,21 +1,21 @@
 # Routes
 
-TanStack Start uses **file-based routing**. Every `.tsx` file in this directory
-defines a route. Do **not** create `src/pages/`, `src/routes/_app/index.tsx`, or
-`app/layout.tsx` — those are Next.js / Remix conventions. The only root layout
-is `src/routes/__root.tsx`.
+This app uses **TanStack Router** with file-based routing (the `tanstackRouter`
+plugin in `vite.config.ts`). Every `.tsx` file in this directory defines a route.
+The only root layout is `src/routes/__root.tsx`.
 
-## Conventions
+## Routes in this app
 
-| File                     | URL                                                     |
-| ------------------------ | ------------------------------------------------------- |
-| `index.tsx`              | `/`                                                     |
-| `about.tsx`              | `/about`                                                |
-| `users/index.tsx`        | `/users`                                                |
-| `users/$id.tsx`          | `/users/:id` (dynamic — bare `$`, no curly braces)      |
-| `posts/{-$category}.tsx` | `/posts/:category?` (optional segment)                  |
-| `files/$.tsx`            | `/files/*` (splat — read via `_splat` param, never `*`) |
-| `_layout.tsx`            | layout route (renders children via `<Outlet />`)        |
-| `__root.tsx`             | app shell — wraps every page; preserve `<Outlet />`     |
+| File                                                | URL                                                  |
+| --------------------------------------------------- | ---------------------------------------------------- |
+| `index.tsx`                                         | `/`                                                  |
+| `ask.tsx`                                           | `/ask` (static layout preview)                       |
+| `sessions.$year.$round.$sessionType.tsx`            | `/sessions/:year/:round/:sessionType` (layout)       |
+| `sessions.$year.$round.$sessionType.index.tsx`      | the session page                                     |
+| `sessions.$year.$round.$sessionType.compare.tsx`    | `.../compare`                                        |
+| `sessions.$year.$round.$sessionType.driver.$code.tsx` | `.../driver/:code`                                 |
+| `__root.tsx`                                        | app shell, wraps every page                          |
 
-`routeTree.gen.ts` is auto-generated. Don't edit it by hand.
+A bare `$` marks a dynamic segment, and `.` in a file name is a `/` in the URL.
+
+`routeTree.gen.ts` (in `src/`) is auto-generated. Don't edit it by hand.

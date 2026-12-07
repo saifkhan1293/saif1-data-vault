@@ -2,10 +2,15 @@
 """Local stub of the SAIF1 read API, for frontend dev without the real
 backend running.
 
-Serves every real persisted session found under src/fixtures/*.json
-(loaded by content, not filename) through the exact four contract routes,
-so pages can be checked against real data shapes, real edge cases, and the
-real error format.
+Serves every file found under src/fixtures/*.json
+(loaded by content, not filename) through four contract routes only:
+/health, /seasons, /seasons/{year}/sessions and /sessions/{year}/{round}/{type}.
+It does not serve compare, track-map, standings, classification or
+ingest-status, so those pages need the real backend.
+
+KNOWN BROKEN: it loads every *.json under src/fixtures/, and the track-map and
+conditions captures there have no "session" key, so it currently exits with a
+TypeError at startup. Fixing it is a code change, not done here.
 
 Run: python scripts/dev-api-stub.py (serves on 127.0.0.1:8000, matching
 .env's default VITE_API_URL). Not a substitute for the real backend --
