@@ -1,223 +1,55 @@
-# F1 Data Lens
+# SAIF1
 
-Build SAIF1 — a Formula 1 data analysis platform. Dark, sleek, broadcast-grade.
+SAIF1 is a Formula 1 race-data site: a season archive, a page per session (result, race pace, tyres, strategy, weather, data quality), a driver report, and a head-to-head compare page with a progression chart and a track map. This repository is its frontend, built with React, TanStack Router and Query, Tailwind v4 and recharts.
 
-WHAT IT IS
+Independent project. Not affiliated with Formula 1, the FIA or any team. It uses no F1 logos, wordmarks, team badges or driver images.
 
-SAIF1 analyses real F1 race data and shows the working behind every number.
+## The frontend does no analysis
 
-Independent project, not affiliated with Formula 1, the FIA or any team.
+Every number on the site is produced by a separate Python backend and served as JSON. This code fetches it and draws it. It does not average, rank, difference or otherwise derive a statistic, and it does not decide what a result means. Where a sentence is needed ("sustained rain was recorded", "these medians rest on few laps") the backend sends a machine-readable value and a small pure function here words it, without holding any threshold of its own. If the backend sends nothing, the page says nothing.
 
-Do NOT generate or use any F1 logos, wordmarks, team badges or driver images.
+The payloads are specified in [docs/api_contract.md](docs/api_contract.md), a checked-in copy of the backend's contract. A test fails if the gap definition shown in the UI drifts from that copy.
 
-CRITICAL CONSTRAINT
+## Two repositories
 
-The frontend does ZERO analysis. It only displays data from JSON files produced
+- **This repo** (`saif1-data-vault`): the frontend. It displays values.
+- **[saif1](https://github.com/saifkhan1293/saif1)**: the data, the analysis and the API. How each number is produced is documented there.
 
-by a separate Python backend. Never calculate, average, or derive a statistic in
+## Running it
 
-the frontend — display what the data gives you.
-
-Until the API exists, use mock JSON matching the schema below. Put all mock data
-
-in one clearly-named folder (e.g. src/mockData/) behind a single data-access
-
-module, so swapping to a real API means changing one file. Every mock value must
-
-be visibly labelled as sample data in the UI.
-
-DATA SHAPE (one file per race session)
-
-{
-
-  "session": { year, event_name, round_number, session_type, location, country },
-
-  "drivers": [ { driver:"VER", driver_number:"1", full_name:"Max Verstappen",
-
-                 team:"Red Bull Racing", grid_position:1, finish_position:1,
-
-                 status:"Finished" } ],
-
-  "race_pace": { "representative_race_pace": [ { driver, policy,
-
-                   median_lap_time_s, usable_laps } ], "green_flag_pace": [...] },
-
-  "stints": [ { driver, stint_number, compound:"MEDIUM", start_lap, end_lap,
-
-                stint_length, lap_times_s:[...] } ],
-
-  "tyre_degradation": [ { driver, stint_number, slope_s_per_lap, usable_laps } ],
-
-  "compound_performance": [ { compound, median_lap_time_s, usable_laps } ],
-
-  "pit_stops": [ { driver, in_lap, compound_before, compound_after,
-
-                   pit_lane_time_s } ],
-
-  "position_changes": [ { driver, start_position, finish_position } ],
-
-  "lap_exclusions": [ { driver, laps_recorded, policies: { all_usable_laps: {
-
-      retained_laps, excluded_laps, excluded_by_reason: { deleted, pit_in,
-
-      pit_out, inaccurate, red_flag, safety_car, virtual_safety_car,
-
-      yellow_flag } } } } ],
-
-  "track_conditions": [ { condition:"safety_car", start_lap, end_lap } ]
-
-}
-
-SCREENS FOR V1
-
-1. Home — hero with the SAIF1 name, one-line pitch, a season selector, and a grid
-
-   of race cards (round number, event name, country, date, winner). Cards reveal
-
-   on scroll with a subtle stagger.
-
-2. Race page — the main screen. Tabs or sections for:
-
-   - Result: finishing order, grid vs finish with gain/loss indicators
-
-   - Race pace: drivers ranked by median lap time, bar chart, gaps to fastest
-
-   - Tyres: stint timeline per driver as horizontal compound-coloured bars
-
-     (SOFT red, MEDIUM yellow, HARD white, INTERMEDIATE green, WET blue)
-
-   - Strategy: pit stops on a lap timeline, with safety car and VSC periods
-
-     shaded across it
-
-   - Data quality: per-driver laps used vs excluded, broken down by reason
-
-3. Driver page — one driver in one race: pace, stints, degradation, pit stops,
-
-   and which of their laps were excluded and why.
-
-4. Ask SAIF1 — the question interface, UI ONLY for now, backend not built.
-
-   A text input, example questions as clickable chips, and a staged "thinking"
-
-   animation showing steps like "reading race data → checking pit stops →
-
-   verifying numbers". Show one clearly-labelled EXAMPLE answer demonstrating the
-
-   answer layout. Mark it unmistakably as a mock-up, not a real answer.
-
-THE SIGNATURE FEATURE — CITATION CHIPS
-
-Every displayed number is inspectable. Clicking one opens a small panel showing
-
-where it came from: how many laps were used, how many excluded, and the reason
-
-breakdown. Build this as one reusable component used everywhere a number appears.
-
-This is the product's whole point — make it feel good to use.
-
-DESIGN SYSTEM
-
-Colour (dark only, no light mode):
-
-  background   #0B0B0D
-
-  surface      #141417
-
-  elevated     #1C1C21
-
-  border       #2A2A30
-
-  text primary #F5F5F7
-
-  text muted   #A1A1AA
-
-  accent red   #E10600
-
-  accent glow  #FF1E00 (glows, hovers, active states only)
-
-  positive     #00D67A     negative #FF4D4D
-
-Use red sparingly — for the single most important element per screen, active
-
-states, and key deltas. Data visualisations use team colours or neutral greys,
-
-never red on red.
-
-Typography:
-
-  UI: Inter or Geist
-
-  All numbers, lap times and tables: a monospace face (JetBrains Mono) with
-
-  font-variant-numeric: tabular-nums. Non-negotiable — timing columns must align.
-
-  Large display numbers: tight tracking, heavy weight.
-
-Feel:
-
-  Generous spacing, thin 1px borders, subtle inner glow on elevated cards.
-
-  Sharp corners or small radii (4–6px), not pill shapes — this is a technical
-
-  instrument, not a consumer app.
-
-  A faint diagonal or carbon-weave texture on hero sections only, very low
-
-  opacity.
-
-ANIMATION (Framer Motion)
-
-- Page transitions: fast fade + 8px rise, ~200ms
-
-- Card grids: staggered reveal on scroll, 40ms apart
-
-- Charts: draw in on mount, bars growing from zero
-
-- Big numbers: count up to their value
-
-- Position-change chart: animated line draw across laps
-
-- Hover: subtle lift and red glow on the border
-
-- Keep everything under 400ms. It should feel quick, not showy.
-
-- Respect prefers-reduced-motion: disable all of it when set.
-
-TECH
-
-React + TypeScript + Tailwind + Framer Motion. Recharts or visx for charts.
-
-Fully responsive — the tyre stint timeline and pit timeline must scroll
-
-horizontally inside their own container on mobile, never breaking the page.
-
-Accessible: keyboard navigable, visible focus rings, AA contrast on all text.
-
-Start with the design system and the Race page. Get those right before building
-
-the rest.
-
-This project was built with [Lovable](https://lovable.dev).
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/abcf4297-a90c-471e-9e5e-e44b09a50639).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+You need Node.js and a running SAIF1 API.
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
 npm i
+cp .env.example .env     # VITE_API_URL, default http://127.0.0.1:8000
 npm run dev
 ```
+
+Open `http://localhost:5173`. Vite binds IPv6 only here, so `http://127.0.0.1:5173` is refused. Use `localhost`.
+
+Start the API from the `saif1` repo (`uvicorn saif1.api.app:app`). Without `VITE_API_URL` the app shows an error rather than sample data. There is no offline mode: `scripts/dev-api-stub.py` is an older stub that currently fails at startup against the fixtures (known, not fixed).
+
+The home page 3D car needs `public/models/car.glb`, which is not in this repository because the source model's licence forbids redistribution (see `scripts/car/README.md`). Without it the stage keeps showing a "LOADING MODEL" label and the rest of the page works.
+
+Other scripts: `npm run build` (type-check and build), `npm run lint`, `npm run format`.
+
+## Tests
+
+```sh
+npx vitest run
+```
+
+Currently 9 files and 99 tests. They are pure-function tests: the specs that decide what is drawn or worded (corners, weather, few-laps caveats, track map, gap definition, formatting, fixtures). No component is rendered in a test, and there is no CI in this repository, so nothing runs these automatically.
+
+`src/fixtures/` holds captures of real API responses plus a few synthetic variants, each labelled as such in its test.
+
+## Provenance and limits
+
+- Circuit outlines are by ROY Jules; their licence cannot be verified. Evidence is in [docs/circuit-outline-provenance.md](docs/circuit-outline-provenance.md).
+- Flags come from `flag-icons`. See [docs/flag-provenance.md](docs/flag-provenance.md).
+- Corner numbers shown on the track map are third-party hand-made circuit data (MultiViewer), passed through by the backend, not official FIA data and not derived by SAIF1.
+- Team and compound colours: [docs/compare-series-colours.md](docs/compare-series-colours.md).
+- "Ask SAIF1" is a static layout preview. Nothing answers a question.
 
 ## License
 
@@ -232,3 +64,7 @@ attributes the author and names no licence). `src/fixtures/` is excluded because
 those payloads contain real F1 session data derived through FastF1, including
 third-party MultiViewer corner numbers. Dependencies keep their own licences;
 the flags are `flag-icons` (MIT) per `docs/flag-provenance.md`.
+
+## Origin
+
+The first version of this frontend was scaffolded with [Lovable](https://lovable.dev) from a written prompt. It has since been reworked around the real API and the specs and tests described above.
