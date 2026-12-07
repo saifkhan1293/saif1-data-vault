@@ -73,6 +73,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </a>{" "}
               (MIT).
             </p>
+            <p>
+              3D car model by{" "}
+              <a href="https://instagram.com/peterkissdesign" target="_blank" rel="noreferrer">
+                Peter Kiss
+              </a>
+              .
+            </p>
           </div>
         </div>
       </footer>
