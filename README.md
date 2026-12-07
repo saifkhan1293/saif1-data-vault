@@ -27,7 +27,7 @@ npm run dev
 
 Open `http://localhost:5173`. Vite binds IPv6 only here, so `http://127.0.0.1:5173` is refused. Use `localhost`.
 
-Start the API from the `saif1` repo (`uvicorn saif1.api.app:app`). Without `VITE_API_URL` the app shows an error rather than sample data. For a quick look without the backend, `python scripts/dev-api-stub.py` serves only the sessions saved under `src/fixtures/`; it is not a substitute for the real API.
+Start the API from the `saif1` repo (`uvicorn saif1.api.app:app`). Without `VITE_API_URL` the app shows an error rather than sample data. There is no offline mode: `scripts/dev-api-stub.py` is an older stub that currently fails at startup against the fixtures (known, not fixed).
 
 The home page 3D car needs `public/models/car.glb`, which is not in this repository because the source model's licence forbids redistribution (see `scripts/car/README.md`). Without it the stage keeps showing a "LOADING MODEL" label and the rest of the page works.
 
