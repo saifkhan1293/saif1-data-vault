@@ -37,7 +37,11 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
-const marquee = ["DETERMINISTIC ANALYSIS", "EVERY NUMBER TRACEABLE", "107 SESSIONS ANALYSED"];
+// No session count here. This page fetches one season, so a total across all of
+// them is a number the client does not have and must not assert -- the same rule
+// the rest of the UI follows: if the backend does not send it, the page does not
+// say it. A hardcoded 107 sat here while the corpus grew to 116.
+const marquee = ["DETERMINISTIC ANALYSIS", "EVERY NUMBER TRACEABLE"];
 
 function Home() {
   const reduced = useReducedMotion();
