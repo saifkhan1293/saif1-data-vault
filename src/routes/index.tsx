@@ -13,6 +13,7 @@ import {
   TelemetryBackdrop,
 } from "@/components/saif1/home-motion";
 import { LoadingState, ErrorState } from "@/components/saif1/query-states";
+import { CarBoundary } from "@/components/saif1/car/car-boundary";
 import { CarStage } from "@/components/saif1/car/CarStage";
 
 export const Route = createFileRoute("/")({
@@ -79,7 +80,9 @@ function Home() {
         </div>
       </section>
       <Marquee items={marquee} />
-      <CarStage />
+      <CarBoundary>
+        <CarStage />
+      </CarBoundary>
       <section className="page-width archive-section py-14">
         <aside className="archive-index">
           <p>01 · RACES</p>
