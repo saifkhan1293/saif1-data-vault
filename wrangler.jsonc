@@ -1,0 +1,20 @@
+{
+  // Cloudflare Workers static-asset hosting for the built site.
+  //
+  // Cloudflare has folded Pages into Workers, and this account no longer offers
+  // a Pages project at all, so the build is published with `npx wrangler deploy`
+  // and the settings it needs live here rather than in the dashboard.
+  //
+  // not_found_handling serves index.html for any path with no file behind it.
+  // The app routes on the client with TanStack Router and browser history, so
+  // /sessions/2026/23/R exists only once the bundle is running: without this a
+  // visitor opening a session link directly, or reloading below the root, gets
+  // a 404. public/_redirects says the same thing and is kept for any host that
+  // reads it instead.
+  "name": "saif1-data-vault",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}
