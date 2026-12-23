@@ -9,8 +9,12 @@
   // The app routes on the client with TanStack Router and browser history, so
   // /sessions/2026/23/R exists only once the bundle is running: without this a
   // visitor opening a session link directly, or reloading below the root, gets
-  // a 404. public/_redirects says the same thing and is kept for any host that
-  // reads it instead.
+  // a 404.
+  //
+  // Do not also add a public/_redirects with `/* /index.html 200`. Workers
+  // rejects that rule outright -- "Infinite loop detected", API code 100324 --
+  // because the fallback below already covers it, and the deploy fails after
+  // every asset has uploaded. It is a Pages idiom, and this is not Pages.
   "name": "saif1-data-vault",
   "compatibility_date": "2026-12-01",
   "assets": {
