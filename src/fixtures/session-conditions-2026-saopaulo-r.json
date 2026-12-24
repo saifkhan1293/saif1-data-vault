@@ -83,7 +83,12 @@
       "STR",
       "VER"
     ],
+    "wet_tyre_lap_share": 0.3630662020905923,
+    "wet_tyre_laps": 521,
+    "session_laps": 1435,
+    "track_state": "mixed",
     "kind": "wet_tyres_in_dry_classification",
+    "wet_race_coverage_threshold": 0.5,
     "sample_caveats": {
       "representative_race_pace": null,
       "green_flag_pace": null

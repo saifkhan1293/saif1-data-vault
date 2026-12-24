@@ -9,12 +9,22 @@ const weather = saoPaulo.weather as unknown as SessionWeather;
 const conditions = saoPaulo.conditions as unknown as SessionConditions;
 
 describe("the Sao Paulo case", () => {
-  it("the stored verdict is dry, and the contradiction is said beside it with the server's counts", () => {
+  it("the stored verdict stays dry while the track reads mixed: two questions, two answers", () => {
+    // The race every driver started on intermediates, where the feed honestly recorded no rain
+    // because the downpour began after the flag. The stored verdict answers "was rain recorded";
+    // track_state answers "was the track wet". The panel shows the second and explains the first.
     expect(weather.classification).toBe("dry");
+    expect(conditions.track_state).toBe("mixed");
+  });
+
+  it("the contradiction is said beside it with the server's counts and its share of laps", () => {
     const line = tyreContradiction(conditions);
     expect(line).toContain("41 stints");
     expect(line).toContain("21 drivers");
-    expect(line).toMatch(/does not mean the track was dry/);
+    // The share is the evidence for a Mixed badge; a stint count alone is only an assertion.
+    expect(line).toContain("36% of the race's laps");
+    // It must account for the gap a reader can see: Mixed badge, no rain on the record.
+    expect(line).toMatch(/recorded no sustained rain/);
   });
 });
 
@@ -30,7 +40,20 @@ describe("tyreContradiction maps the kind and judges nothing", () => {
   });
   it("speaks for that kind even if the counts look small: the decision is Python's", () => {
     const line = tyreContradiction({ ...conditions, wet_tyre_stints: 1, wet_tyre_drivers: ["ALB"] });
-    expect(line).toContain("1 stint by 1 driver.");
+    expect(line).toContain("1 stint by 1 driver");
+  });
+
+  it("omits the lap share rather than printing a zero or a guess when the server sends none", () => {
+    // An older API sends no share at all, so the absent case is the key omitted, not set to
+    // undefined: exactOptionalPropertyTypes makes that distinction real, and the older API is
+    // exactly the case this has to survive.
+    const { wet_tyre_lap_share: _omitted, ...withoutShare } = conditions;
+    expect(tyreContradiction(withoutShare)).not.toMatch(/% of the race/);
+    for (const share of [null, 0]) {
+      const line = tyreContradiction({ ...conditions, wet_tyre_lap_share: share });
+      expect(line).not.toMatch(/% of the race/);
+      expect(line).toContain("41 stints");
+    }
   });
 });
 

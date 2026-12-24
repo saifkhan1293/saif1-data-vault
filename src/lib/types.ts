@@ -348,6 +348,16 @@ export type SessionConditions = {
   wet_tyre_stints: number;
   wet_tyre_drivers: string[];
   kind: CompareConditionsKind | null;
+  /** Was the TRACK wet? A different question from `weather_classification`, which answers only
+   *  whether sustained rain was RECORDED - and the two diverge, because a track stays wet after
+   *  the rain stops. Computed at response time from the rain coverage and the share of laps run
+   *  on wet tyres; never stored, and it can only escalate the stored verdict, never soften it.
+   *  Absent from an API older than the 2026-12-24 ruling, so treat undefined as "fall back to
+   *  weather_classification" rather than as unknown. */
+  track_state?: "dry" | "wet" | "mixed" | "unknown";
+  /** Share (0-1) of the field's laps run on wet-weather tyres, or null if no stint carried a
+   *  lap count. The figure behind `track_state`, for wording, never for re-deciding it. */
+  wet_tyre_lap_share?: number | null;
   /** The rule's wet coverage threshold (0-1), computed at response time. Null unless it can
    *  honestly explain this file's stored verdict: then say nothing about a threshold, and
    *  never default it. Explains mixed versus wet only, never dry. */

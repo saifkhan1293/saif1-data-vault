@@ -100,10 +100,18 @@ export function SessionWeatherReadout({
   weather: SessionWeather | undefined;
   conditions?: SessionConditions | undefined;
 }) {
-  const known =
+  // The headline word answers "was the track wet?", not "was rain recorded?". Those differ: São
+  // Paulo 2026 was run by all 21 drivers on intermediates while the feed honestly recorded no
+  // rain in the window, because the downpour began after the flag. The badge therefore prefers
+  // the backend's track_state, which folds in wet-tyre use and can only escalate the stored
+  // verdict. An older API sends no track_state, so fall back to the stored classification
+  // rather than showing nothing.
+  const stored =
     weather && weather.available && weather.classification !== "unknown"
       ? weather.classification
       : null;
+  const derived = conditions?.track_state;
+  const known = derived && derived !== "unknown" ? derived : stored;
 
   if (!weather || !known) {
     return (
@@ -130,6 +138,7 @@ export function SessionWeatherReadout({
   return (
     <div className="wx" role="note" data-state={known}>
       <span className="wx-state" title={weatherMeaning(weather, conditions?.wet_race_coverage_threshold) ?? undefined}>
+        {/* The glyph follows the headline word, so a Mixed badge never shows a sun. */}
         <WeatherGlyph state={known} />
         {LABEL[known]}
       </span>
