@@ -11,7 +11,7 @@ import { LoadingState, ErrorState } from "@/components/saif1/query-states";
 export const Route = createFileRoute("/ask")({
   head: () => ({
     meta: [
-      { title: "Ask SAIF1 — Race Data Questions" },
+      { title: "Ask SAIF1 — Coming Soon" },
       {
         name: "description",
         content: "Preview how SAIF1 will answer race questions with transparent evidence.",
@@ -57,10 +57,17 @@ function AskPage() {
     <PageMotion className="page-width py-12 pb-20">
       <div className="max-w-3xl">
         <span className="sample-badge">UI PREVIEW · NO BACKEND</span>
-        <h1 className="display-title mt-5">Ask the race data.</h1>
-        <p className="mt-4 max-w-2xl text-lg text-muted-foreground">
-          Questions will be answered from session files, with every claim linked to the evidence
-          behind it.
+        {/* The mock-up below is deliberately convincing, which is the problem: it reads as a
+            working feature. This says plainly that it is not one, at a size nobody scrolls past. */}
+        <h1 className="mt-6 text-6xl font-black uppercase leading-[0.85] tracking-tighter sm:text-7xl lg:text-8xl">
+          Coming
+          <br />
+          soon
+        </h1>
+        <p className="mt-6 max-w-2xl text-lg text-muted-foreground">
+          Ask the race data: questions answered from the session files, with every claim linked to
+          the evidence behind it. Nothing on this page answers a question yet — everything below is
+          a layout preview.
         </p>
       </div>
       <div className="ask-box mt-10">
