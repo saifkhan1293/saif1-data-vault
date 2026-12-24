@@ -17,14 +17,14 @@ describe("the Sao Paulo case", () => {
     expect(conditions.track_state).toBe("mixed");
   });
 
-  it("the contradiction is said beside it with the server's counts and its share of laps", () => {
+  it("the line under the badge is short, leads with the share, and keeps the rain-flag fact", () => {
     const line = tyreContradiction(conditions);
-    expect(line).toContain("41 stints");
-    expect(line).toContain("21 drivers");
     // The share is the evidence for a Mixed badge; a stint count alone is only an assertion.
-    expect(line).toContain("36% of the race's laps");
-    // It must account for the gap a reader can see: Mixed badge, no rain on the record.
-    expect(line).toMatch(/recorded no sustained rain/);
+    expect(line).toContain("36% of laps");
+    // It must still account for the gap a reader can see: Mixed badge, no rain on the record.
+    expect(line).toContain("no sustained rain recorded");
+    // Short: this sits under a one-word badge as context, not as an argument.
+    expect(line!.length).toBeLessThan(70);
   });
 });
 
@@ -39,7 +39,8 @@ describe("tyreContradiction maps the kind and judges nothing", () => {
     expect(tyreContradiction(undefined)).toBeNull();
   });
   it("speaks for that kind even if the counts look small: the decision is Python's", () => {
-    const line = tyreContradiction({ ...conditions, wet_tyre_stints: 1, wet_tyre_drivers: ["ALB"] });
+    const { wet_tyre_lap_share: _omitted, ...noShare } = conditions;
+    const line = tyreContradiction({ ...noShare, wet_tyre_stints: 1, wet_tyre_drivers: ["ALB"] });
     expect(line).toContain("1 stint by 1 driver");
   });
 
@@ -48,11 +49,13 @@ describe("tyreContradiction maps the kind and judges nothing", () => {
     // undefined: exactOptionalPropertyTypes makes that distinction real, and the older API is
     // exactly the case this has to survive.
     const { wet_tyre_lap_share: _omitted, ...withoutShare } = conditions;
-    expect(tyreContradiction(withoutShare)).not.toMatch(/% of the race/);
+    expect(tyreContradiction(withoutShare)).not.toMatch(/% of laps/);
     for (const share of [null, 0]) {
       const line = tyreContradiction({ ...conditions, wet_tyre_lap_share: share });
-      expect(line).not.toMatch(/% of the race/);
+      expect(line).not.toMatch(/% of laps/);
+      // Falls back to the counts rather than dropping the evidence entirely.
       expect(line).toContain("41 stints");
+      expect(line).toContain("no sustained rain recorded");
     }
   });
 });

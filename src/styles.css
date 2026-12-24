@@ -515,11 +515,14 @@ button {
   flex: 1 0 100%;
   margin: 0;
   border-top: 1px solid var(--border);
+  /* The amber edge is the whole emphasis: it marks a line that qualifies the word above it. The text itself
+     sits at the quiet 11px of .wx-note beside it, because at 13px in full foreground it read as a warning
+     competing with the badge rather than as the context under it. */
   border-left: 3px solid oklch(0.72 0.13 90);
-  padding: 12px 22px;
-  color: var(--foreground);
-  font-size: 13px;
-  line-height: 1.5;
+  padding: 9px 22px;
+  color: var(--muted-foreground);
+  font-size: 11px;
+  line-height: 1.55;
 }
 .wx[data-state="unrecorded"] .wx-note {
   justify-content: flex-start;
