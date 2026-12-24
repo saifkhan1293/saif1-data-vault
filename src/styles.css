@@ -326,6 +326,12 @@ button {
   isolation: isolate;
   overflow: hidden;
   display: flex;
+  /* The grid stretches the wrapper around each card, not the card itself, so a
+     row with one two-line title ("United States Grand Prix") left its neighbour
+     visibly shorter inside an already-tall cell. Filling the cell makes every
+     card in a row the same height; .race-meta's margin-top:auto then pushes the
+     footer to the bottom, which is what that rule was always for. */
+  height: 100%;
   min-height: 260px;
   flex-direction: column;
   border: 1px solid var(--border);
