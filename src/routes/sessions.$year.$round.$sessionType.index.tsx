@@ -4,7 +4,16 @@ import * as Tabs from "@radix-ui/react-tabs";
 import { ArrowDown, ArrowRight, ArrowUp } from "lucide-react";
 import { fewLaps } from "@/lib/sample-caveat-spec";
 import { CompoundName } from "@/components/saif1/compare/compound-name";
-import { Bar, BarChart, CartesianGrid, Cell, LabelList, ResponsiveContainer, XAxis, YAxis } from "recharts";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  LabelList,
+  ResponsiveContainer,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { motion } from "motion/react";
 import { useSafeReducedMotion as useReducedMotion } from "@/hooks/use-safe-reduced-motion";
 import {
@@ -25,6 +34,8 @@ import { ClassificationBadge } from "@/components/saif1/classification-badge";
 import { TimingBadge, lapTimingKind } from "@/components/saif1/timing-color";
 import { PageMotion } from "@/components/saif1/page-motion";
 import { LoadingState, ErrorState } from "@/components/saif1/query-states";
+import { ScrollFrame } from "@/components/saif1/scroll-frame";
+import { useScrollEdges } from "@/hooks/use-scroll-edges";
 
 export const Route = createFileRoute("/sessions/$year/$round/$sessionType/")({
   head: () => ({
@@ -76,6 +87,7 @@ function RacePage() {
   const type = sessionType as SessionType;
   const reduced = useReducedMotion();
   const [tab, setTab] = useState("result");
+  const tabEdges = useScrollEdges<HTMLDivElement>();
   const { data: session, isPending, isError, error } = useSession(yearNum, roundNum, type);
   const { data: seasonSessions } = useSeasonSessions(yearNum);
   const classification = useClassification(yearNum, roundNum, type);
@@ -157,9 +169,7 @@ function RacePage() {
               )}
               {session.fastest_lap && (
                 <div className="fastest-lap-stat" title="The single fastest lap of the session">
-                  <span className="eyebrow fastest-lap-label">
-                    FASTEST LAP
-                  </span>
+                  <span className="eyebrow fastest-lap-label">FASTEST LAP</span>
                   <strong>{formatLapTime(session.fastest_lap.lap_time_s)}</strong>
                   <span>
                     {session.fastest_lap.driver} · Lap {session.fastest_lap.lap_number}
@@ -172,29 +182,39 @@ function RacePage() {
       </section>
       <Tabs.Root value={tab} onValueChange={setTab} className="page-width mt-8">
         {/* Context for every section except Data quality, which is ingestion accounting. */}
-        {tab !== "quality" && <SessionWeatherReadout weather={session.weather} conditions={session.conditions} />}
-        <Tabs.List className="tab-list" aria-label="Race analysis sections">
-          {(
-            [
-              ["result", "Result"],
-              ["pace", "Race pace"],
-              ["tyres", "Tyres"],
-              ["strategy", "Strategy"],
-              ["quality", "Data quality"],
-            ] as const
-          ).map(([value, label]) => (
-            <Tabs.Trigger key={value} value={value} className="tab-trigger">
-              {label}
-            </Tabs.Trigger>
-          ))}
-        </Tabs.List>
+        {tab !== "quality" && (
+          <SessionWeatherReadout weather={session.weather} conditions={session.conditions} />
+        )}
+        {/* The frame is a plain div round the Radix list, which forwards its ref to the
+            element that actually scrolls. */}
+        <div
+          className="scroll-frame"
+          data-edge-left={tabEdges.edges.left}
+          data-edge-right={tabEdges.edges.right}
+        >
+          <Tabs.List className="tab-list" aria-label="Race analysis sections" ref={tabEdges.ref}>
+            {(
+              [
+                ["result", "Result"],
+                ["pace", "Race pace"],
+                ["tyres", "Tyres"],
+                ["strategy", "Strategy"],
+                ["quality", "Data quality"],
+              ] as const
+            ).map(([value, label]) => (
+              <Tabs.Trigger key={value} value={value} className="tab-trigger">
+                {label}
+              </Tabs.Trigger>
+            ))}
+          </Tabs.List>
+        </div>
 
         <Tabs.Content value="result" className="tab-content">
           <SectionTitle
             title="Classification"
             description="Grid position compared with the classified finish."
           />
-          <div className="data-table">
+          <ScrollFrame className="data-table">
             <div className="table-row table-head">
               <span>POS</span>
               <span>DRIVER</span>
@@ -256,7 +276,7 @@ function RacePage() {
                 </div>
               );
             })}
-          </div>
+          </ScrollFrame>
         </Tabs.Content>
 
         <Tabs.Content value="pace" className="tab-content">
@@ -350,9 +370,7 @@ function RacePage() {
                         <span>{formatLapTime(p.median_lap_time_s)}</span>
                       )}
                       {weak && p.driver in weak.lapsByDriver && (
-                        <small className="few-laps-count">
-                          {weak.lapsByDriver[p.driver]} laps
-                        </small>
+                        <small className="few-laps-count">{weak.lapsByDriver[p.driver]} laps</small>
                       )}
                     </span>
                     <span
@@ -537,13 +555,7 @@ function Stat({ label, value }: { label: string; value: number }) {
     </div>
   );
 }
-function SectionTitle({
-  title,
-  description,
-}: {
-  title: string;
-  description: string;
-}) {
+function SectionTitle({ title, description }: { title: string; description: string }) {
   return (
     <div className="section-title">
       <div>

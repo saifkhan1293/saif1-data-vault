@@ -177,6 +177,11 @@ button {
   flex-direction: column;
   border-top: 1px solid var(--border);
   padding: 10px 16px 16px;
+  /* OPAQUE, unlike the bar above it. .site-header is 90% + blur, which reads as frosted glass
+     across a 64px strip; once the menu opens the header is ~183px tall and the page scrolls
+     under it, so cards and headings ghost through the links. The bar keeps its frosting; the
+     panel does not get to be see-through. */
+  background: var(--background);
 }
 .mobile-nav .nav-link {
   padding: 12px;
@@ -555,6 +560,47 @@ button {
   }
   .wx-value {
     font-size: 19px;
+  }
+}
+/* A fade over the edge a horizontal scroller is still hiding content behind. The scroller is
+   `overflow-x: auto`, so it has always worked; a touch device just draws no resting scrollbar,
+   so a column sliced by the viewport edge looked like a layout bug instead of "swipe me".
+
+   The fades are SIBLING overlays, not pseudo-elements on the scroller: a pseudo-element inside
+   an overflow container scrolls away with the content, and one outside it would be clipped.
+   Which edge is lit comes from useScrollEdges, so a fully scrolled table is not left with a
+   fade over nothing. pointer-events: none keeps the rows underneath tappable. */
+.scroll-frame {
+  position: relative;
+}
+.scroll-frame::before,
+.scroll-frame::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  width: 38px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 120ms ease;
+  z-index: 1;
+}
+.scroll-frame::before {
+  left: 1px;
+  background: linear-gradient(to right, var(--background), transparent);
+}
+.scroll-frame::after {
+  right: 1px;
+  background: linear-gradient(to left, var(--background), transparent);
+}
+.scroll-frame[data-edge-left="true"]::before,
+.scroll-frame[data-edge-right="true"]::after {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scroll-frame::before,
+  .scroll-frame::after {
+    transition: none;
   }
 }
 .tab-list {
