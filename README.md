@@ -33,6 +33,22 @@ The home page 3D car needs `public/models/car.glb`, which is not in this reposit
 
 Other scripts: `npm run build` (type-check and build), `npm run lint`, `npm run format`.
 
+## Deploying
+
+```sh
+npm run build
+npx wrangler deploy
+```
+
+`.env` is yours and is gitignored; it points at a local API. `.env.production` is committed
+and points at the live one, and Vite prefers it for `npm run build`, so a plain build is
+already the right build -- do not pass `VITE_API_URL` by hand and do not edit `.env` before
+deploying. Before this file existed, a build picked up whatever `.env` happened to say, and a
+bundle asking every visitor's own machine for the data nearly shipped.
+
+Cloudflare Workers serves `dist/`; there is no deploy from GitHub, so pushing a commit changes
+nothing on the live site until the two commands above are run.
+
 ## Tests
 
 ```sh
