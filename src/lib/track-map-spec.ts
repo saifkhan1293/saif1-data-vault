@@ -46,7 +46,13 @@ export type HeadlineSpec = {
 
 export type TrackMapSpec =
   | { kind: "unavailable"; reason: string; segments: [] }
-  | { kind: "not_computable"; reason: string; text: string; commonLaps: number | null; segments: [] }
+  | {
+      kind: "not_computable";
+      reason: string;
+      text: string;
+      commonLaps: number | null;
+      segments: [];
+    }
   | { kind: "map"; segments: SegmentSpec[]; headline: HeadlineSpec };
 
 const SLOTS: Tint[] = ["first", "second", "third"];
@@ -85,7 +91,7 @@ export function segmentDrawSpec(payload: TrackMapPayload): TrackMapSpec {
   const lean = (d: number | undefined): Tint =>
     payload.kind !== "pair" || requested.length !== 2 || d === undefined || d === 0
       ? "neutral"
-      : slotOf(d < 0 ? requested[0] ?? null : requested[1] ?? null);
+      : slotOf(d < 0 ? (requested[0] ?? null) : (requested[1] ?? null));
 
   const segments: SegmentSpec[] = payload.segments.map((s) => {
     const claim = s.distinguishable && s.less_time_driver !== null;
@@ -123,7 +129,9 @@ export function segmentDrawSpec(payload: TrackMapPayload): TrackMapSpec {
  * Pinned by a test; do not sort or group.
  */
 export function claimedSegments(spec: Extract<TrackMapSpec, { kind: "map" }>) {
-  return spec.segments.flatMap((s) => (s.label === null ? [] : [{ index: s.index, label: s.label }]));
+  return spec.segments.flatMap((s) =>
+    s.label === null ? [] : [{ index: s.index, label: s.label }],
+  );
 }
 
 /**
@@ -145,6 +153,14 @@ export function inkOpacity(intensity: number, leaning = false): number {
 export function unavailableText(reason: string): string {
   if (reason === "minisectors_not_persisted") {
     return "This session has no track map yet: it needs telemetry that has not been captured for it.";
+  }
+  if (reason === "calibration_supports_no_floor") {
+    // A DIFFERENT refusal from the one above, and the difference is the whole point: the
+    // telemetry is here and the calibration ran. It found no lap count at which this
+    // circuit's own instruments back a map, so more laps would not fix it and the wording
+    // must not imply waiting. The server refuses this once for the session rather than
+    // pair by pair, so the sentence talks about the race, not about these two drivers.
+    return "No track map for this race: its own calibration supports one at no lap count, so none is drawn.";
   }
   return "This session has no track map.";
 }
