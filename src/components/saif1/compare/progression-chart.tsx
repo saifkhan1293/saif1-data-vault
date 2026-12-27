@@ -9,6 +9,7 @@ import {
   YAxis,
 } from "recharts";
 import { GAP_DEFINITION } from "@/lib/gap-definition";
+import { Expandable } from "@/components/saif1/expandable";
 import type { CompareDriver, SessionFile } from "@/lib/types";
 
 // Element i of a progression array is lap first_lap + i (contract).
@@ -254,6 +255,13 @@ const tooltipStyle = {
 };
 const tick = { fill: "var(--muted-foreground)", fontSize: 11 };
 
+/**
+ * How wide one lap gets in the expanded view. 240px of chart over 70 laps leaves about 4px a
+ * lap on a phone, which is why the compact view is unreadable rather than merely small; at
+ * this width the sheet scrolls sideways instead of crushing them.
+ */
+const EXPANDED_PX_PER_LAP = 16;
+
 export function ProgressionChart({
   session,
   drivers,
@@ -297,6 +305,46 @@ export function ProgressionChart({
         isAnimationActive={!reduced}
       />
     ));
+  // Declared ONCE and rendered twice, compact and expanded, so the two copies cannot drift.
+  const positionChart = (
+    <ResponsiveContainer width="100%" height="100%">
+      <LineChart data={rows} margin={margin}>
+        <CartesianGrid stroke="var(--border)" vertical={false} />
+        <XAxis dataKey="lap" tick={tick} />
+        <YAxis reversed allowDecimals={false} domain={[1, "dataMax"]} tick={tick} width={34} />
+        <Tooltip contentStyle={tooltipStyle} labelFormatter={(l) => `Lap ${String(l)}`} />
+        <Customized component={<PitLines drivers={drivers} colors={colors} />} />
+        {lines("pos", "stepAfter")}
+        {endLabels && (
+          <Customized component={<EndLabels rows={rows} prefix="pos" codes={codes} />} />
+        )}
+        <Customized component={<PitLabels drivers={drivers} />} />
+      </LineChart>
+    </ResponsiveContainer>
+  );
+  const gapChart = (
+    <ResponsiveContainer width="100%" height="100%">
+      <LineChart data={rows} margin={margin}>
+        <CartesianGrid stroke="var(--border)" vertical={false} />
+        <XAxis dataKey="lap" tick={tick} />
+        <YAxis tick={tick} width={34} />
+        <Tooltip contentStyle={tooltipStyle} labelFormatter={(l) => `Lap ${String(l)}`} />
+        <Customized component={<PitLines drivers={drivers} colors={colors} />} />
+        {lines("gap", "monotone")}
+        {endLabels && (
+          <Customized component={<EndLabels rows={rows} prefix="gap" codes={codes} />} />
+        )}
+        <Customized component={<PitLabels drivers={drivers} />} />
+      </LineChart>
+    </ResponsiveContainer>
+  );
+  // The expanded copy gets a floor on its width so the laps spread out; the sheet scrolls to
+  // it rather than squeezing the whole race into the phone again.
+  const wide = (chart: React.ReactNode) => (
+    <div className="cmp-chart" style={{ minWidth: rows.length * EXPANDED_PX_PER_LAP }}>
+      {chart}
+    </div>
+  );
   return (
     <div>
       <div className="cmp-legend">
@@ -310,39 +358,17 @@ export function ProgressionChart({
         </span>
       </div>
       <p className="eyebrow mt-4">RUNNING POSITION</p>
-      <div className="cmp-chart" role="img" aria-label="Running position by lap for each driver">
-        <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={rows} margin={margin}>
-            <CartesianGrid stroke="var(--border)" vertical={false} />
-            <XAxis dataKey="lap" tick={tick} />
-            <YAxis reversed allowDecimals={false} domain={[1, "dataMax"]} tick={tick} width={34} />
-            <Tooltip contentStyle={tooltipStyle} labelFormatter={(l) => `Lap ${String(l)}`} />
-            <Customized component={<PitLines drivers={drivers} colors={colors} />} />
-            {lines("pos", "stepAfter")}
-            {endLabels && (
-              <Customized component={<EndLabels rows={rows} prefix="pos" codes={codes} />} />
-            )}
-            <Customized component={<PitLabels drivers={drivers} />} />
-          </LineChart>
-        </ResponsiveContainer>
-      </div>
+      <Expandable title="Running position" expanded={wide(positionChart)}>
+        <div className="cmp-chart" role="img" aria-label="Running position by lap for each driver">
+          {positionChart}
+        </div>
+      </Expandable>
       <p className="eyebrow mt-6">GAP TO THE LEADER, SECONDS</p>
-      <div className="cmp-chart" role="img" aria-label="Gap to the leader by lap for each driver">
-        <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={rows} margin={margin}>
-            <CartesianGrid stroke="var(--border)" vertical={false} />
-            <XAxis dataKey="lap" tick={tick} />
-            <YAxis tick={tick} width={34} />
-            <Tooltip contentStyle={tooltipStyle} labelFormatter={(l) => `Lap ${String(l)}`} />
-            <Customized component={<PitLines drivers={drivers} colors={colors} />} />
-            {lines("gap", "monotone")}
-            {endLabels && (
-              <Customized component={<EndLabels rows={rows} prefix="gap" codes={codes} />} />
-            )}
-            <Customized component={<PitLabels drivers={drivers} />} />
-          </LineChart>
-        </ResponsiveContainer>
-      </div>
+      <Expandable title="Gap to the leader, seconds" expanded={wide(gapChart)}>
+        <div className="cmp-chart" role="img" aria-label="Gap to the leader by lap for each driver">
+          {gapChart}
+        </div>
+      </Expandable>
       <p className="cmp-gap-definition">{GAP_DEFINITION}</p>
     </div>
   );

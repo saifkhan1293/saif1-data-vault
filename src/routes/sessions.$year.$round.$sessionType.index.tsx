@@ -35,6 +35,7 @@ import { TimingBadge, lapTimingKind } from "@/components/saif1/timing-color";
 import { PageMotion } from "@/components/saif1/page-motion";
 import { LoadingState, ErrorState } from "@/components/saif1/query-states";
 import { ScrollFrame } from "@/components/saif1/scroll-frame";
+import { Expandable } from "@/components/saif1/expandable";
 import { useScrollEdges } from "@/hooks/use-scroll-edges";
 
 export const Route = createFileRoute("/sessions/$year/$round/$sessionType/")({
@@ -408,36 +409,38 @@ function RacePage() {
               No total-laps value available for this session yet.
             </p>
           ) : (
-            <div className="timeline-scroll">
-              <div className="timeline min-w-[820px]">
-                <LapScale total={totalLaps} />
-                {session.drivers.map((d) => (
-                  <div className="timeline-row" key={d.driver}>
-                    <b>{d.driver}</b>
-                    <div className="track">
-                      {session.stints
-                        .filter((s) => s.driver === d.driver)
-                        .map((s) => (
-                          // Stint boundaries are raw supplied facts, not a
-                          // lap-quality-filtered value -- no citation chip,
-                          // same rule already applied to grid/finish/status.
-                          <span
-                            key={s.stint_number}
-                            className="stint"
-                            style={{
-                              background: tyreColor(s.compound),
-                              left: `${((s.start_lap - 1) / totalLaps) * 100}%`,
-                              width: `${(s.stint_length / totalLaps) * 100}%`,
-                            }}
-                          >
-                            {s.compound} · {s.stint_length}L
-                          </span>
-                        ))}
+            <Expandable title="Stint timeline">
+              <ScrollFrame className="timeline-scroll">
+                <div className="timeline min-w-[820px]">
+                  <LapScale total={totalLaps} />
+                  {session.drivers.map((d) => (
+                    <div className="timeline-row" key={d.driver}>
+                      <b>{d.driver}</b>
+                      <div className="track">
+                        {session.stints
+                          .filter((s) => s.driver === d.driver)
+                          .map((s) => (
+                            // Stint boundaries are raw supplied facts, not a
+                            // lap-quality-filtered value -- no citation chip,
+                            // same rule already applied to grid/finish/status.
+                            <span
+                              key={s.stint_number}
+                              className="stint"
+                              style={{
+                                background: tyreColor(s.compound),
+                                left: `${((s.start_lap - 1) / totalLaps) * 100}%`,
+                                width: `${(s.stint_length / totalLaps) * 100}%`,
+                              }}
+                            >
+                              {s.compound} · {s.stint_length}L
+                            </span>
+                          ))}
+                      </div>
                     </div>
-                  </div>
-                ))}
-              </div>
-            </div>
+                  ))}
+                </div>
+              </ScrollFrame>
+            </Expandable>
           )}
           <CompoundLegend />
         </Tabs.Content>
@@ -452,46 +455,48 @@ function RacePage() {
               No total-laps value available for this session yet.
             </p>
           ) : (
-            <div className="timeline-scroll">
-              <div className="timeline min-w-[820px]">
-                <LapScale total={totalLaps} />
-                {session.drivers.map((d) => (
-                  <div className="timeline-row" key={d.driver}>
-                    <b>{d.driver}</b>
-                    <div className="track strategy-track">
-                      {session.track_conditions.map((c, i) => (
-                        <span
-                          key={`${c.condition}-${i}`}
-                          className="caution"
-                          style={{
-                            left: `${((c.start_lap - 1) / totalLaps) * 100}%`,
-                            width: `${((c.end_lap - c.start_lap + 1) / totalLaps) * 100}%`,
-                          }}
-                          title={c.condition}
-                        />
-                      ))}
-                      {session.pit_stops
-                        .filter((p) => p.driver === d.driver)
-                        .map((p) => (
+            <Expandable title="Pit stop timeline">
+              <ScrollFrame className="timeline-scroll">
+                <div className="timeline min-w-[820px]">
+                  <LapScale total={totalLaps} />
+                  {session.drivers.map((d) => (
+                    <div className="timeline-row" key={d.driver}>
+                      <b>{d.driver}</b>
+                      <div className="track strategy-track">
+                        {session.track_conditions.map((c, i) => (
                           <span
-                            key={p.in_lap}
-                            className="pit-marker"
-                            style={
-                              {
-                                left: `${((p.in_lap - 1) / totalLaps) * 100}%`,
-                                "--pit": tyreColor(p.compound_after) ?? "var(--muted-foreground)",
-                              } as React.CSSProperties
-                            }
-                            title={`Fitted at this stop: ${p.compound_after ?? "no out-lap recorded"}`}
-                          >
-                            <i />L{p.in_lap} · {formatPitTime(p.pit_lane_time_s)}
-                          </span>
+                            key={`${c.condition}-${i}`}
+                            className="caution"
+                            style={{
+                              left: `${((c.start_lap - 1) / totalLaps) * 100}%`,
+                              width: `${((c.end_lap - c.start_lap + 1) / totalLaps) * 100}%`,
+                            }}
+                            title={c.condition}
+                          />
                         ))}
+                        {session.pit_stops
+                          .filter((p) => p.driver === d.driver)
+                          .map((p) => (
+                            <span
+                              key={p.in_lap}
+                              className="pit-marker"
+                              style={
+                                {
+                                  left: `${((p.in_lap - 1) / totalLaps) * 100}%`,
+                                  "--pit": tyreColor(p.compound_after) ?? "var(--muted-foreground)",
+                                } as React.CSSProperties
+                              }
+                              title={`Fitted at this stop: ${p.compound_after ?? "no out-lap recorded"}`}
+                            >
+                              <i />L{p.in_lap} · {formatPitTime(p.pit_lane_time_s)}
+                            </span>
+                          ))}
+                      </div>
                     </div>
-                  </div>
-                ))}
-              </div>
-            </div>
+                  ))}
+                </div>
+              </ScrollFrame>
+            </Expandable>
           )}
           <div className="mt-5 flex flex-wrap gap-5 text-xs text-muted-foreground">
             <span>
